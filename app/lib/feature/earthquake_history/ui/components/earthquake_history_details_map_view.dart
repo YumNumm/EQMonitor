@@ -1,15 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:collection/collection.dart';
-
 import 'package:eqmonitor/core/component/error/error_card.dart';
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:eqmonitor/core/component/sheet/app_sheet_route.dart';
-import 'package:eqmonitor/core/model/intensity/jma_lpgm_intensity.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/provider/map/jma_map_provider.dart';
 import 'package:eqmonitor/core/provider/map/jma_map_utility.dart';
 import 'package:eqmonitor/core/router/router.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_area_selection_resolver.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_hypocenter_points_resolver.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_map_bounds_calculator.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake.dart';
@@ -128,10 +126,7 @@ class const _MapContent({
   static const _dbStationLayerId = 'eq-history-shindo-db-station-icon';
   static const _regionSourceLayerId = 'areaForecastLocalE';
   static const _citySourceLayerId = 'areaInformationCityQuake';
-  static const _regionLabelSourceLayerId =
-      EarthquakeHistoryAreaIconLayerBuilder.regionSourceLayerId;
-  static const _cityLabelSourceLayerId =
-      EarthquakeHistoryAreaIconLayerBuilder.citySourceLayerId;
+  static const _areaResolver = EarthquakeHistoryAreaSelectionResolver();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -292,7 +287,6 @@ class const _MapContent({
             if (context.mounted) {
               await _handleTap(
                 mapController: controller,
-                ref: ref,
                 event: event,
                 jmaMap: jmaMap,
                 dbTree: dbTree,
@@ -445,7 +439,6 @@ class const _MapContent({
 
   Future<void> _handleTap({
     required MapController mapController,
-    required WidgetRef ref,
     required MapEventClick event,
     required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
     required bool showingDb,
@@ -458,7 +451,6 @@ class const _MapContent({
       .point(event.screenPoint),
     );
     final next = _resolveSelection(
-      ref: ref,
       event: event,
       hits: hits,
       jmaMap: jmaMap,
@@ -467,12 +459,11 @@ class const _MapContent({
       dbTree: dbTree,
     );
     onSelected(
-      next != null && !_isSameTarget(next, selected) ? next : null,
+      next != null && !_areaResolver.isSameTarget(next, selected) ? next : null,
     );
   }
 
   EarthquakeHistoryMapSelection? _resolveSelection({
-    required WidgetRef ref,
     required MapEventClick event,
     required List<RenderedFeature> hits,
     required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
@@ -518,32 +509,22 @@ class const _MapContent({
       return null;
     }
 
-    final iconHit = hits.firstWhereOrNull(
-      (h) =>
-          h.layerId?.startsWith('eq-history-') == true &&
-          (h.sourceLayer == _regionLabelSourceLayerId ||
-              h.sourceLayer == _cityLabelSourceLayerId),
-    );
-    if (iconHit != null) {
-      final isCity = iconHit.sourceLayer == _cityLabelSourceLayerId;
-      final code = iconHit.properties[isCity ? 'regioncode' : 'code'];
-      if (code is String) {
-        return _areaSelection(
-          ref: ref,
-          code: code,
-          isCity: isCity,
-          point: switch (iconHit.geometry) {
-            Point(:final position) => Geographic(
-              lon: position.x,
-              lat: position.y,
-            ),
-            _ => event.point,
-          },
-          jmaMap: jmaMap,
-          showingLpgmIntensity: showingLpgmIntensity,
-          dbTree: dbTree,
-        );
-      }
+    if (_areaResolver.fromLabelHits(hits: hits, tapPoint: event.point) case (
+      :final code,
+      :final isCity,
+      :final point,
+    )) {
+      return _areaResolver.resolve(
+        earthquake: earthquake,
+        code: code,
+        isCity: isCity,
+        point: point,
+        mapData: isCity
+            ? jmaMap.areaInformationCity
+            : jmaMap.areaForecastLocalE,
+        showingLpgmIntensity: showingLpgmIntensity,
+        dbTree: dbTree,
+      );
     }
 
     final isCity = hits.any((h) => h.sourceLayer == _citySourceLayerId);
@@ -560,113 +541,17 @@ class const _MapContent({
     if (item == null) {
       return null;
     }
-    return _areaSelection(
-      ref: ref,
+    return _areaResolver.resolve(
+      earthquake: earthquake,
       code: item.property.code,
       isCity: isCity,
       point: event.point,
-      jmaMap: jmaMap,
+      mapData: mapData,
       showingLpgmIntensity: showingLpgmIntensity,
       dbTree: dbTree,
       name: item.property.name,
     );
   }
-
-  EarthquakeHistoryAreaSelection _areaSelection({
-    required WidgetRef ref,
-    required String code,
-    required bool isCity,
-    required Geographic point,
-    required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
-    required bool showingLpgmIntensity,
-    ShindoDbIntensityTree? dbTree,
-    String? name,
-  }) {
-    final mapData = isCity
-        ? jmaMap.areaInformationCity
-        : jmaMap.areaForecastLocalE;
-    final resolvedName =
-        name ??
-        mapData.data
-            .firstWhereOrNull((item) => item.property.code == code)
-            ?.property
-            .name ??
-        code;
-    return switch (dbTree) {
-      final tree? => EarthquakeHistoryAreaSelection(
-        code: code,
-        name: resolvedName,
-        isCity: isCity,
-        point: point,
-        maxShindoDbClass: maxBy(
-          ref
-              .read(earthquakeIntensityAreaFilterProvider)
-              .filterDatabase(tree: tree, code: code, isCity: isCity)
-              .tree
-              .entries
-              .where((entry) => entry.value.isNotEmpty)
-              .map((entry) => entry.key),
-          (cls) => cls.orderIndex,
-        ),
-      ),
-      null when showingLpgmIntensity => EarthquakeHistoryAreaSelection(
-        code: code,
-        name: resolvedName,
-        isCity: isCity,
-        point: point,
-        maxLpgmIntensity: _findMaxLpgmIntensity(code, isCity: isCity),
-      ),
-      null => EarthquakeHistoryAreaSelection(
-        code: code,
-        name: resolvedName,
-        isCity: isCity,
-        point: point,
-        maxIntensity: isCity
-            ? _findCityByCode(code)?.maxIntensity
-            : _findRegionByCode(code)?.maxIntensity,
-      ),
-    };
-  }
-
-  JmaLpgmIntensity? _findMaxLpgmIntensity(
-    String code, {
-    required bool isCity,
-  }) {
-    final nodes =
-        earthquake.intensity?.lpgmIntensityTree.values.flattened ??
-        const <PrefectureLpgmIntensityNode>[];
-    final levels = isCity
-        ? nodes
-              .expand((region) => region.cities)
-              .where((city) => city.city.code == code)
-              .map((city) => city.maxLpgmIntensity)
-        : nodes
-              .where((region) => region.region.code == code)
-              .map((region) => region.maxLpgmIntensity);
-    return maxBy(levels.nonNulls, (level) => level.orderIndex);
-  }
-
-  bool _isSameTarget(
-    EarthquakeHistoryMapSelection next,
-    EarthquakeHistoryMapSelection? current,
-  ) => switch ((next, current)) {
-    (
-      EarthquakeHistoryShindoDbStationSelection(station: final a),
-      EarthquakeHistoryShindoDbStationSelection(station: final b),
-    ) =>
-      a == b,
-    (
-      EarthquakeHistoryJmaStationSelection(station: final a),
-      EarthquakeHistoryJmaStationSelection(station: final b),
-    ) =>
-      a.station.code == b.station.code,
-    (
-      EarthquakeHistoryAreaSelection(code: final a, isCity: final aIsCity),
-      EarthquakeHistoryAreaSelection(code: final b, isCity: final bIsCity),
-    ) =>
-      a == b && aIsCity == bIsCity,
-    _ => false,
-  };
 
   Future<void> _showAreaDetail({
     required BuildContext context,

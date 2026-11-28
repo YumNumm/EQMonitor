@@ -38,9 +38,11 @@ class const KyoshinMonitorStationTooltip({
         ),
       ],
       title: station.name,
-      subtitle: switch (station.intensity) {
-        final intensity? => 'リアルタイム震度 ${intensity.toStringAsFixed(1)}',
-        null => '欠測',
+      subtitle: switch (station) {
+        KyoshinMonitorStationSnapshot(lost: true) => '欠測',
+        KyoshinMonitorStationSnapshot(:final intensity?) =>
+          'リアルタイム震度 ${intensity.toStringAsFixed(1)}',
+        _ => null,
       },
     );
   }
@@ -49,6 +51,7 @@ class const KyoshinMonitorStationTooltip({
 class const KyoshinMonitorStationSnapshot({
   required final String name,
   required final Geographic point,
+  required final bool lost,
   required final double? intensity,
   required final Color? color,
 }) {
@@ -63,6 +66,7 @@ class const KyoshinMonitorStationSnapshot({
           KyoshinMonitorStationSnapshot(
             name: name,
             point: Geographic(lon: lon.toDouble(), lat: lat.toDouble()),
+            lost: properties['lost'] == true,
             intensity: switch (properties) {
               {'lost': true} => null,
               {'intensity': final num value} => value.toDouble(),
@@ -88,9 +92,10 @@ class const KyoshinMonitorStationSnapshot({
       other is KyoshinMonitorStationSnapshot &&
       other.name == name &&
       other.point == point &&
+      other.lost == lost &&
       other.intensity == intensity &&
       other.color == color;
 
   @override
-  int get hashCode => Object.hash(name, point, intensity, color);
+  int get hashCode => Object.hash(name, point, lost, intensity, color);
 }
