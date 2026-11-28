@@ -90,6 +90,7 @@ mise exec -- dart test
   package 全体の結果を保存してから必要箇所を絞り込み、終了コードも確認する。
 - `plugins:` は workspace ルートの `analysis_options.yaml` に宣言する。
   `app/analysis_options.yaml` はそれを include する。内側の `plugins:` は無視される。
+- 公開版の analyzer plugin は `version:` を完全一致で固定する。`flutter_hooks_lint_plugin` を `^0.8.0` にしていたところ、2026-11-28 公開の 0.8.1 で `exhaustive_keys` の判定が変わり、`--fatal-infos` の CI が全 PR で落ちた。更新は lint 修正と同じ PR で行う。
   `exclude` は宣言元からの相対パスなので、app の native 除外は app 側に置く。
 - 現行の自作 plugin は `tools/eqmonitor_lints_plugin` で、workspace に含まれる。
   analysis server は全 plugin を合成 package で解決するため、workspace の analyzer override
