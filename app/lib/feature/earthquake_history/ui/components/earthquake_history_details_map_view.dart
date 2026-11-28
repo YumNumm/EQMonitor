@@ -7,12 +7,13 @@ import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/provider/map/jma_map_provider.dart';
 import 'package:eqmonitor/core/provider/map/jma_map_utility.dart';
 import 'package:eqmonitor/core/router/router.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_area_selection_resolver.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_hypocenter_points_resolver.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_map_bounds_calculator.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_config_model.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_layer_parameter.dart';
-import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_station_selection.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_selection.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_intensity_area_filter.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/intensity_display_mode.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/intensity_tree.dart';
@@ -26,19 +27,19 @@ import 'package:eqmonitor/feature/earthquake_history/data/provider/shindo_db_int
 import 'package:eqmonitor/feature/earthquake_history/ui/action/earthquake_history_map_fit_bounds_action.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_history_map_camera.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_history_map_popup.dart';
-import 'package:eqmonitor/feature/earthquake_history/ui/components/lpgm_station_detail_sheet.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/modal/earthquake_history_debug_sheet.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/modal/earthquake_history_details_settings_sheet.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/region_intensity.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/shindo_db_intensity_content.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/shindo_db_station_detail_sheet.dart';
-import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_history_station_tooltip.dart';
+import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_history_selection_tooltip.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_area_icon_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_details_estimated_intensity_dem_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_details_estimated_intensity_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_fill_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_hypocenter_error_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_hypocenter_layer.dart';
+import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_selected_area_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_shindo_db_station_layer.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/layer/earthquake_history_station_intensity_layer.dart';
 import 'package:eqmonitor/feature/home/data/model/home_configuration_model.dart';
@@ -125,6 +126,7 @@ class const _MapContent({
   static const _dbStationLayerId = 'eq-history-shindo-db-station-icon';
   static const _regionSourceLayerId = 'areaForecastLocalE';
   static const _citySourceLayerId = 'areaInformationCityQuake';
+  static const _areaResolver = EarthquakeHistoryAreaSelectionResolver();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -205,17 +207,17 @@ class const _MapContent({
         ? details.showStationsOnEstimatedIntensity
         : details.showStations;
     final selectionScope = (displayMode, showingDb, dbTree, showStations);
-    final selectedStationState =
-        useState<
-          ({Object scope, EarthquakeHistoryStationSelection selection})?
-        >(null);
-    final selectedStation = switch (selectedStationState.value) {
+    final selectionState =
+        useState<({Object scope, EarthquakeHistoryMapSelection selection})?>(
+          null,
+        );
+    final selected = switch (selectionState.value) {
       (:final scope, :final selection) when scope == selectionScope =>
         selection,
       _ => null,
     };
-    void selectStation(EarthquakeHistoryStationSelection? selection) {
-      selectedStationState.value = switch (selection) {
+    void select(EarthquakeHistoryMapSelection? selection) {
+      selectionState.value = switch (selection) {
         final value? => (scope: selectionScope, selection: value),
         null => null,
       };
@@ -274,7 +276,7 @@ class const _MapContent({
           onMapCreated: (controller) {
             mapController.value = controller;
           },
-          onCameraMoveStart: (_) => selectStation(null),
+          onCameraMoveStart: (_) => select(null),
           onClick: (event) async {
             final controller = mapController.value;
             if (controller == null) {
@@ -285,15 +287,13 @@ class const _MapContent({
             if (context.mounted) {
               await _handleTap(
                 mapController: controller,
-                context: context,
-                ref: ref,
                 event: event,
                 jmaMap: jmaMap,
                 dbTree: dbTree,
                 showingDb: showingDb,
                 showingLpgmIntensity: showingLpgmIntensity,
-                selectedStation: selectedStation,
-                onStationSelected: selectStation,
+                selected: selected,
+                onSelected: select,
               );
             }
           },
@@ -355,29 +355,45 @@ class const _MapContent({
                   showStationLabel: true,
                 ),
             ],
+            EarthquakeHistorySelectedAreaLayer(
+              key: const ValueKey('selected-area'),
+              selection: switch (selected) {
+                final EarthquakeHistoryAreaSelection area => area,
+                _ => null,
+              },
+            ),
             hypocenterLayer,
             if (isFocusBoundsDebugEnabled)
               MapFocusBoundsDebugLayer(
                 key: const ValueKey('focus-bounds-debug'),
                 bounds: fittedBounds.value ?? initialBounds,
               ),
-            if (selectedStation case final selection?)
-              EarthquakeHistoryStationTooltip(
-                key: const ValueKey('station-tooltip'),
+            if (selected case final selection?)
+              EarthquakeHistorySelectionTooltip(
+                key: const ValueKey('selection-tooltip'),
                 selection: selection,
-                onTap: () => showM3EModalBottomSheet<void>(
-                  isScrollControlled: false,
-                  useSafeArea: false,
-                  style: const M3EBottomSheetStyle(padding: EdgeInsets.zero),
-                  context: context,
-                  clipBehavior: Clip.antiAlias,
-                  builder: (_) => switch (selection) {
-                    EarthquakeHistoryShindoDbStationSelection(:final station) =>
-                      ShindoDbStationDetailSheet(station: station),
-                    EarthquakeHistoryJmaStationSelection(:final station) =>
-                      LpgmStationDetailSheet(station: station),
-                  },
-                ),
+                onTap: switch (selection) {
+                  EarthquakeHistoryShindoDbStationSelection(:final station) =>
+                    () => showM3EModalBottomSheet<void>(
+                      isScrollControlled: false,
+                      useSafeArea: false,
+                      style: const M3EBottomSheetStyle(
+                        padding: EdgeInsets.zero,
+                      ),
+                      context: context,
+                      clipBehavior: Clip.antiAlias,
+                      builder: (_) =>
+                          ShindoDbStationDetailSheet(station: station),
+                    ),
+                  EarthquakeHistoryJmaStationSelection() => null,
+                  final EarthquakeHistoryAreaSelection area =>
+                    () => _showAreaDetail(
+                      context: context,
+                      ref: ref,
+                      area: area,
+                      dbTree: dbTree,
+                    ),
+                },
               ),
           ],
         ),
@@ -423,36 +439,51 @@ class const _MapContent({
 
   Future<void> _handleTap({
     required MapController mapController,
-    required BuildContext context,
-    required WidgetRef ref,
     required MapEventClick event,
     required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
     required bool showingDb,
     required bool showingLpgmIntensity,
-    required EarthquakeHistoryStationSelection? selectedStation,
-    required void Function(EarthquakeHistoryStationSelection?)
-    onStationSelected,
+    required EarthquakeHistoryMapSelection? selected,
+    required void Function(EarthquakeHistoryMapSelection?) onSelected,
     ShindoDbIntensityTree? dbTree,
   }) async {
     final hits = await mapController.queryRenderedFeatures(
       .point(event.screenPoint),
     );
+    final next = _resolveSelection(
+      event: event,
+      hits: hits,
+      jmaMap: jmaMap,
+      showingDb: showingDb,
+      showingLpgmIntensity: showingLpgmIntensity,
+      dbTree: dbTree,
+    );
+    onSelected(
+      next != null && !_areaResolver.isSameTarget(next, selected) ? next : null,
+    );
+  }
 
+  EarthquakeHistoryMapSelection? _resolveSelection({
+    required MapEventClick event,
+    required List<RenderedFeature> hits,
+    required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
+    required bool showingDb,
+    required bool showingLpgmIntensity,
+    ShindoDbIntensityTree? dbTree,
+  }) {
     if (dbTree != null && hits.any((h) => h.layerId == _dbStationLayerId)) {
       final result = _findNearestDbStation(event.point, dbTree);
       if (result == null) {
-        return;
+        return null;
       }
       final (station, _) = result;
-      if (station.location case final location?) {
-        onStationSelected(
-          EarthquakeHistoryShindoDbStationSelection(
-            station: station,
-            point: Geographic(lon: location.lon, lat: location.lat),
-          ),
-        );
-      }
-      return;
+      return switch (station.location) {
+        final location? => EarthquakeHistoryShindoDbStationSelection(
+          station: station,
+          point: Geographic(lon: location.lon, lat: location.lat),
+        ),
+        null => null,
+      };
     }
 
     if (hits.any(
@@ -465,49 +496,70 @@ class const _MapContent({
         showingLpgmIntensity: showingLpgmIntensity,
       );
       if (stationNode == null) {
-        return;
+        return null;
       }
-      onStationSelected(
-        EarthquakeHistoryJmaStationSelection(
-          station: stationNode,
-          showingLpgmIntensity: showingLpgmIntensity,
-        ),
+      return EarthquakeHistoryJmaStationSelection(
+        station: stationNode,
+        showingLpgmIntensity: showingLpgmIntensity,
       );
-      return;
-    }
-
-    if (selectedStation != null) {
-      onStationSelected(null);
-      return;
-    }
-
-    if (hits.isEmpty) {
-      return;
     }
 
     // 震度DBの読み込み中は地図に震度を描画していないため、XML の震度を出さない
     if (showingDb && dbTree == null) {
-      return;
+      return null;
+    }
+
+    if (_areaResolver.fromLabelHits(hits: hits, tapPoint: event.point) case (
+      :final code,
+      :final isCity,
+      :final point,
+    )) {
+      return _areaResolver.resolve(
+        earthquake: earthquake,
+        code: code,
+        isCity: isCity,
+        point: point,
+        mapData: isCity
+            ? jmaMap.areaInformationCity
+            : jmaMap.areaForecastLocalE,
+        showingLpgmIntensity: showingLpgmIntensity,
+        dbTree: dbTree,
+      );
     }
 
     final isCity = hits.any((h) => h.sourceLayer == _citySourceLayerId);
     final isRegion = hits.any((h) => h.sourceLayer == _regionSourceLayerId);
     if (!isCity && !isRegion) {
-      return;
+      return null;
     }
 
     final mapData = isCity
         ? jmaMap.areaInformationCity
         : jmaMap.areaForecastLocalE;
     final latLng = JmaMap_LatLng(lat: event.point.lat, lng: event.point.lon);
-    final result = JmaMapUtility().findNearestItem(latLng, mapData);
-    final item = result.item;
+    final item = JmaMapUtility().findNearestItem(latLng, mapData).item;
     if (item == null) {
-      return;
+      return null;
     }
+    return _areaResolver.resolve(
+      earthquake: earthquake,
+      code: item.property.code,
+      isCity: isCity,
+      point: event.point,
+      mapData: mapData,
+      showingLpgmIntensity: showingLpgmIntensity,
+      dbTree: dbTree,
+      name: item.property.name,
+    );
+  }
 
-    final code = item.property.code;
-    final name = item.property.name;
+  Future<void> _showAreaDetail({
+    required BuildContext context,
+    required WidgetRef ref,
+    required EarthquakeHistoryAreaSelection area,
+    ShindoDbIntensityTree? dbTree,
+  }) async {
+    final EarthquakeHistoryAreaSelection(:code, :name, :isCity) = area;
 
     // 都道府県コードを解決してディープリンクルートを構築する
     final prefectures =

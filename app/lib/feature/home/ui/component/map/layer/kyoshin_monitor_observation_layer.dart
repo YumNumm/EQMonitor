@@ -26,8 +26,8 @@ import 'package:maplibre/maplibre.dart';
 
 class const KyoshinMonitorObservationLayer({super.key}) extends ConsumerWidget {
   static const _sourceId = 'kyoshin-monitor-observations';
-  static const _layerId = 'kyoshin-monitor-circles';
-  static const _iconLayerId = 'kyoshin-monitor-intensity-icons';
+  static const layerId = 'kyoshin-monitor-circles';
+  static const iconLayerId = 'kyoshin-monitor-intensity-icons';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,8 +130,8 @@ class const _KyoshinMonitorObservationLayerBody() extends HookConsumerWidget {
             return MapStyleResourceRemover.remove(
               styleController: styleController,
               layerIds: const [
-                KyoshinMonitorObservationLayer._iconLayerId,
-                KyoshinMonitorObservationLayer._layerId,
+                KyoshinMonitorObservationLayer.iconLayerId,
+                KyoshinMonitorObservationLayer.layerId,
               ],
               sourceIds: const [KyoshinMonitorObservationLayer._sourceId],
             );
@@ -179,8 +179,8 @@ class const _KyoshinMonitorObservationLayerBody() extends HookConsumerWidget {
             await MapStyleResourceRemover.remove(
               styleController: styleController,
               layerIds: const [
-                KyoshinMonitorObservationLayer._iconLayerId,
-                KyoshinMonitorObservationLayer._layerId,
+                KyoshinMonitorObservationLayer.iconLayerId,
+                KyoshinMonitorObservationLayer.layerId,
               ],
             );
           }
@@ -465,7 +465,7 @@ class const KyoshinMonitorObservationLayerBuilder() {
 
   SymbolStyleLayer buildIconLayer({required double radiusScaleFactor}) {
     return SymbolStyleLayer(
-      id: KyoshinMonitorObservationLayer._iconLayerId,
+      id: KyoshinMonitorObservationLayer.iconLayerId,
       sourceId: KyoshinMonitorObservationLayer._sourceId,
       filter: const .raw([
         'all',
@@ -531,7 +531,7 @@ class const KyoshinMonitorObservationLayerBuilder() {
             0,
           ];
     return CircleStyleLayer(
-      id: KyoshinMonitorObservationLayer._layerId,
+      id: KyoshinMonitorObservationLayer.layerId,
       sourceId: KyoshinMonitorObservationLayer._sourceId,
       filter: hasIcon
           ? const .raw([

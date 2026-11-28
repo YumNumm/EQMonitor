@@ -36,7 +36,7 @@ plugins:
   # - exhaustive_keys: useEffect などの keys の過不足を検出
   # - rules_of_hooks: if/for/while 内での hook 呼び出しを検出
   flutter_hooks_lint_plugin:
-    version: ^0.8.0
+    version: 0.8.0
     diagnostics:
       exhaustive_keys: true
       rules_of_hooks: true

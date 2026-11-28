@@ -14,6 +14,7 @@ import 'package:eqmonitor/feature/home/data/provider/map_camera_state_provider.d
 import 'package:eqmonitor/feature/home/ui/component/debug/home_debug_hud.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/home_map_controller_card.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/home_map_options.dart';
+import 'package:eqmonitor/feature/home/ui/component/map/kyoshin_monitor_station_tooltip.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/layer/eew_estimated_intensity_layer.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/layer/eew_hypocenter_layer.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/layer/eew_ps_wave_layer.dart';
@@ -150,8 +151,8 @@ class const _MapContent({required final String styleString})
             const HomeMapLabelLayer(),
             const HomeMapFocusBoundsDebugLayer(),
             if (showLocation) const HomeMapUserLocationLayer(),
-            const SafeArea(child: _MapHeader()),
           ],
+          header: const SafeArea(child: _MapHeader()),
         ),
       ),
     );
@@ -166,11 +167,15 @@ class const _MapContent({required final String styleString})
 class const _MapLibreMapHost({
   required final MapOptions mapOptions,
   required final List<Widget> children,
+  required final Widget header,
   super.key,
 }) extends HookConsumerWidget {
+  static const _kmoniHitRadius = 16.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controllerRef = useRef<MapController?>(null);
+    final selectedKmoniStation = useState<String?>(null);
     final cameraNotifier = ref.read(homeMapCameraStateProvider.notifier);
 
     // Hook の破棄コールバックは Element が unmount された後に呼ばれるため、
@@ -202,7 +207,20 @@ class const _MapLibreMapHost({
                 viewportSize: constraints.biggest,
               );
         },
+        onClick: (event) async {
+          final controller = controllerRef.value;
+          if (controller == null) {
+            return;
+          }
+          final name = await _findKmoniStation(controller, event.screenPoint);
+          if (!context.mounted) {
+            return;
+          }
+          selectedKmoniStation.value =
+              name != null && name != selectedKmoniStation.value ? name : null;
+        },
         onCameraMoveStart: (event) {
+          selectedKmoniStation.value = null;
           MapLibreEventProvider.maybeOf(context)?.emit(event);
           if (event.reason == CameraChangeReason.gesture) {
             ref
@@ -211,9 +229,47 @@ class const _MapLibreMapHost({
             ref.read(replayControlPanelExpandedProvider.notifier).collapse();
           }
         },
-        children: children,
+        children: [
+          ...children,
+          if (selectedKmoniStation.value case final name?)
+            KyoshinMonitorStationTooltip(
+              key: const ValueKey('kmoni-station-tooltip'),
+              name: name,
+            ),
+          header,
+        ],
       ),
     );
+  }
+
+  Future<String?> _findKmoniStation(
+    MapController controller,
+    Offset screenPoint,
+  ) async {
+    final hits = await controller.queryRenderedFeatures(
+      .rect(Rect.fromCircle(center: screenPoint, radius: _kmoniHitRadius)),
+      layerIds: const [
+        KyoshinMonitorObservationLayer.layerId,
+        KyoshinMonitorObservationLayer.iconLayerId,
+      ],
+    );
+    final candidates = [
+      for (final hit in hits)
+        if ((hit.properties['name'], hit.geometry) case (
+          final String name,
+          Point(:final position),
+        ))
+          (
+            name: name,
+            distance:
+                (controller.toScreenLocation(
+                          Geographic(lon: position.x, lat: position.y),
+                        ) -
+                        screenPoint)
+                    .distance,
+          ),
+    ];
+    return minBy(candidates, (c) => c.distance)?.name;
   }
 }
 
