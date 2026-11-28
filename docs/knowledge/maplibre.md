@@ -30,7 +30,9 @@
 - 震度色を持つ半透明の細分区域・市区町村 fill を重ねない。切替 zoom では下側の opacity を 0 にする。
 - 細分区域・市区町村の震度アイコンは、ポリゴン層でなく専用の点層 `areaForecastLocalELabel` / `areaInformationCityQuakeLabel` に symbol を置く。ポリゴン層の symbol はタイルで分割された断片ごとに 1 個ずつ描かれる。点層の属性は塗りと同じ `code` / `regioncode` で、塗りと同じコード集合を filter に使う。
 - 区域アイコンの zoom 切替は symbol layer の `minzoom` / `maxzoom` で行う。不透明度 0 の symbol は衝突判定に残り、他のアイコンを隠す。範囲は `EarthquakeHistoryMapLayerModeResolver.regionIconZoomRange` / `cityIconZoomRange` に集約し、観測点を表示していて観測点データがある地震では、観測点アイコンが見える zoom（`stationMinZoom` 以上）で出さない。
-- 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を残す。
+- 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を上にする。
+- 区域アイコン（細分区域・市区町村・市区町村別最大震度）は間引かず `icon-allow-overlap: true` で重ね、`icon-ignore-placement: false` で衝突判定には残す。区域名ラベルは震度別の layer をアイコン layer 群の下に震度の小さい順で積み、アイコンを避けつつ震度の大きい区域から配置する。
+- 点層 `*Label` は区域コードしか持たない。ラベル文字列は `['match', ['get', <code>], code, name, …, '']` でアプリ側の名前（地震の震度ツリー、市区町村別最大震度では地震パラメータ）から引く。分岐が 0 個の `match` は不正なので、名前のない区域だけの階級は layer を作らない。
 - 点層を持たない旧 Asset Pack では、区域アイコンの layer は何も描かない。iOS Simulator では例外なく塗りだけが表示された（2026-11-23）。Android は未検証。
 - 英数字を描く `text-field` には `text-font` へ `Noto Sans CJK JP Regular` か `Noto Sans CJK JP Bold` を明示する。glyph の配信元 `glyphs.geolonia.com` は、MapLibre 既定の fontstack（`Open Sans Regular,Arial Unicode MS Regular`）へ 403 を返す。
 - 観測点名ラベルは `text-variable-anchor` の symbol layer で描く。symbol の配置は上の layer から行われるため、ラベル layer は観測点アイコン layer の下に置き、アイコン側は `icon-ignore-placement: false` にして衝突判定へ参加させる。逆順ではラベルが他の観測点へ重なる。

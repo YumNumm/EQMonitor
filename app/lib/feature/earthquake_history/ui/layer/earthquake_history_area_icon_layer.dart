@@ -11,6 +11,7 @@ import 'package:eqmonitor/feature/earthquake_history/ui/layer/model/earthquake_h
 import 'package:eqmonitor/feature/map/data/provider/map_style_util.dart';
 import 'package:eqmonitor/feature/map/features/icon/data/model/intensity_icon.dart';
 import 'package:eqmonitor/feature/map/features/icon/data/provider/intensity_icon_provider.dart';
+import 'package:eqmonitor/feature/map/ui/area_label_layer_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
@@ -44,6 +45,7 @@ class const EarthquakeHistoryAreaIconLayer({
 
     final styleController = MapController.maybeOf(context)?.style;
     final iconData = ref.watch(intensityIconProvider).value;
+    final iconPixelRatio = MediaQuery.devicePixelRatioOf(context);
     final enqueue = useMapOperationQueue();
     final layerBuilder = useMemoized(
       () => const EarthquakeHistoryAreaIconLayerBuilder(
@@ -75,6 +77,7 @@ class const EarthquakeHistoryAreaIconLayer({
                 showingLpgmIntensity: showingLpgmIntensity,
                 parameter: parameter,
                 stationMinZoom: hiddenFromZoom,
+                iconPixelRatio: iconPixelRatio,
               )) {
                 if (disposed) {
                   return;
@@ -115,6 +118,7 @@ class const EarthquakeHistoryAreaIconLayer({
         showingLpgmIntensity,
         parameter,
         hiddenFromZoom,
+        iconPixelRatio,
         layerBuilder,
         enqueue,
       ],
@@ -138,6 +142,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
     required bool showingLpgmIntensity,
     required EarthquakeHistoryMapLayerParameter parameter,
     required double? stationMinZoom,
+    required double iconPixelRatio,
   }) {
     final regionZoom = modeResolver.regionIconZoomRange(
       mode: mode,
@@ -171,8 +176,41 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
               ),
           ];
 
-    // 衝突時は上の layer が優先して配置されるため、震度の小さい順に積む。
+    final regionNames = regionNamesOf(intensity);
+    final cityNames = cityNamesOf(intensity);
+
+    // symbol は上の layer から配置される。アイコンを先に衝突判定へ入れ、
+    // ラベルは震度の大きいものから配置するため、ラベル・アイコンの順に
+    // それぞれ震度の小さい順で積む。
     return [
+      if (regionZoom != null)
+        for (final level in levels)
+          if (buildLabelLayer(
+                id: '${level.idPrefix}-region-label',
+                sourceLayerId: regionSourceLayerId,
+                codeProperty: 'code',
+                codes: level.regionCodes,
+                namesByCode: regionNames,
+                zoom: regionZoom,
+                parameter: parameter,
+                iconPixelRatio: iconPixelRatio,
+              )
+              case final layer?)
+            layer,
+      if (cityZoom != null)
+        for (final level in levels)
+          if (buildLabelLayer(
+                id: '${level.idPrefix}-city-label',
+                sourceLayerId: citySourceLayerId,
+                codeProperty: 'regioncode',
+                codes: level.cityCodes,
+                namesByCode: cityNames,
+                zoom: cityZoom,
+                parameter: parameter,
+                iconPixelRatio: iconPixelRatio,
+              )
+              case final layer?)
+            layer,
       if (regionZoom != null)
         for (final level in levels)
           if (level.regionCodes.isNotEmpty)
@@ -198,6 +236,44 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
     ];
   }
 
+  Map<String, String> regionNamesOf(EarthquakeIntensity intensity) => {
+    for (final regions in intensity.regions.values)
+      for (final region in regions) region.region.code: region.region.name.ja,
+    for (final regions in intensity.lpgmIntensityTree.values)
+      for (final region in regions) region.region.code: region.region.name.ja,
+  };
+
+  Map<String, String> cityNamesOf(EarthquakeIntensity intensity) => {
+    for (final prefectures in intensity.intensityTree.values)
+      for (final prefecture in prefectures)
+        for (final city in prefecture.cities) city.city.code: city.city.name.ja,
+    for (final regions in intensity.lpgmIntensityTree.values)
+      for (final region in regions)
+        for (final city in region.cities) city.city.code: city.city.name.ja,
+  };
+
+  SymbolStyleLayer? buildLabelLayer({
+    required String id,
+    required String sourceLayerId,
+    required String codeProperty,
+    required List<String> codes,
+    required Map<String, String> namesByCode,
+    required ({double min, double max}) zoom,
+    required EarthquakeHistoryMapLayerParameter parameter,
+    required double iconPixelRatio,
+  }) => const AreaLabelLayerBuilder().build(
+    id: id,
+    sourceId: sourceId,
+    sourceLayerId: sourceLayerId,
+    codeProperty: codeProperty,
+    codes: codes,
+    namesByCode: namesByCode,
+    iconSize: parameter.areaIconSize,
+    iconPixelRatio: iconPixelRatio,
+    minZoom: zoom.min,
+    maxZoom: zoom.max,
+  );
+
   SymbolStyleLayer buildIconLayer({
     required String id,
     required String sourceLayerId,
@@ -214,7 +290,8 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
     maxZoom: zoom.max,
     iconImage: .literal(imageId),
     iconSize: .literal(parameter.areaIconSize),
-    iconAllowOverlap: const .literal(false),
+    iconAllowOverlap: const .literal(true),
+    iconIgnorePlacement: const .literal(false),
     iconPadding: const .literal([0]),
   );
 }

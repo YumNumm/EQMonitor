@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eqmonitor/core/extension/async_value.dart';
 import 'package:eqmonitor/core/hook/use_map_operation_queue.dart';
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor/core/provider/log/talker.dart';
@@ -9,6 +10,9 @@ import 'package:eqmonitor/core/util/map/replace_map_style_layers.dart';
 import 'package:eqmonitor/feature/map/data/provider/map_style_util.dart';
 import 'package:eqmonitor/feature/map/features/icon/data/model/intensity_icon.dart';
 import 'package:eqmonitor/feature/map/features/icon/data/provider/intensity_icon_provider.dart';
+import 'package:eqmonitor/feature/map/ui/area_label_layer_builder.dart';
+import 'package:eqmonitor/feature/parameter/data/model/parameter.dart';
+import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -25,9 +29,19 @@ class const IntensityCityIconLayer({
     final iconData = styleController == null
         ? null
         : ref.watch(intensityIconProvider).value;
+    final prefectures = ref.watch(
+      parameterSetProvider.select(
+        (value) => value.valueOrPrevious?.earthquake.prefectures,
+      ),
+    );
+    final iconPixelRatio = MediaQuery.devicePixelRatioOf(context);
     final enqueue = useMapOperationQueue();
     final action = ref.watch(intensityFillLayerActionProvider);
     const builder = IntensityCityIconLayerBuilder();
+    final cityNames = useMemoized(
+      () => builder.cityNamesOf(prefectures),
+      [prefectures],
+    );
 
     // 再検証で items のインスタンスだけが変わったときにレイヤーを作り直さないためのリビジョン。
     final itemsRevision = useRef(0);
@@ -63,7 +77,11 @@ class const IntensityCityIconLayer({
             await action.replace(
               styleController: controller,
               layerIds: IntensityCityIconLayerBuilder.layerIds,
-              layers: builder.build(cityMaxIntensities: currentItems),
+              layers: builder.build(
+                cityMaxIntensities: currentItems,
+                cityNames: cityNames,
+                iconPixelRatio: iconPixelRatio,
+              ),
             );
           }),
         );
@@ -85,7 +103,15 @@ class const IntensityCityIconLayer({
           );
         };
       },
-      [styleController, iconData, itemsRevision.value, enqueue, action],
+      [
+        styleController,
+        iconData,
+        itemsRevision.value,
+        cityNames,
+        iconPixelRatio,
+        enqueue,
+        action,
+      ],
     );
 
     return const SizedBox.shrink();
@@ -99,14 +125,29 @@ class const IntensityCityIconLayerBuilder() {
   static const iconSize = 0.13;
 
   static final layerIds = [
+    for (final intensity in JmaIntensity.values) labelLayerIdOf(intensity),
     for (final intensity in JmaIntensity.values) layerIdOf(intensity),
   ];
 
   static String layerIdOf(JmaIntensity intensity) =>
       'intensity-history-city-icon-${intensity.name}';
 
+  static String labelLayerIdOf(JmaIntensity intensity) =>
+      'intensity-history-city-label-${intensity.name}';
+
+  Map<String, String> cityNamesOf(
+    List<EarthquakeParameterPrefectureItem>? prefectures,
+  ) => {
+    for (final prefecture
+        in prefectures ?? const <EarthquakeParameterPrefectureItem>[])
+      for (final region in prefecture.regions)
+        for (final city in region.cities) city.code: city.name.ja,
+  };
+
   List<MapStyleLayerEntry> build({
     required List<CityMaxIntensityEntry> cityMaxIntensities,
+    required Map<String, String> cityNames,
+    required double iconPixelRatio,
   }) {
     final maxIntensityByCode = <String, JmaIntensity>{};
     for (final entry in cityMaxIntensities) {
@@ -121,8 +162,25 @@ class const IntensityCityIconLayerBuilder() {
       codesOfLevel.putIfAbsent(intensity, () => []).add(code);
     }
 
-    // 衝突時は後から積んだ layer が優先して配置されるため、震度の小さい順に積む。
+    // symbol は上の layer から配置される。アイコンを先に衝突判定へ入れ、
+    // ラベルは震度の大きいものから配置するため、ラベル・アイコンの順に
+    // それぞれ震度の小さい順で積む。
     return [
+      for (final intensity in JmaIntensity.values)
+        if (codesOfLevel[intensity] case final codes?)
+          if (const AreaLabelLayerBuilder().build(
+                id: labelLayerIdOf(intensity),
+                sourceId: sourceId,
+                sourceLayerId: citySourceLayerId,
+                codeProperty: 'regioncode',
+                codes: codes,
+                namesByCode: cityNames,
+                iconSize: iconSize,
+                iconPixelRatio: iconPixelRatio,
+                minZoom: minZoom,
+              )
+              case final layer?)
+            (layer: layer, belowLayerId: BaseLayer.areaIconAnchor.name),
       for (final intensity in JmaIntensity.values)
         if (codesOfLevel[intensity] case final codes?)
           (
@@ -140,7 +198,8 @@ class const IntensityCityIconLayerBuilder() {
                 'JmaIntensity.${IntensityIconType.filled.name}.${intensity.name}',
               ),
               iconSize: const .literal(iconSize),
-              iconAllowOverlap: const .literal(false),
+              iconAllowOverlap: const .literal(true),
+              iconIgnorePlacement: const .literal(false),
               iconPadding: const .literal([0]),
             ),
             belowLayerId: BaseLayer.areaIconAnchor.name,

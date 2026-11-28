@@ -181,10 +181,12 @@ region / city と同構成。レイヤー ID プレフィックスは `eq-histor
 | 項目 | 値 |
 | --- | --- |
 | ソースレイヤー | `areaForecastLocalELabel` (`code`) / `areaInformationCityQuakeLabel` (`regioncode`) |
-| レイヤー ID | `eq-history-{jma\|lpgm}-{階級}-{region\|city}-icon`（階級ごとに 1 layer） |
+| レイヤー ID | `eq-history-{jma\|lpgm}-{階級}-{region\|city}-{label\|icon}`（階級ごとに 1 layer） |
 | アイコン | `intensityIconProvider` の `filled` |
 | サイズ | `areaIconSize`（既定 0.13） |
-| 挿入位置 | `BaseLayer.areaIconAnchor` の下 |
+| 重なり | アイコンは間引かず重ねる（`icon-allow-overlap: true`）。震度の大きいアイコンが上 |
+| ラベル | 区域名。観測点ラベルと同じく `text-variable-anchor` で空いている方向へ出し、重なるラベルは震度の小さい方を消す |
+| 挿入位置 | `BaseLayer.areaIconAnchor` の下。下からラベル（震度昇順）、アイコン（震度昇順） |
 
 表示 zoom は塗りつぶしと同じ `regionToCity` で細分区域と市区町村を切り替える。
 観測点を表示していて観測点データがある地震では、観測点アイコンが見える `stationMinZoom` 以上で区域アイコンを出さない。
