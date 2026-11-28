@@ -62,6 +62,9 @@
 - タップ位置の判定は `await controller.queryRenderedFeatures(.point(screenPoint))`。結果の `layerId` / `sourceLayer` で分岐する。地域判定のゲートにすると zoom やタイル有無へ依存するため、コード体系が必要なら worker 判定を使う。
 - イベントは `onClick`・`onLongClick`・`onCameraMoveStart` など個別の callback で受ける。`onClick` はズームのジェスチャーが有効な間、ダブルタップ判定を待ってから届く。
 - 市区町村別最大震度のタップは zoom にかかわらず市区町村選択。低 zoom で県へ寄せるだけの操作にしない。ディープリンクは市区町村コードから詳細を開き、領域外は選択解除する。
+- 地図上の吹き出しは `MapAnchoredTooltip`（Flutter Widget）を `MapLibreMap.children` に置く。位置は同期 FFI の `toScreenLocation` で毎 build 求め、`CameraPosition.maybeOf` でカメラ変化に追従させる。`children` の Stack は非 positioned の子がすべて 0×0 だと 0×0 になるため、吹き出しは `SizedBox.expand` で広げる。`onCameraMoveStart`・別の場所のタップ・同じ対象の再タップで閉じる。
+- 地震履歴詳細では、気象庁 XML の観測点は吹き出しだけ、震度データベースの観測点と区域は吹き出しのタップで詳細シートを開く。区域は `EarthquakeHistorySelectedAreaLayer` が市区町村別最大震度と同じ幅・色の枠線を出し、選択の変更は filter の更新で反映する。区域アイコン・ラベルは `*Label` source layer にあるため、塗りの判定より先に `code` / `regioncode` プロパティから区域を決める。
+- 強震モニタの観測点は円が小さいため、タップ位置を中心に半径 16 の矩形で `queryRenderedFeatures` し、画面上で最も近い観測点を選ぶ。値は毎秒更新されるので、吹き出しは観測点名だけを保持して最新の Feature から引く。
 - 観測点のない震度速報は `intensity.regions` の境界を使う。`jmaMapProvider` と layout サイズが揃ってから `MapCameraBoundsFitter` に論理ピクセルを渡す。
 - 初期範囲は `MapOptions.initCamera`（`CameraUpdate.position`）に設定する。表示後の `CameraUpdate.bounds` による移動を避け、境界が得られない場合は固定位置で補わない。
 - style は `MapStyleUtil` が書き出したファイルを `MapStyle.file(path)` で渡す。

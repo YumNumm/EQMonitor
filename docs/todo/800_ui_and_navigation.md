@@ -17,11 +17,13 @@
 - ホームの位置情報バナーは `isCurrentLocationPermissionMissingProvider` と `CurrentLocationPermissionAction` を通知設定画面と共用する。Android の「アプリの使用中のみ許可」からタップしたとき、アプリの権限画面で「常に許可」へ変更でき、復帰後にバナーが消えることを確認する。iOS の「使用中のみ」からの変更も同様に確認する。
 - 地図操作ボタンを `IconButton`（48dp のタップ領域）に変えた。強震モニタの状態カード・スケール表示と横幅が重ならないこと、無効時の見た目が判別できることを Light / Dark・文字拡大で確認する。
 
-## 800: 地震履歴詳細の観測点ツールチップの確認
+## 800: 地図の吹き出し（観測点・区域・強震モニタ）の確認
 
-- 対象: `app/lib/feature/earthquake_history/ui/components/earthquake_history_station_tooltip.dart`、`earthquake_history_details_map_view.dart`。
-- iOS 27.2 Simulator（iPhone 18 Pro）の気象庁 XML 表示で、表示・他の場所のタップと地図ドラッグで閉じる・タップで詳細シート・画面上端での下向き表示・左端での寄せを確認済み。
-- 震度データベース表示、長周期地震動階級表示、ピンチ操作、Android、Light/Dark・文字拡大、ステータスバー直下（上端から 100〜130pt 付近）の観測点は未確認。
+- 対象: `app/lib/feature/map/ui/map_anchored_tooltip.dart`、`app/lib/feature/earthquake_history/ui/components/earthquake_history_details_map_view.dart`、`earthquake_history_selected_area_layer.dart`、`app/lib/feature/home/ui/component/map/home_map_view.dart`、`kyoshin_monitor_station_tooltip.dart`。
+- 気象庁 XML の観測点の吹き出しは iOS 27.2 Simulator（iPhone 18 Pro）で、表示・他の場所のタップと地図ドラッグで閉じる・画面上端での下向き表示・左端での寄せを確認済み（詳細シートへの導線を外す前の版）。
+- 未確認: 区域（細分区域・市区町村の塗り、区域アイコン・ラベル）のタップでの枠線と吹き出し、吹き出しのタップでの区域詳細、震度データベース表示・長周期地震動階級表示・推計震度表示での区域選択、強震モニタ観測点の吹き出しと値の更新・欠測表示、ピンチ操作、Android、Light/Dark・文字拡大、ステータスバー直下の観測点。
+- 区域アイコン・ラベルは Asset Pack 0.1.2 以降でしか描画されない。0.1.1 では塗りのタップだけを確認できる。
+- 低ズームで細分区域を塗っているときに市区町村の塗りもタップ判定に入ると、細分区域ではなく市区町村の枠線と詳細になる可能性がある（従来の詳細シートと同じ判定）。実機で確認する。
 
 ## 800: 通知設定の権限導線の実機確認
 

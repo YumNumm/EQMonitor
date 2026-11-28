@@ -1,15 +1,14 @@
-import 'package:eqmonitor/core/component/intenisty/jma_intensity_icon.dart';
-import 'package:eqmonitor/core/component/intenisty/jma_lpgm_intensity_icon.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/gen/fonts.gen.dart';
-import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_station_selection.dart';
-import 'package:eqmonitor/feature/earthquake_history/ui/components/shindo_db_intensity_class_icon.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const EarthquakeHistoryStationTooltip({
-  required final EarthquakeHistoryStationSelection selection,
-  required final VoidCallback onTap,
+class const MapAnchoredTooltip({
+  required final Geographic point,
+  required final List<Widget> leading,
+  required final String title,
+  final String? subtitle,
+  final VoidCallback? onTap,
   super.key,
 }) extends StatelessWidget {
   static const _anchorGap = 14.0;
@@ -24,7 +23,7 @@ class const EarthquakeHistoryStationTooltip({
     if (controller == null || camera == null) {
       return const SizedBox.shrink();
     }
-    final anchor = controller.toScreenLocation(selection.point);
+    final anchor = controller.toScreenLocation(point);
     final below =
         anchor.dy < MediaQuery.paddingOf(context).top + _flipThreshold;
     final color = context.designSystem.colorTheme.surfaceContainerHigh;
@@ -48,7 +47,13 @@ class const EarthquakeHistoryStationTooltip({
           ),
           LayoutId(
             id: _TooltipSlot.bubble,
-            child: _Bubble(selection: selection, color: color, onTap: onTap),
+            child: _Bubble(
+              leading: leading,
+              title: title,
+              subtitle: subtitle,
+              color: color,
+              onTap: onTap,
+            ),
           ),
         ],
       ),
@@ -131,106 +136,80 @@ class const _ArrowPainter({
 }
 
 class const _Bubble({
-  required final EarthquakeHistoryStationSelection selection,
+  required final List<Widget> leading,
+  required final String title,
+  required final String? subtitle,
   required final Color color,
-  required final VoidCallback onTap,
+  required final VoidCallback? onTap,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorTheme = context.designSystem.colorTheme;
     final theme = Theme.of(context);
-    final (:icons, :name, :subtitle) = switch (selection) {
-      EarthquakeHistoryShindoDbStationSelection(:final station) => (
-        icons: <Widget>[
-          ShindoDbIntensityClassIcon(
-            intensityClass: station.record.intensityClass,
-            size: 32,
-          ),
-        ],
-        name: station.name,
-        subtitle: switch (station.record.instrumentalIntensity) {
-          final value? => '計測震度 ${value.toStringAsFixed(1)}',
-          null => station.record.intensityClass.historicalDescription,
-        },
-      ),
-      EarthquakeHistoryJmaStationSelection(
-        :final station,
-        :final showingLpgmIntensity,
-      ) =>
-        (
-          icons: <Widget>[
-            if (station.intensity?.maxIntensity case final intensity?)
-              JmaIntensityIcon(intensity: intensity, type: .filled, size: 32),
-            if (showingLpgmIntensity)
-              if (station.intensity?.maxLpgmIntensity case final lpgm?)
-                JmaLpgmIntensityIcon(intensity: lpgm, type: .filled, size: 32),
-          ],
-          name: station.station.name.ja,
-          subtitle: showingLpgmIntensity
-              ? switch (station.intensity?.sva) {
-                  final sva? => '最大 ${sva.toStringAsFixed(1)} cm/s',
-                  null => null,
-                }
-              : null,
-        ),
-    };
+    final interactive = onTap != null;
 
-    return Semantics(
-      button: true,
-      hint: '観測点の詳細を表示',
-      child: Material(
-        color: color,
-        elevation: 3,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        clipBehavior: .antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
-            child: Row(
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(10, 8, interactive ? 4 : 12, 8),
+      child: Row(
+        mainAxisSize: .min,
+        spacing: 8,
+        children: [
+          ...leading,
+          Flexible(
+            child: Column(
               mainAxisSize: .min,
-              spacing: 8,
+              crossAxisAlignment: .start,
               children: [
-                ...icons,
-                Flexible(
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: .bold,
-                          fontFamily: FontFamily.notoSansJP,
-                        ),
-                      ),
-                      if (subtitle case final text?)
-                        Text(
-                          text,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorTheme.onSurfaceVariant,
-                            fontFamily: FontFamily.googleSansCode,
-                            fontFamilyFallback: const [FontFamily.notoSansJP],
-                          ),
-                        ),
-                    ],
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: .bold,
+                    fontFamily: FontFamily.notoSansJP,
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: colorTheme.onSurfaceVariant,
-                ),
+                if (subtitle case final text?)
+                  Text(
+                    text,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorTheme.onSurfaceVariant,
+                      fontFamily: FontFamily.googleSansCode,
+                      fontFamilyFallback: const [FontFamily.notoSansJP],
+                    ),
+                  ),
               ],
             ),
           ),
-        ),
+          if (interactive)
+            Icon(
+              Icons.chevron_right_rounded,
+              color: colorTheme.onSurfaceVariant,
+            ),
+        ],
       ),
     );
+
+    final bubble = Material(
+      color: color,
+      elevation: 3,
+      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(12)),
+      clipBehavior: .antiAlias,
+      child: switch (onTap) {
+        final onTap? => InkWell(onTap: onTap, child: content),
+        null => GestureDetector(
+          behavior: .opaque,
+          onTap: () {},
+          child: content,
+        ),
+      },
+    );
+
+    if (!interactive) {
+      return bubble;
+    }
+    return Semantics(button: true, hint: '詳細を表示', child: bubble);
   }
 }
