@@ -1,3 +1,4 @@
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge.dart';
 import 'package:eqmonitor/core/component/expansion/expandable_section.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/gen/fonts.gen.dart';
@@ -56,6 +57,7 @@ class const ShindoDbHypocenterInformationCard({
                   child: _PrimaryHypocenterBody(
                     hypocenter: primary,
                     originTime: originTime,
+                    hasMultipleHypocenters: hypocenters.length > 1,
                   ),
                 ),
               ],
@@ -97,6 +99,7 @@ class const _MaxIntensityWidget({
 class const _PrimaryHypocenterBody({
   required final EarthquakeCatalogHypocenter hypocenter,
   required final DateTime? originTime,
+  required final bool hasMultipleHypocenters,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -118,7 +121,10 @@ class const _PrimaryHypocenterBody({
         _MagnitudeRow(magnitudes: hypocenter.magnitudes),
         if (hypocenter.depthKm != null) _DepthRow(hypocenter: hypocenter),
         const SizedBox(width: double.infinity),
-        _EpicenterWidget(epicenterName: hypocenter.epicenterName),
+        _EpicenterWidget(
+          epicenterName: hypocenter.epicenterName,
+          index: hasMultipleHypocenters ? '1' : null,
+        ),
         const Row(),
         ?timeWidget,
       ],
@@ -257,11 +263,14 @@ class const _OriginTimeRow({
   }
 }
 
-class const _EpicenterWidget({required final String epicenterName})
-    extends StatelessWidget {
+class const _EpicenterWidget({
+  required final String epicenterName,
+  required final String? index,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final index = this.index;
 
     return Row(
       textBaseline: .ideographic,
@@ -271,8 +280,23 @@ class const _EpicenterWidget({required final String epicenterName})
         Text('震源地', style: textTheme.labelStyle(textTheme.bodySmall)),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(
-            epicenterName,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                if (index != null) ...[
+                  WidgetSpan(
+                    alignment: .middle,
+                    child: _KanjiCenteredIndexBadge(
+                      index: index,
+                      size: 22,
+                      fontSize: textTheme.headlineSmall?.fontSize ?? 24,
+                    ),
+                  ),
+                  const WidgetSpan(child: SizedBox(width: 6)),
+                ],
+                TextSpan(text: epicenterName),
+              ],
+            ),
             style: textTheme.valueStyle(textTheme.headlineSmall),
           ),
         ),
@@ -331,12 +355,26 @@ class const _HypocenterSection({
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
-            '震源 $index',
-            style: theme.textTheme.labelMedium?.copyWith(
-              fontWeight: .bold,
-              fontFamily: FontFamily.notoSansJP,
-            ),
+          child: Row(
+            spacing: 6,
+            children: [
+              _KanjiCenteredIndexBadge(
+                index: '$index',
+                size: 18,
+                fontSize: MediaQuery.textScalerOf(
+                  context,
+                ).scale(theme.textTheme.labelMedium?.fontSize ?? 12),
+              ),
+              Flexible(
+                child: Text(
+                  hypocenter.epicenterName,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: .bold,
+                    fontFamily: FontFamily.notoSansJP,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         _InfoRow(label: 'レコード種別', value: hypocenter.recordTypeLabel),
@@ -392,6 +430,26 @@ class const _InfoRow({required final String label, required final String value})
           ),
         ],
       ),
+    );
+  }
+}
+
+class const _KanjiCenteredIndexBadge({
+  required final String index,
+  required final double size,
+  required final double fontSize,
+}) extends StatelessWidget {
+  // 中央揃えは行ボックスの中央に合うが、Noto Sans JP の漢字の字面はそこから約0.05em下にある。
+  // 上側に0.1em分の余白を足し、中央揃えのままバッジを字面の中心へ下げる。
+  static const _kanjiCenterOffsetPerFontSize = 0.05;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: fontSize * _kanjiCenterOffsetPerFontSize * 2,
+      ),
+      child: HypocenterIndexBadge(index: index, size: size),
     );
   }
 }

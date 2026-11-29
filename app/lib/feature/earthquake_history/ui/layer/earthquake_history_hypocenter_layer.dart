@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge_map_image.dart';
 import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/hook/use_map_operation_queue.dart';
 import 'package:eqmonitor/core/util/map/map_geo_json_source_updater.dart';
@@ -15,7 +16,7 @@ import 'package:maplibre/maplibre.dart';
 
 /// 地震履歴詳細の震源マーカー
 ///
-/// [points] の震源をすべて描き、番号を持つ震源にはマーカーの上へ番号を添える。
+/// [points] の震源をすべて描き、番号を持つ震源にはマーカーの上へ番号バッジを添える。
 /// [displayMode] に応じて不透明度を制御する。
 /// [HypocenterDisplayMode.belowStations] の z 順制御は呼び出し側で行う。
 class const EarthquakeHistoryHypocenterLayer({
@@ -36,10 +37,15 @@ class const EarthquakeHistoryHypocenterLayer({
     final lifecycleToken = useRef<Object?>(null);
     final initialization = useRef<Future<void>?>(null);
     final isLayerInitialized = useRef(false);
+    final registeredIndexes = useRef(<int>{});
     final geoJsonUpdater = useMemoized(MapGeoJsonSourceUpdater.new);
     final geoJson = const EarthquakeHistoryHypocenterGeoJsonBuilder().build(
       points: points,
     );
+    final indexes = {
+      for (final point in points)
+        if (point.index case final index?) index,
+    };
 
     useEffect(() {
       if (styleController == null) {
@@ -75,16 +81,27 @@ class const EarthquakeHistoryHypocenterLayer({
         }
         geoJsonUpdater.reset();
         unawaited(
-          enqueue(
-            () => MapStyleResourceRemover.remove(
+          enqueue(() {
+            final registered = registeredIndexes.value;
+            registeredIndexes.value = {};
+            return MapStyleResourceRemover.remove(
               styleController: styleController,
-              layerIds: const [EarthquakeHistoryHypocenterLayerBuilder.layerId],
+              layerIds: const [
+                EarthquakeHistoryHypocenterLayerBuilder.indexLayerId,
+                EarthquakeHistoryHypocenterLayerBuilder.layerId,
+              ],
               sourceIds: const [
                 EarthquakeHistoryHypocenterLayerBuilder.sourceId,
               ],
-              imageIds: const [EarthquakeHistoryHypocenterLayerBuilder.iconId],
-            ),
-          ),
+              imageIds: [
+                EarthquakeHistoryHypocenterLayerBuilder.iconId,
+                for (final index in registered)
+                  EarthquakeHistoryHypocenterLayerBuilder.indexBadge.imageId(
+                    index,
+                  ),
+              ],
+            );
+          }),
         );
       };
     }, [styleController]);
@@ -103,6 +120,9 @@ class const EarthquakeHistoryHypocenterLayer({
           }
           if (isLayerInitialized.value) {
             await styleController.layers.remove(
+              EarthquakeHistoryHypocenterLayerBuilder.indexLayerId,
+            );
+            await styleController.layers.remove(
               EarthquakeHistoryHypocenterLayerBuilder.layerId,
             );
           }
@@ -111,6 +131,14 @@ class const EarthquakeHistoryHypocenterLayer({
           }
           await styleController.layers.add(
             layerBuilder.buildSymbolLayer(
+              parameter: parameter,
+              displayMode: displayMode,
+            ),
+            belowLayerId: belowLayerId,
+          );
+          // 番号は近接した震源のアイコンにも隠れないよう、アイコンの層より後に重ねる。
+          await styleController.layers.add(
+            layerBuilder.buildIndexLayer(
               parameter: parameter,
               displayMode: displayMode,
             ),
@@ -127,18 +155,32 @@ class const EarthquakeHistoryHypocenterLayer({
       if (styleController == null || token == null) {
         return null;
       }
+      final initialized = initialization.value;
       unawaited(
-        enqueue(
-          () => geoJsonUpdater.update(
+        enqueue(() async {
+          await initialized;
+          for (final index in indexes.difference(registeredIndexes.value)) {
+            if (lifecycleToken.value != token) {
+              return;
+            }
+            await EarthquakeHistoryHypocenterLayerBuilder.indexBadge.add(
+              styleController: styleController,
+              index: index,
+            );
+            registeredIndexes.value = {...registeredIndexes.value, index};
+          }
+          await geoJsonUpdater.update(
             styleController: styleController,
             sourceId: EarthquakeHistoryHypocenterLayerBuilder.sourceId,
             geoJson: geoJson,
-            initialization: initialization.value,
+            initialization: initialized,
             isDisposed: () => lifecycleToken.value != token,
-          ),
-        ),
+          );
+        }),
       );
       return null;
+      // indexes は geoJson と同じ points から作るため、geoJson の変化で必ず変わる。
+      // ignore_keys: indexes
     }, [styleController, geoJson]);
 
     return const SizedBox.shrink();
@@ -158,8 +200,8 @@ class const EarthquakeHistoryHypocenterGeoJsonBuilder() {
                 'coordinates': [point.longitude, point.latitude],
               },
               'properties': <String, dynamic>{
-                EarthquakeHistoryHypocenterLayerBuilder.indexLabelProperty:
-                    point.index?.toString() ?? '',
+                if (point.index case final index?)
+                  EarthquakeHistoryHypocenterLayerBuilder.indexProperty: index,
               },
             },
         ],
@@ -169,66 +211,65 @@ class const EarthquakeHistoryHypocenterGeoJsonBuilder() {
 class const EarthquakeHistoryHypocenterLayerBuilder() {
   static const sourceId = 'earthquake-history-hypocenter';
   static const layerId = 'earthquake-history-hypocenter-symbol';
+  static const indexLayerId = 'earthquake-history-hypocenter-index';
   static const iconId = 'earthquake-history-hypocenter-icon';
-  static const indexLabelProperty = 'indexLabel';
-
-  /// 番号の文字サイズを決める、アイコン倍率に対する比。
-  ///
-  /// アイコンと同じ zoom の区切りで補間し、どの倍率でも番号がマーカーの
-  /// すぐ上に収まるようにする。
-  static const _indexTextSizePerIconSize = 70.0;
+  static const indexProperty = 'index';
+  static const indexBadge = HypocenterIndexBadgeMapImage(
+    idPrefix: 'earthquake-history-hypocenter-index-',
+  );
 
   SymbolStyleLayer buildSymbolLayer({
     required EarthquakeHistoryMapLayerParameter parameter,
     required HypocenterDisplayMode displayMode,
-  }) {
-    final Expression<num> opacity = switch (displayMode) {
-      .zoomFade => .raw([
-        'step',
-        ['zoom'],
-        1.0,
-        parameter.hypocenterFadeZoom,
-        parameter.hypocenterFadeOpacity,
-      ]),
-      .alwaysOpaque || .belowStations => const .literal(1.0),
-    };
-    return SymbolStyleLayer(
-      id: layerId,
-      sourceId: sourceId,
-      iconAllowOverlap: const .literal(true),
-      iconIgnorePlacement: const .literal(true),
-      iconImage: const .literal(iconId),
-      iconSize: .raw([
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        3,
-        parameter.hypocenterIconSizeMin,
-        20,
-        parameter.hypocenterIconSizeMax,
-      ]),
-      textField: const .raw(['get', indexLabelProperty]),
-      // 地図 style の glyph 配信元は既定の fontstack を返さないため明示する。
-      textFont: const .literal(['Noto Sans CJK JP Bold']),
-      textSize: .raw([
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        3,
-        parameter.hypocenterIconSizeMin * _indexTextSizePerIconSize,
-        20,
-        parameter.hypocenterIconSizeMax * _indexTextSizePerIconSize,
-      ]),
-      textAnchor: const .literal(.bottom),
-      textOffset: const .literal(Offset(0, -1.65)),
-      // 近接した震源でも番号が衝突判定で消えないようにする。
-      textAllowOverlap: const .literal(true),
-      textIgnorePlacement: const .literal(true),
-      iconOpacity: opacity,
-      textOpacity: opacity,
-      textColor: const .literal(Color(0xFFFFFFFF)),
-      textHaloColor: const .literal(Color(0xFF000000)),
-      textHaloWidth: const .literal(1.5),
-    );
-  }
+  }) => SymbolStyleLayer(
+    id: layerId,
+    sourceId: sourceId,
+    iconAllowOverlap: const .literal(true),
+    iconIgnorePlacement: const .literal(true),
+    iconImage: const .literal(iconId),
+    iconSize: iconSize(parameter: parameter),
+    iconOpacity: opacity(parameter: parameter, displayMode: displayMode),
+  );
+
+  SymbolStyleLayer buildIndexLayer({
+    required EarthquakeHistoryMapLayerParameter parameter,
+    required HypocenterDisplayMode displayMode,
+  }) => SymbolStyleLayer(
+    id: indexLayerId,
+    sourceId: sourceId,
+    filter: const .raw(['has', indexProperty]),
+    iconAllowOverlap: const .literal(true),
+    iconIgnorePlacement: const .literal(true),
+    iconImage: indexBadge.iconImage,
+    iconSize: iconSize(parameter: parameter),
+    iconAnchor: const .literal(.bottom),
+    iconOffset: const .literal(HypocenterIndexBadgeMapImage.iconOffset),
+    iconOpacity: opacity(parameter: parameter, displayMode: displayMode),
+  );
+
+  Expression<num> iconSize({
+    required EarthquakeHistoryMapLayerParameter parameter,
+  }) => .raw([
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    3,
+    parameter.hypocenterIconSizeMin,
+    20,
+    parameter.hypocenterIconSizeMax,
+  ]);
+
+  Expression<num> opacity({
+    required EarthquakeHistoryMapLayerParameter parameter,
+    required HypocenterDisplayMode displayMode,
+  }) => switch (displayMode) {
+    .zoomFade => .raw([
+      'step',
+      ['zoom'],
+      1.0,
+      parameter.hypocenterFadeZoom,
+      parameter.hypocenterFadeOpacity,
+    ]),
+    .alwaysOpaque || .belowStations => const .literal(1.0),
+  };
 }

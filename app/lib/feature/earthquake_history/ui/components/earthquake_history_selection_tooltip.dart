@@ -1,3 +1,4 @@
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge.dart';
 import 'package:eqmonitor/core/component/intenisty/jma_intensity_icon.dart';
 import 'package:eqmonitor/core/component/intenisty/jma_lpgm_intensity_icon.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_hypocenter_summary_builder.dart';
@@ -121,6 +122,8 @@ class const EarthquakeHistorySelectionTooltip({
         )) {
           (:final title, :final chips, :final subtitle) => (
             leading: <Widget>[
+              if (index != null)
+                HypocenterIndexBadge(index: '$index', size: _iconSize),
               if (!showingDb && earthquake.earthquakeType == .volcano)
                 const EarthquakeTypeIcon(type: .volcano, size: _iconSize),
             ],
