@@ -17,7 +17,6 @@ class const MapAnchoredTooltip({
   static const _anchorGap = 14.0;
   static const _arrowSize = Size(16, 8);
   static const _screenMargin = 8.0;
-  static const _flipThreshold = 96.0;
 
   @override
   Widget build(BuildContext context) {
@@ -27,25 +26,28 @@ class const MapAnchoredTooltip({
       return const SizedBox.shrink();
     }
     final anchor = controller.toScreenLocation(point);
-    final below =
-        anchor.dy < MediaQuery.paddingOf(context).top + _flipThreshold;
     final color = context.designSystem.colorTheme.surfaceContainerHigh;
 
     return SizedBox.expand(
       child: CustomMultiChildLayout(
         delegate: _TooltipLayoutDelegate(
           anchor: anchor,
-          below: below,
+          topInset: MediaQuery.paddingOf(context).top,
           anchorGap: _anchorGap,
           arrowSize: _arrowSize,
           screenMargin: _screenMargin,
         ),
         children: [
           LayoutId(
-            id: _TooltipSlot.arrow,
+            id: _TooltipSlot.arrowDown,
             child: CustomPaint(
-              size: _arrowSize,
-              painter: _ArrowPainter(color: color, pointsDown: !below),
+              painter: _ArrowPainter(color: color, pointsDown: true),
+            ),
+          ),
+          LayoutId(
+            id: _TooltipSlot.arrowUp,
+            child: CustomPaint(
+              painter: _ArrowPainter(color: color, pointsDown: false),
             ),
           ),
           LayoutId(
@@ -67,34 +69,35 @@ class const MapAnchoredTooltip({
   }
 }
 
-enum _TooltipSlot { arrow, bubble }
+enum _TooltipSlot { arrowDown, arrowUp, bubble }
 
 class _TooltipLayoutDelegate({
   required final Offset anchor,
-  required final bool below,
+  required final double topInset,
   required final double anchorGap,
   required final Size arrowSize,
   required final double screenMargin,
 }) extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
-    final arrow = layoutChild(
-      _TooltipSlot.arrow,
-      BoxConstraints.tight(arrowSize),
-    );
     final maxWidth = (size.width - screenMargin * 2).clamp(0.0, 320.0);
     final bubble = layoutChild(
       _TooltipSlot.bubble,
       BoxConstraints(maxWidth: maxWidth),
     );
+    final aboveTop = anchor.dy - anchorGap - arrowSize.height - bubble.height;
+    final below = aboveTop < topInset + screenMargin;
+    final (shown, hidden) = below
+        ? (_TooltipSlot.arrowUp, _TooltipSlot.arrowDown)
+        : (_TooltipSlot.arrowDown, _TooltipSlot.arrowUp);
+    final arrow = layoutChild(shown, BoxConstraints.tight(arrowSize));
+    layoutChild(hidden, BoxConstraints.tight(Size.zero));
+    positionChild(hidden, Offset.zero);
 
     final arrowTop = below
         ? anchor.dy + anchorGap
         : anchor.dy - anchorGap - arrow.height;
-    positionChild(
-      _TooltipSlot.arrow,
-      Offset(anchor.dx - arrow.width / 2, arrowTop),
-    );
+    positionChild(shown, Offset(anchor.dx - arrow.width / 2, arrowTop));
 
     final minLeft = screenMargin;
     final maxLeft = size.width - screenMargin - bubble.width;
@@ -110,7 +113,7 @@ class _TooltipLayoutDelegate({
   @override
   bool shouldRelayout(_TooltipLayoutDelegate oldDelegate) =>
       anchor != oldDelegate.anchor ||
-      below != oldDelegate.below ||
+      topInset != oldDelegate.topInset ||
       anchorGap != oldDelegate.anchorGap ||
       arrowSize != oldDelegate.arrowSize ||
       screenMargin != oldDelegate.screenMargin;
