@@ -647,7 +647,7 @@ class const DebugEewCardPage({super.key}) extends HookConsumerWidget {
                       ),
                     ),
                   ),
-                  EewCard(eew: eew, index: '${e.key + 1}'),
+                  EewCard(eew: eew, index: null),
                 ],
               ),
             );

@@ -7,6 +7,7 @@ import 'package:eqmonitor/core/util/haptic.dart';
 import 'package:eqmonitor/feature/asset_pack/ui/component/asset_pack_update_card.dart';
 import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/eew/data/eew_alive_telegram.dart';
+import 'package:eqmonitor/feature/eew/data/notifier/eew_display_index_notifier.dart';
 import 'package:eqmonitor/feature/home/ui/component/eew/home_eew_card.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/home_map_view.dart';
 import 'package:eqmonitor/feature/home/ui/component/shake_detection/shake_detection_card.dart';
@@ -45,6 +46,7 @@ class const _SheetBody() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(eewAliveTelegramProvider) ?? [];
+    final displayIndexes = ref.watch(eewDisplayIndexProvider);
     final shakeEvents = ref.watch(shakeDetectionVisibleProvider);
     final spacing = context.designSystem.spacing;
 
@@ -72,10 +74,13 @@ class const _SheetBody() extends ConsumerWidget {
                     ? SheetFitTarget(
                         child: HomeEewCard(
                           eew: eew,
-                          index: (state.length > 1) ? '1' : null,
+                          index: displayIndexes[eew.eventId]?.toString(),
                         ),
                       )
-                    : HomeEewCard(eew: eew, index: '${index + 1}'),
+                    : HomeEewCard(
+                        eew: eew,
+                        index: displayIndexes[eew.eventId]?.toString(),
+                      ),
               ),
             for (final event in shakeEvents)
               Padding(

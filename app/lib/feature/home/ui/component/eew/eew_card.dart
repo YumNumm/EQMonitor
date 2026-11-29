@@ -129,10 +129,6 @@ class const EewCard({
     return Stack(
       alignment: Alignment.center,
       children: [
-        if (index case final index?)
-          Positioned.fill(
-            child: _WatermarkText(text: index, color: colors.watermark),
-          ),
         _EewMainCard(
           eew: eew,
           colors: colors,
@@ -145,6 +141,7 @@ class const EewCard({
           isArrived: effectiveIsArrived,
           isImminentArrival: !eew.isCanceled && isLocalPlum,
           clockOverride: clockOverride,
+          index: index,
           showDeepHypocenterIntensityNotice: ref
               .watch(eewDeepHypocenterIntensityNoticeProvider)
               .shouldShow(eew: eew),
@@ -173,6 +170,7 @@ class const _EewMainCard({
   required final bool isArrived,
   required final bool isImminentArrival,
   required final DateTime Function()? clockOverride,
+  required final String? index,
   required final bool showDeepHypocenterIntensityNotice,
 }) extends StatelessWidget {
   static const _deepHypocenterIntensityNotice =
@@ -222,6 +220,7 @@ class const _EewMainCard({
               isWarning: isWarning,
               maxIntensity:
                   forecastIntensity?.maxIntensity ?? JmaIntensity.unknown,
+              index: index,
             ),
             SizedBox(height: showsLocalForecast ? 6 : spacing.sm),
             if (eew.isCanceled)
