@@ -340,7 +340,7 @@ struct EewHypocenterSummaryView: View {
     }
 
     private var text: String? {
-        guard let hypocenterName = state.hypocenterName, !hypocenterName.isEmpty else {
+        guard let hypocenterName = state.displayHypocenterName, !hypocenterName.isEmpty else {
             return nil
         }
         // 仮定震源要素を使う検知では震源地ではなく検知観測点。混同させない

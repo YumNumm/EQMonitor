@@ -37,6 +37,10 @@ struct EewContentState: Codable, Hashable {
 
     var isLocalTest: Bool { eventId == "eqmonitor-local-test-eew" }
 
+    var displayHypocenterName: String? {
+        hypocenterName.map(PlaceName.halfWidth)
+    }
+
     var intensityValue: IntensityValue? {
         guard let maxIntensity = maxIntensity else { return nil }
         return IntensityValue(rawValue: maxIntensity)

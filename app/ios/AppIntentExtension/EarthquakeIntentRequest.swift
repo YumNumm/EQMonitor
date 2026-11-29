@@ -25,7 +25,7 @@ struct EarthquakeIntentRequest: Sendable {
                   let name = settings.currentLocationRegionName,
                   !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             else { throw EQIntentError.locationUnavailable }
-            return Self(plan: .region(code: code), area: "保存地域（\(name)）", isSavedLocation: true, limit: limit)
+            return Self(plan: .region(code: code), area: "保存地域（\(PlaceName.halfWidth(name))）", isSavedLocation: true, limit: limit)
         }
         guard let area = areas.first(where: { "\($0.kind.rawValue):\($0.code)" == regionID }) else {
             throw EQIntentError.invalidRegion

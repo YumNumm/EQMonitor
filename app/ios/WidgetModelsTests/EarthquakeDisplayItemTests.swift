@@ -70,6 +70,15 @@ struct EarthquakeDisplayItemFormatTests {
             name: "石川県能登地方", detailedName: "珠洲市付近", maxIntensity: .four) == "珠洲市付近")
     }
 
+    @Test func hypocenterNameIsHalfWidth() {
+        #expect(EarthquakeDisplayItem.resolveTitle(
+            name: "東京都２３区", detailedName: nil, maxIntensity: .four) == "東京都23区")
+    }
+
+    @Test func placeNameConvertsFullWidthAlphanumericsAndSymbols() {
+        #expect(PlaceName.halfWidth("新篠津村第４７線（旧）＊　ＡＢ") == "新篠津村第47線(旧)* AB")
+    }
+
     @Test func hypocenterFallbackWithoutIntensityIsEmpty() {
         #expect(EarthquakeDisplayItem.resolveTitle(
             name: nil, detailedName: nil, maxIntensity: nil) == "")
