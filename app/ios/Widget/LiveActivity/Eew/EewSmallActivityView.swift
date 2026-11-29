@@ -69,7 +69,7 @@ struct EewSmallActivityView: View {
         if let notice = display.locationNotice {
             return notice.title
         }
-        return display.headline(from: state.headline) ?? state.hypocenterName ?? ""
+        return display.headline(from: state.headline) ?? state.displayHypocenterName ?? ""
     }
 
     @ViewBuilder
@@ -84,7 +84,7 @@ struct EewSmallActivityView: View {
                 }
             } else if display.showsImminentArrival {
                 EewImminentArrivalText(size: 12)
-            } else if let hypocenterName = state.hypocenterName, !hypocenterName.isEmpty {
+            } else if let hypocenterName = state.displayHypocenterName, !hypocenterName.isEmpty {
                 Text(hypocenterName)
                     .font(AppFonts.flex(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.8))

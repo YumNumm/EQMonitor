@@ -144,6 +144,52 @@ void main() {
       expect(converted.hypocenter!.depth, isNull);
     });
 
+    test('震源名・予報区域名・警報区域名を半角にそろえること', () {
+      final converted = _makeApiEew(
+        hypocenter: const api.EewHypocenter(
+          code: '350',
+          name: '東京湾２',
+          coordinates: null,
+          magnitude: null,
+          depth: null,
+          detailed: api.CodeName(code: '350a', name: '東京湾（Ａ）'),
+        ),
+        forecastIntensity: const api.EewIntensity(
+          regions: [
+            api.EewIntensityItem(
+              code: '350',
+              name: '東京都２３区',
+              isPlum: false,
+              isWarning: true,
+              intensity: api.EewIntensityValue(
+                value: api.JmaIntensity.value5minus,
+                isOver: false,
+              ),
+              arrivalTime: api.EewIntensityRegionArrivalTimeTime(
+                type: api.EewIntensityRegionArrivalTimeType.arrived,
+              ),
+            ),
+          ],
+        ),
+        warning: const api.EewWarning(
+          zones: [
+            api.EewWarningZoneItem(
+              code: '350',
+              name: '東京都２３区',
+              hadWarning: false,
+            ),
+          ],
+          prefectures: [],
+          regions: [],
+        ),
+      ).toEewTelegramItem;
+
+      expect(converted.hypocenter?.name, '東京湾2');
+      expect(converted.hypocenter?.detailedName, '東京湾(A)');
+      expect(converted.forecastIntensity?.regions.single.name, '東京都23区');
+      expect(converted.warning?.zones.single.name, '東京都23区');
+    });
+
     test('forecastIntensity の maxIntensity / isOver が引き渡ること', () {
       final apiEew = _makeApiEew(
         forecastIntensity: const api.EewIntensity(

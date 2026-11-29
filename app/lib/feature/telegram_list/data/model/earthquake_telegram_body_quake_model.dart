@@ -1,5 +1,6 @@
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'earthquake_telegram_body_quake_model.freezed.dart';
@@ -23,7 +24,7 @@ extension EarthquakeTelegramBodyQuakeApiExtension
       EarthquakeTelegramBodyQuakeModel(
         magnitude: magnitude,
         depth: depth,
-        epicenterName: epicenterName,
+        epicenterName: epicenterName?.toHalfWidth,
         originTime: originTime,
         maxIntensity: maxIntensity?.toJmaIntensity,
       );

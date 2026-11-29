@@ -62,6 +62,7 @@ struct EewDisplayTests {
     @Test func canceledReportHidesHeadline() {
         #expect(display(isCanceled: true).headline(from: "地震発生") == nil)
         #expect(display().headline(from: "石川県で地震") == "石川県で地震")
+        #expect(display().headline(from: "東京都２３区で地震") == "東京都23区で地震")
     }
 
     @Test func canceledReportOverridesWarningInTypeLabel() {

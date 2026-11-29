@@ -32,6 +32,9 @@
 - 区域アイコンの zoom 切替は symbol layer の `minzoom` / `maxzoom` で行う。不透明度 0 の symbol は衝突判定に残り、他のアイコンを隠す。範囲は `EarthquakeHistoryMapLayerModeResolver.regionIconZoomRange` / `cityIconZoomRange` に集約し、観測点を表示していて観測点データがある地震では、観測点アイコンが見える zoom（`stationMinZoom` 以上）で出さない。
 - 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を上にする。
 - 区域アイコン（細分区域・市区町村・市区町村別最大震度）は間引かず `icon-allow-overlap: true` で重ね、`icon-ignore-placement: false` で衝突判定には残す。区域名ラベルは震度別の layer をアイコン layer 群の下に震度の小さい順で積み、アイコンを避けつつ震度の大きい区域から配置する。
+- ホームの区域名・市区町村名ラベルは、Pack の `vector_layers` に点層があれば点層に、無ければポリゴン層に描く。ポリゴン層の symbol はタイルで分かれた断片ごとに置かれ、同じ名前が並ぶ。
+- 点層の `rank` は点が置かれたパートの面積順（1 が最大）。ラベルは `['step', ['zoom'], ['<=', ['get', 'rank'], n], …]` の filter で zoom ごとに出す上限を変え、`symbol-sort-key` も `rank` にして大きい区域から配置する。`zoom` は最上位の `step` の入力にしか使えない。閾値は `HomeMapLabelLayerBuilder` にあり、市区町村は区域が画面上で一辺およそ 55px 以上になる rank を目安にしている。
+- ラベル layer の作り直しは、削除と追加を 1 つの操作として `useMapOperationQueue` に積む。別々に積むと、続けて作り直したときに前の削除が後の追加を消す（同じ layer id のため）。
 - 点層 `*Label` は区域コードしか持たない。ラベル文字列は `['match', ['get', <code>], code, name, …, '']` でアプリ側の名前（地震の震度ツリー、市区町村別最大震度では地震パラメータ）から引く。分岐が 0 個の `match` は不正なので、名前のない区域だけの階級は layer を作らない。
 - 点層を持たない旧 Asset Pack では、区域アイコンの layer は何も描かない。iOS Simulator では例外なく塗りだけが表示された（2026-11-23）。Android は未検証。
 - 英数字を描く `text-field` には `text-font` へ `Noto Sans CJK JP Regular` か `Noto Sans CJK JP Bold` を明示する。glyph の配信元 `glyphs.geolonia.com` は、MapLibre 既定の fontstack（`Open Sans Regular,Arial Unicode MS Regular`）へ 403 を返す。
@@ -66,7 +69,7 @@
 - 地震履歴詳細では、気象庁 XML の観測点は吹き出しだけ、震度データベースの観測点と区域は吹き出しのタップで詳細シートを開く。区域は `EarthquakeHistorySelectedAreaLayer` が市区町村別最大震度と同じ幅・色の枠線を出し、選択の変更は filter の更新で反映する。区域アイコン・ラベルは `*Label` source layer にあるため、塗りの判定より先に `code` / `regioncode` プロパティから区域を決める。
 - 強震モニタの観測点は、タップ位置を中心に半径 8 の矩形で `queryRenderedFeatures` し、画面上で最も近い観測点を選ぶ。半径を広げると、密集した観測点に EEW の細分区域のタップが吸われる。同名の観測点（「横浜」など）があるため、選択は名前と位置で持つ。
 - 吹き出しの内容: 強震モニタは観測網のチップ（K-NET / KiK-net）と都道府県・細分区域で、リアルタイム震度は出さない。細分区域名が都道府県名で始まるときは重ねず、「福岡県 福岡」のように省く。気象庁 XML の観測点は `owner` のチップと都道府県＋市区町村、名前の上に読み仮名を出す。震度アイコンがあるときは、同じ震度を文字で重ねない。震央は震央地名、M・深さのチップ、詳細震央地名を出し、遠地地震・火山噴火は判明している要素だけを出す。
-- ホームの EEW 中は、予想震度のある細分区域のタップで予想震度と到達までの時間を出す。PLUM 法は到達時刻が発表されないため「すぐに到達」と EEW カードと同じ PLUM 法のバッジを出す。複数の EEW が同じ区域を予想するときは、予想震度が大きいもの、次に到達が早いものを出す。取消報は対象外。
+- ホームの EEW 中は、予想震度のある細分区域のタップで予想震度と到達までの時間を出す。到達までの時間は EEW カードの `EewCardArrivalCountdown` で、Live Activity と同じ 0.1 秒刻みの表示（`12.3秒`、1分以上は `1:05.3`）にする。到達時刻を過ぎたら「既に到達と予想」に切り替える。PLUM 法は到達時刻が発表されないため「すぐに到達」と EEW カードと同じ PLUM 法のバッジを出す。複数の EEW が同じ区域を予想するときは、予想震度が大きいもの、次に到達が早いものを出す。取消報は対象外。
 - ホームの地図は EEW 中に自動でカメラを動かすため、吹き出しは利用者の操作によるカメラ移動（`CameraChangeReason.gesture`）と現在地ボタンでだけ閉じる。現在地ボタンのカメラ移動は `programmatic` で自動追従と区別できないため、ボタンの押下時に `HomeMapSelectionScope` から閉じる。
 - 観測点のない震度速報は `intensity.regions` の境界を使う。`jmaMapProvider` と layout サイズが揃ってから `MapCameraBoundsFitter` に論理ピクセルを渡す。
 - 初期範囲は `MapOptions.initCamera`（`CameraUpdate.position`）に設定する。表示後の `CameraUpdate.bounds` による移動を避け、境界が得られない場合は固定位置で補わない。

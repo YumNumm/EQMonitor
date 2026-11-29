@@ -82,7 +82,7 @@ struct EarthquakeDisplayItem: Identifiable, Equatable, Sendable, Codable {
         self.hasHypocenter = partial.hypocenter != nil
         self.sourceHypocenterName = [partial.hypocenter?.value1.name,
                                     partial.hypocenter?.value1.detailed?.value1.name]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "、")
+            .compactMap { $0 }.filter { !$0.isEmpty }.map(PlaceName.halfWidth).joined(separator: "、")
         self.earthquakeType = partial.earthquake_type
         self.earthquakeMaxIntensityClass = partial.intensity?.value1.max_intensity_class?.value1
         self.sourceOriginTime = partial.origin_time
@@ -161,7 +161,7 @@ struct EarthquakeDisplayItem: Identifiable, Equatable, Sendable, Codable {
         self.hasHypocenter = partial.hypocenter != nil
         self.sourceHypocenterName = [partial.hypocenter?.value1.name,
                                     partial.hypocenter?.value1.detailed?.value1.name]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "、")
+            .compactMap { $0 }.filter { !$0.isEmpty }.map(PlaceName.halfWidth).joined(separator: "、")
         self.earthquakeType = partial.earthquake_type
         self.earthquakeMaxIntensityClass = partial.intensity?.value1.max_intensity_class?.value1
         self.sourceOriginTime = partial.origin_time
@@ -293,8 +293,8 @@ struct EarthquakeDisplayItem: Identifiable, Equatable, Sendable, Codable {
         detailedName: String?,
         maxIntensity: IntensityValue?
     ) -> String {
-        if let detailedName { return detailedName }
-        if let name { return name }
+        if let detailedName { return PlaceName.halfWidth(detailedName) }
+        if let name { return PlaceName.halfWidth(name) }
         if let maxIntensity { return "最大震度\(maxIntensity.titleText)を観測" }
         return ""
     }

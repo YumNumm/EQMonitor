@@ -1,5 +1,6 @@
 import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/provider/log/talker.dart';
+import 'package:eqmonitor/core/provider/map/jma_map_name_normalizer.dart';
 import 'package:eqmonitor/core/util/nullable_value_requirement.dart';
 import 'package:flutter/services.dart';
 import 'package:jma_map/jma_map.dart';
@@ -10,7 +11,9 @@ part 'jma_map_provider.g.dart';
 @Riverpod(keepAlive: true)
 Future<Map<JmaMapType, JmaMap_JmaMapData>> jmaMap(Ref ref) async {
   final bytes = await rootBundle.load(Assets.jmaMap);
-  final jmaMap = JmaMap.fromBuffer(bytes.buffer.asUint8List());
+  final jmaMap = const JmaMapNameNormalizer().normalize(
+    JmaMap.fromBuffer(bytes.buffer.asUint8List()),
+  );
   final result = <JmaMapType, JmaMap_JmaMapData>{};
   for (final element in jmaMap.data) {
     try {

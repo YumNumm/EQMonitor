@@ -61,9 +61,9 @@ struct JmaCodeTable {
         }
         return JmaCodeTable(
             prefectures: root.codeTables.prefectures
-                .map { JmaArea(code: $0.code, nameJa: $0.name.ja, kind: .prefecture) },
+                .map { JmaArea(code: $0.code, nameJa: PlaceName.halfWidth($0.name.ja), kind: .prefecture) },
             cities: root.codeTables.cities
-                .map { JmaArea(code: $0.code, nameJa: $0.name.ja, kind: .city) }
+                .map { JmaArea(code: $0.code, nameJa: PlaceName.halfWidth($0.name.ja), kind: .city) }
         )
     }
 }

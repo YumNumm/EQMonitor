@@ -33,6 +33,7 @@
 		27145EA93039D40000C3DBAF /* WidgetLayoutPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11111111111111111111111 /* WidgetLayoutPolicy.swift */; };
 		27145EAA3039D40000C3DBAF /* EarthquakeDetailURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11222222222222222222222 /* EarthquakeDetailURL.swift */; };
 		27145EAB3039D40000C3DBAF /* LiveActivityDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000001 /* LiveActivityDate.swift */; };
+		EQ0000000000000000000200 /* PlaceName.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000101 /* PlaceName.swift */; };
 		27145EAC3039D40000C3DBAF /* WidgetErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000002 /* WidgetErrorMessage.swift */; };
 		27145EAD3039D40000C3DBAF /* EewDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000005 /* EewDisplay.swift */; };
 		27145EB13039D40000C3DBAF /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09B0693317F839417671E186 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf */; };
@@ -108,7 +109,9 @@
 		E8CFD3E6506B946469164594 /* ColorRGB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687B9A2C44EF493FAA2AA83C /* ColorRGB.swift */; };
 		EE0700000000000000000001 /* LocationInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0700000000000000000002 /* LocationInfo.swift */; };
 		EQ0000000000000000000065 /* LiveActivityDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000001 /* LiveActivityDate.swift */; };
+		EQ0000000000000000000201 /* PlaceName.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000101 /* PlaceName.swift */; };
 		EQ0000000000000000000066 /* LiveActivityDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000001 /* LiveActivityDate.swift */; };
+		EQ0000000000000000000202 /* PlaceName.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000101 /* PlaceName.swift */; };
 		EQ0000000000000000000067 /* WidgetErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000002 /* WidgetErrorMessage.swift */; };
 		EQ0000000000000000000068 /* WidgetErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000002 /* WidgetErrorMessage.swift */; };
 		EQ0000000000000000000069 /* WidgetErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000002 /* WidgetErrorMessage.swift */; };
@@ -119,6 +122,7 @@
 		EQ0000000000000000000070 /* EewDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000006 /* EewDisplayTests.swift */; };
 		EQ0000000000000000000071 /* WidgetRegionResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000007 /* WidgetRegionResolverTests.swift */; };
 		EQ00000000000000000000C8 /* LiveActivityDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000001 /* LiveActivityDate.swift */; };
+		EQ0000000000000000000203 /* PlaceName.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000101 /* PlaceName.swift */; };
 		A91000000000000000000001 /* EarthquakeIntentDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9100000000000000000000B /* EarthquakeIntentDialog.swift */; };
 		A91000000000000000000002 /* EarthquakeIntentDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9100000000000000000000B /* EarthquakeIntentDialog.swift */; };
 		A91000000000000000000003 /* EarthquakeIntentDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9100000000000000000000B /* EarthquakeIntentDialog.swift */; };
@@ -310,6 +314,7 @@
 		E11333333333333333333333 /* WidgetBehaviorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBehaviorTests.swift; sourceTree = "<group>"; };
 		EE0700000000000000000002 /* LocationInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocationInfo.swift; path = Widget/LiveActivity/Common/LocationInfo.swift; sourceTree = SOURCE_ROOT; };
 		EQ0000000000000000000001 /* LiveActivityDate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityDate.swift; sourceTree = "<group>"; };
+		EQ0000000000000000000101 /* PlaceName.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaceName.swift; sourceTree = "<group>"; };
 		EQ0000000000000000000002 /* WidgetErrorMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetErrorMessage.swift; sourceTree = "<group>"; };
 		EQ0000000000000000000003 /* LiveActivityDateTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityDateTests.swift; sourceTree = "<group>"; };
 		EQ0000000000000000000004 /* WidgetErrorMessageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetErrorMessageTests.swift; sourceTree = "<group>"; };
@@ -662,6 +667,7 @@
 				E11111111111111111111111 /* WidgetLayoutPolicy.swift */,
 				E11222222222222222222222 /* EarthquakeDetailURL.swift */,
 				EQ0000000000000000000001 /* LiveActivityDate.swift */,
+				EQ0000000000000000000101 /* PlaceName.swift */,
 				EQ0000000000000000000002 /* WidgetErrorMessage.swift */,
 				EQ0000000000000000000005 /* EewDisplay.swift */,
 			);
@@ -1115,6 +1121,7 @@
 				27145E293039D3F100C3DBAF /* EarthquakeDisplayItem.swift in Sources */,
 				27145EAD3039D40000C3DBAF /* EewDisplay.swift in Sources */,
 				27145EAB3039D40000C3DBAF /* LiveActivityDate.swift in Sources */,
+				EQ0000000000000000000200 /* PlaceName.swift in Sources */,
 				27145EAC3039D40000C3DBAF /* WidgetErrorMessage.swift in Sources */,
 				27145EA13039D40000C3DBAF /* IntensityValue.swift in Sources */,
 				27145EA23039D40000C3DBAF /* TelegramStatus.swift in Sources */,
@@ -1137,6 +1144,7 @@
 				C29940000000000000000002 /* EarthquakeDetailURL.swift in Sources */,
 				A91000000000000000000001 /* EarthquakeIntentDialog.swift in Sources */,
 				EQ00000000000000000000C8 /* LiveActivityDate.swift in Sources */,
+				EQ0000000000000000000203 /* PlaceName.swift in Sources */,
 				EQ0000000000000000000069 /* WidgetErrorMessage.swift in Sources */,
 				010DC8E64C7C76B8F4F166D5 /* EarthquakeDisplayItem.swift in Sources */,
 				BFEAEC9B65D462419D75AB02 /* IntensityValue.swift in Sources */,
@@ -1186,6 +1194,7 @@
 				EQ0000000000000000000070 /* EewDisplayTests.swift in Sources */,
 				EE0700000000000000000001 /* LocationInfo.swift in Sources */,
 				EQ0000000000000000000066 /* LiveActivityDate.swift in Sources */,
+				EQ0000000000000000000202 /* PlaceName.swift in Sources */,
 				EQ0000000000000000000068 /* WidgetErrorMessage.swift in Sources */,
 				EQ000000000000000000006A /* LiveActivityDateTests.swift in Sources */,
 				EQ000000000000000000006B /* WidgetErrorMessageTests.swift in Sources */,
@@ -1210,6 +1219,7 @@
 				A91000000000000000000002 /* EarthquakeIntentDialog.swift in Sources */,
 				EQ000000000000000000006E /* EewDisplay.swift in Sources */,
 				EQ0000000000000000000065 /* LiveActivityDate.swift in Sources */,
+				EQ0000000000000000000201 /* PlaceName.swift in Sources */,
 				EQ0000000000000000000067 /* WidgetErrorMessage.swift in Sources */,
 				2C755225A37C4C6116012293 /* EarthquakeDisplayItem.swift in Sources */,
 				0653ECA8737307C2CA836FC7 /* IntensityValue.swift in Sources */,

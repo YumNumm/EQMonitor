@@ -129,7 +129,7 @@ struct EewLockScreenView: View {
         VStack(alignment: .leading, spacing: showsLocation ? 6 : 8) {
             HeaderContainer(
                 display: state.display,
-                headline: state.display.headline(from: state.headline) ?? state.hypocenterName,
+                headline: state.display.headline(from: state.headline) ?? state.displayHypocenterName,
                 isTest: state.isLocalTest
             )
 

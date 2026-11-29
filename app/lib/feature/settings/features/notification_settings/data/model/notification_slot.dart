@@ -1,6 +1,7 @@
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor/feature/settings/features/notification_settings/data/model/notification_override.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'notification_slot.freezed.dart';
@@ -43,9 +44,9 @@ extension ApiSlotResponseConverter on api.SlotResponse {
     id: id,
     slotType: slotType.toAppSlotType,
     regionId: regionId?.toInt(),
-    regionName: regionName,
+    regionName: regionName?.toHalfWidth,
     cityCode: cityCode,
-    cityName: cityName,
+    cityName: cityName?.toHalfWidth,
     displayOrder: displayOrder.toInt(),
     eewEnabled: eewEnabled,
     eewMinIntensity: eewMinIntensity?.toJmaIntensity,

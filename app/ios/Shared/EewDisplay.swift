@@ -160,7 +160,7 @@ struct EewDisplay: Equatable {
 enum LiveActivityHeadline {
     static func format(_ raw: String?) -> String? {
         guard let raw else { return nil }
-        let text = raw.filter { !$0.isNewline }
+        let text = PlaceName.halfWidth(raw.filter { !$0.isNewline })
         return text.isEmpty ? nil : text
     }
 }

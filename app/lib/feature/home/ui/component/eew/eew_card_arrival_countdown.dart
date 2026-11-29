@@ -16,6 +16,7 @@ class const EewCardArrivalCountdown({
   required final bool isArrived,
   required final DateTime Function()? clockOverride,
   required final Color color,
+  final double size = 26,
 }) extends HookConsumerWidget {
   static const _refreshInterval = Duration(milliseconds: 50);
   static const _maxReplayStep = Duration(seconds: 1);
@@ -93,6 +94,7 @@ class const EewCardArrivalCountdown({
                 fraction: '.1',
                 showsUnit: !hasMinutes,
                 color: color,
+                size: size,
               ),
             ),
           ),
@@ -103,6 +105,7 @@ class const EewCardArrivalCountdown({
             fraction: tenths == 0 ? null : '.${tenths % 10}',
             showsUnit: !hasMinutes,
             color: color,
+            size: size,
           ),
         ],
       ),
@@ -116,22 +119,24 @@ class const _EewCountdownText({
   required final String? fraction,
   required final bool showsUnit,
   required final Color color,
+  required final double size,
 }) extends StatelessWidget {
-  static const _size = 26.0;
+  static const _lineHeight = 32 / 26;
   static const _fractionScale = 0.62;
   static const _unitScale = 0.56;
-  static const _decimalPointTrim = _size * -0.083;
+  static const _decimalPointTrimScale = -0.083;
 
   @override
   Widget build(BuildContext context) {
     final fraction = this.fraction;
+    final decimalPointTrim = size * _decimalPointTrimScale;
     final wholeStyle = EewCardCodeTextStyle(
-      size: _size,
+      size: size,
       weight: .w700,
       color: color,
-    ).copyWith(height: 32 / _size);
+    ).copyWith(height: _lineHeight);
     final fractionStyle = EewCardCodeTextStyle(
-      size: _size * _fractionScale,
+      size: size * _fractionScale,
       weight: .w800,
       color: color,
     );
@@ -146,20 +151,20 @@ class const _EewCountdownText({
             // 等幅フォントの小数点は1文字分の幅を取るため、小数点の前後だけを詰める。
             TextSpan(
               text: whole.substring(whole.length - 1),
-              style: wholeStyle.copyWith(letterSpacing: _decimalPointTrim),
+              style: wholeStyle.copyWith(letterSpacing: decimalPointTrim),
             ),
             TextSpan(
               text: fraction.substring(0, 1),
-              style: fractionStyle.copyWith(letterSpacing: _decimalPointTrim),
+              style: fractionStyle.copyWith(letterSpacing: decimalPointTrim),
             ),
             TextSpan(text: fraction.substring(1), style: fractionStyle),
           ],
           if (showsUnit)
-            const TextSpan(
+            TextSpan(
               text: '秒',
               style: TextStyle(
                 fontFamily: FontFamily.notoSansJP,
-                fontSize: _size * _unitScale,
+                fontSize: size * _unitScale,
                 height: 1,
                 fontWeight: .w700,
               ),

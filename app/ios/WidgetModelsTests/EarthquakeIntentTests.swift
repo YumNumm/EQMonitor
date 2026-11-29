@@ -39,7 +39,7 @@ struct EarthquakeIntentTests {
             regionID: "region:350", limit: 3,
             settings: .init(currentLocationRegionCode: "350", currentLocationRegionName: "東京都２３区"), areas: areas)
         #expect(request.plan == .region(code: "350"))
-        #expect(request.area == "保存地域（東京都２３区）")
+        #expect(request.area == "保存地域（東京都23区）")
         #expect(request.locationNotice.contains("取得時刻は不明"))
         #expect(request.locationNotice.contains("現在地とは限りません"))
     }

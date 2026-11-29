@@ -1,6 +1,7 @@
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor/core/model/intensity/jma_lpgm_intensity.dart';
 import 'package:eqmonitor/feature/eew/data/model/eew_telegram_item.dart';
+import 'package:extensions/extensions.dart';
 import 'package:jma_eew_xml/jma_eew_xml.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -62,9 +63,9 @@ class const JmaEewXmlConverter() {
     final coordinate = hypocenter.coordinate;
     return EewHypocenterInfo(
       code: hypocenter.code,
-      name: hypocenter.name,
+      name: hypocenter.name.toHalfWidth,
       detailedCode: hypocenter.reduceCode,
-      detailedName: hypocenter.reduceName,
+      detailedName: hypocenter.reduceName?.toHalfWidth,
       latitude: coordinate?.latitude,
       longitude: coordinate?.longitude,
       magnitude: earthquake.magnitude.value,
@@ -99,7 +100,7 @@ class const JmaEewXmlConverter() {
     final lgIntensity = area.lgIntensity;
     return EewForecastRegionInfo(
       code: area.code,
-      name: area.name,
+      name: area.name.toHalfWidth,
       isPlum: area.isPlum,
       isWarning: area.isWarning,
       intensity: intensity(area.intensity.to ?? area.intensity.from),
@@ -120,7 +121,7 @@ class const JmaEewXmlConverter() {
           for (final area in item.areas)
             EewWarningZoneInfo(
               code: area.code,
-              name: area.name,
+              name: area.name.toHalfWidth,
               hadWarning: item.hadWarning,
             ),
     ];

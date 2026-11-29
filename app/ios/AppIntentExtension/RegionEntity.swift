@@ -55,9 +55,10 @@ struct RegionQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [RegionEntity] {
-        Array(
+        let query = PlaceName.halfWidth(string)
+        return Array(
             allAreas
-                .filter { $0.nameJa.contains(string) }
+                .filter { $0.nameJa.contains(query) }
                 .prefix(30)
                 .map(RegionEntity.init)
         )

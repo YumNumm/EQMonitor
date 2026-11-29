@@ -99,7 +99,7 @@ enum WidgetRegionResolver {
             }
             // 現在地は端末で変わるため、実際に使っている地域名を出して
             // どこの履歴を見ているのか分かるようにする。
-            let name = nonEmpty(settings.currentLocationRegionName)
+            let name = nonEmpty(settings.currentLocationRegionName).map(PlaceName.halfWidth)
             return ResolvedWidgetRegion(
                 plan: .region(code: code),
                 title: name.map { "現在地（\($0)）の地震履歴" } ?? "現在地の地震履歴",
@@ -114,7 +114,7 @@ enum WidgetRegionResolver {
             else {
                 return nationwide
             }
-            let name = nonEmpty(settings.regionName)
+            let name = nonEmpty(settings.regionName).map(PlaceName.halfWidth)
             return ResolvedWidgetRegion(
                 plan: plan,
                 title: name.map { "\($0)の地震履歴" } ?? "地震履歴",
