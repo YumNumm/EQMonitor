@@ -24,7 +24,16 @@ class const EarthquakeParameterLocationResolver() {
     for (final prefecture in prefectures) {
       for (final region in prefecture.regions) {
         if (region.code == regionCode) {
-          return (prefecture: prefecture.name.ja, region: region.name.ja);
+          final prefectureName = prefecture.name.ja;
+          final regionName = region.name.ja;
+          return (
+            prefecture: prefectureName,
+            region:
+                regionName.startsWith(prefectureName) &&
+                    regionName.length > prefectureName.length
+                ? regionName.substring(prefectureName.length)
+                : regionName,
+          );
         }
       }
     }
