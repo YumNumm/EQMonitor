@@ -103,7 +103,7 @@ void main() {
     expect(find.textContaining('最終更新'), findsNothing);
   });
 
-  testWidgets('市区町村選択状態で市区町村名と都道府県名が表示される', (tester) async {
+  testWidgets('市区町村を選択しても全国の見出しのまま変わらない', (tester) async {
     final container = await _container();
     addTearDown(container.dispose);
 
@@ -114,8 +114,8 @@ void main() {
     await tester.pumpWidget(_panelApp(container));
     await tester.pumpAndSettle();
 
-    expect(find.text('宮城県'), findsOneWidget);
-    expect(find.text('仙台市'), findsOneWidget);
-    expect(find.textContaining('最大観測震度'), findsNothing);
+    expect(find.textContaining('最大観測震度'), findsOneWidget);
+    expect(find.text('宮城県'), findsNothing);
+    expect(find.text('仙台市'), findsNothing);
   });
 }
