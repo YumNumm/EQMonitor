@@ -37,6 +37,7 @@ import 'package:eqmonitor/feature/map/ui/map_operation_queue_scope.dart';
 import 'package:eqmonitor/feature/map/ui/maplibre_event_provider.dart';
 import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/shake_detection/data/provider/shake_detection_merge_provider.dart';
+import 'package:eqmonitor/feature/eew/data/logic/eew_region_forecast_resolver.dart';
 import 'package:eqmonitor/feature/home/data/model/home_map_selection.dart';
 import 'package:eqmonitor/feature/home/ui/action/home_map_selection_action.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/eew_region_forecast_tooltip.dart';
@@ -176,10 +177,22 @@ class const _MapLibreMapHost({
   required final Widget header,
   super.key,
 }) extends HookConsumerWidget {
+  static const _eewForecastResolver = EewRegionForecastResolver();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controllerRef = useRef<MapController?>(null);
     final selection = useState<HomeMapSelection?>(null);
+    ref.listen(eewAliveTelegramProvider, (_, eews) {
+      if (selection.value case HomeMapEewRegionSelection(:final code)
+          when _eewForecastResolver.resolve(
+                eews: eews ?? const [],
+                regionCode: code,
+              ) ==
+              null) {
+        selection.value = null;
+      }
+    });
     final cameraNotifier = ref.read(homeMapCameraStateProvider.notifier);
 
     // Hook の破棄コールバックは Element が unmount された後に呼ばれるため、
@@ -324,6 +337,7 @@ class const _MapHeader() extends ConsumerWidget {
       onLayerButtonTap: () async =>
           const HomeMapLayerRoute().push<void>(context),
       onLocationButtonTap: () {
+        ref.read(homeMapSelectionActionProvider).cancelPending();
         HomeMapSelectionScope.maybeOf(context)?.clearSelection();
         unawaited(ref.read(homeMapCameraStateProvider.notifier).returnToHome());
       },
