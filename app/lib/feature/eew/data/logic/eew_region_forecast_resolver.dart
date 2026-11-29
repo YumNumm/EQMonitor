@@ -84,10 +84,15 @@ class const EewRegionForecastResolver() {
     if (order != 0) {
       return order > 0;
     }
-    return switch ((candidate.arrivalTime, current.arrivalTime)) {
+    return switch ((_arrivalRank(candidate), _arrivalRank(current))) {
       (final a?, final b?) => a.isBefore(b),
-      (null, _?) => candidate.isArrived,
+      (_?, null) => true,
       _ => false,
     };
   }
+
+  DateTime? _arrivalRank(EewRegionForecast forecast) =>
+      forecast.isArrived || (forecast.isPlum && forecast.arrivalTime == null)
+      ? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true)
+      : forecast.arrivalTime;
 }

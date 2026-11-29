@@ -64,7 +64,8 @@ class HomeMapSelectionAction() {
     if (code == null || name == null) {
       return null;
     }
-    return _eewForecastResolver.resolve(eews: eews, regionCode: code) == null
+    final latest = ref.read(eewAliveTelegramProvider) ?? const [];
+    return _eewForecastResolver.resolve(eews: latest, regionCode: code) == null
         ? null
         : HomeMapEewRegionSelection(code: code, name: name, point: event.point);
   }
