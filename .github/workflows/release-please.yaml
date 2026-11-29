@@ -15,7 +15,7 @@ concurrency:
 jobs:
   release-please-beta:
     runs-on: ubuntu-slim
-    timeout-minutes: 10
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -27,12 +27,72 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - id: release
+      - id: release_try_1
+        continue-on-error: true
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.beta.json
           manifest-file: .release-please-manifest.beta.json
+
+      - name: Wait before release-please retry
+        if: steps.release_try_1.outcome == 'failure'
+        run: sleep 60
+
+      - id: release_try_2
+        if: steps.release_try_1.outcome == 'failure'
+        continue-on-error: true
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.beta.json
+          manifest-file: .release-please-manifest.beta.json
+
+      - name: Wait before release-please retry
+        if: steps.release_try_1.outcome == 'failure' && steps.release_try_2.outcome == 'failure'
+        run: sleep 60
+
+      - id: release_try_3
+        if: steps.release_try_1.outcome == 'failure' && steps.release_try_2.outcome == 'failure'
+        continue-on-error: true
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.beta.json
+          manifest-file: .release-please-manifest.beta.json
+
+      - name: Resolve release-please outputs
+        id: release
+        if: always()
+        env:
+          TRY1_OUTCOME: ${{ steps.release_try_1.outcome }}
+          TRY1_RELEASE_CREATED: ${{ steps.release_try_1.outputs.release_created }}
+          TRY1_TAG_NAME: ${{ steps.release_try_1.outputs.tag_name }}
+          TRY2_OUTCOME: ${{ steps.release_try_2.outcome }}
+          TRY2_RELEASE_CREATED: ${{ steps.release_try_2.outputs.release_created }}
+          TRY2_TAG_NAME: ${{ steps.release_try_2.outputs.tag_name }}
+          TRY3_OUTCOME: ${{ steps.release_try_3.outcome }}
+          TRY3_RELEASE_CREATED: ${{ steps.release_try_3.outputs.release_created }}
+          TRY3_TAG_NAME: ${{ steps.release_try_3.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ "$TRY1_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY1_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY1_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$TRY2_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY2_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY2_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$TRY3_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY3_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY3_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::release-please failed after 3 attempts"
+          exit 1
 
       - name: Checkout
         if: ${{ steps.release.outputs.release_created }}
@@ -61,7 +121,7 @@ jobs:
   release-please:
     needs: release-please-beta
     runs-on: ubuntu-slim
-    timeout-minutes: 10
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -73,12 +133,72 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - id: release
+      - id: release_try_1
+        continue-on-error: true
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - name: Wait before release-please retry
+        if: steps.release_try_1.outcome == 'failure'
+        run: sleep 60
+
+      - id: release_try_2
+        if: steps.release_try_1.outcome == 'failure'
+        continue-on-error: true
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Wait before release-please retry
+        if: steps.release_try_1.outcome == 'failure' && steps.release_try_2.outcome == 'failure'
+        run: sleep 60
+
+      - id: release_try_3
+        if: steps.release_try_1.outcome == 'failure' && steps.release_try_2.outcome == 'failure'
+        continue-on-error: true
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Resolve release-please outputs
+        id: release
+        if: always()
+        env:
+          TRY1_OUTCOME: ${{ steps.release_try_1.outcome }}
+          TRY1_RELEASE_CREATED: ${{ steps.release_try_1.outputs.release_created }}
+          TRY1_TAG_NAME: ${{ steps.release_try_1.outputs.tag_name }}
+          TRY2_OUTCOME: ${{ steps.release_try_2.outcome }}
+          TRY2_RELEASE_CREATED: ${{ steps.release_try_2.outputs.release_created }}
+          TRY2_TAG_NAME: ${{ steps.release_try_2.outputs.tag_name }}
+          TRY3_OUTCOME: ${{ steps.release_try_3.outcome }}
+          TRY3_RELEASE_CREATED: ${{ steps.release_try_3.outputs.release_created }}
+          TRY3_TAG_NAME: ${{ steps.release_try_3.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ "$TRY1_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY1_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY1_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$TRY2_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY2_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY2_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$TRY3_OUTCOME" = "success" ]; then
+            echo "release_created=$TRY3_RELEASE_CREATED" >> "$GITHUB_OUTPUT"
+            echo "tag_name=$TRY3_TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::release-please failed after 3 attempts"
+          exit 1
 
       - name: Checkout
         if: ${{ steps.release.outputs.release_created }}
