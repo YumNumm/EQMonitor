@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:eqmonitor/core/component/badge/hypocenter_index_badge_map_image.dart';
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge_slot_resolver.dart';
 import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/hook/use_map_operation_queue.dart';
 import 'package:eqmonitor/core/util/map/remove_map_style_resources.dart';
@@ -172,10 +173,7 @@ class const EewHypocenterLayer({
               iconIgnorePlacement: const .literal(true),
               iconImage: indexBadge.iconImage,
               iconSize: _iconSize,
-              iconAnchor: const .literal(.bottom),
-              iconOffset: const .literal(
-                HypocenterIndexBadgeMapImage.iconOffset,
-              ),
+              iconOffset: HypocenterIndexBadgeMapImage.iconOffset,
               iconOpacity: const .raw(['get', 'opacity']),
             ),
             belowLayerId: BaseLayer.markerUpperAnchor.name,
@@ -254,6 +252,14 @@ class const EewHypocenterGeoJsonBuilder() {
         if (indexByEventId[item.eew.eventId] case final index?)
           (coordinates: item.coordinates, index: index),
     ];
+    final slots = const HypocenterIndexBadgeSlotResolver().resolve([
+      for (final item in indexed)
+        (
+          index: item.index,
+          latitude: item.coordinates[1],
+          longitude: item.coordinates[0],
+        ),
+    ]);
     return (
       normal: featureCollection([
         for (final item in visible)
@@ -277,6 +283,8 @@ class const EewHypocenterGeoJsonBuilder() {
         for (final item in indexed)
           feature(item.coordinates, {
             'index': item.index,
+            HypocenterIndexBadgeMapImage.slotProperty:
+                (slots[item.index] ?? HypocenterIndexBadgeSlot.top).name,
             'opacity': opacity,
           }),
       ]),

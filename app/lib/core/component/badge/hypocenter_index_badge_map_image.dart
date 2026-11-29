@@ -7,9 +7,32 @@ import 'package:maplibre/maplibre.dart';
 class const HypocenterIndexBadgeMapImage({required final String idPrefix}) {
   // 震源アイコン画像（300px・pixelRatio 1）と同じ座標系の値。
   // アイコンと同じ icon-size を使うと、icon-offset もアイコンと同じ倍率で伸縮する。
-  // 震源アイコンの上端は中心から約115px上にあるため、その少し上にバッジの下端を置く。
+  // 震源アイコンは中心から約115px の範囲に収まるため、バッジ（130px）はその外側に置く。
   static const badgeSize = 130.0;
-  static const iconOffset = Offset(0, -123);
+  static const slotProperty = 'slot';
+  static const iconOffset = Expression<Offset>.raw([
+    'match',
+    ['get', slotProperty],
+    'right',
+    [
+      'literal',
+      [195, 0],
+    ],
+    'left',
+    [
+      'literal',
+      [-195, 0],
+    ],
+    'bottom',
+    [
+      'literal',
+      [0, 188],
+    ],
+    [
+      'literal',
+      [0, -188],
+    ],
+  ]);
   static const _maxScreenSize = 52.0;
 
   String imageId(int index) => '$idPrefix$index';

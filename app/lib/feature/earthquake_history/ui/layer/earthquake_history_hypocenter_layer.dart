@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:eqmonitor/core/component/badge/hypocenter_index_badge_map_image.dart';
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge_slot_resolver.dart';
 import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/hook/use_map_operation_queue.dart';
 import 'package:eqmonitor/core/util/map/map_geo_json_source_updater.dart';
@@ -188,24 +189,37 @@ class const EarthquakeHistoryHypocenterLayer({
 }
 
 class const EarthquakeHistoryHypocenterGeoJsonBuilder() {
-  String build({required List<EarthquakeHistoryHypocenterPoint> points}) =>
-      jsonEncode({
-        'type': 'FeatureCollection',
-        'features': <Map<String, dynamic>>[
-          for (final point in points)
-            {
-              'type': 'Feature',
-              'geometry': {
-                'type': 'Point',
-                'coordinates': [point.longitude, point.latitude],
-              },
-              'properties': <String, dynamic>{
-                if (point.index case final index?)
-                  EarthquakeHistoryHypocenterLayerBuilder.indexProperty: index,
+  String build({required List<EarthquakeHistoryHypocenterPoint> points}) {
+    final slots = const HypocenterIndexBadgeSlotResolver().resolve([
+      for (final point in points)
+        if (point.index case final index?)
+          (
+            index: index,
+            latitude: point.latitude,
+            longitude: point.longitude,
+          ),
+    ]);
+    return jsonEncode({
+      'type': 'FeatureCollection',
+      'features': <Map<String, dynamic>>[
+        for (final point in points)
+          {
+            'type': 'Feature',
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [point.longitude, point.latitude],
+            },
+            'properties': <String, dynamic>{
+              if (point.index case final index?) ...{
+                EarthquakeHistoryHypocenterLayerBuilder.indexProperty: index,
+                HypocenterIndexBadgeMapImage.slotProperty:
+                    (slots[index] ?? HypocenterIndexBadgeSlot.top).name,
               },
             },
-        ],
-      });
+          },
+      ],
+    });
+  }
 }
 
 class const EarthquakeHistoryHypocenterLayerBuilder() {
@@ -242,8 +256,7 @@ class const EarthquakeHistoryHypocenterLayerBuilder() {
     iconIgnorePlacement: const .literal(true),
     iconImage: indexBadge.iconImage,
     iconSize: iconSize(parameter: parameter),
-    iconAnchor: const .literal(.bottom),
-    iconOffset: const .literal(HypocenterIndexBadgeMapImage.iconOffset),
+    iconOffset: HypocenterIndexBadgeMapImage.iconOffset,
     iconOpacity: opacity(parameter: parameter, displayMode: displayMode),
   );
 
