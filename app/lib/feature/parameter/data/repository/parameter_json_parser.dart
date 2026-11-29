@@ -4,6 +4,7 @@ import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart
 import 'package:eqmonitor/feature/parameter/data/model/earthquake/earthquake_parameter_converter.dart';
 import 'package:eqmonitor/feature/parameter/data/model/parameter.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'parameter_json_parser.g.dart';
@@ -106,12 +107,25 @@ final class const ParameterJsonParser() {
   }
 
   Map<String, dynamic> decodeObject(String source) {
-    final Object? decoded = jsonDecode(source);
+    // 地名は半角で表示するため、全角の英数字・記号を読み込み時に半角へそろえる。
+    final Object? decoded = _toHalfWidthStrings(jsonDecode(source));
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
     throw const FormatException('Parameter JSON root must be an object');
   }
+
+  Object? _toHalfWidthStrings(Object? value) => switch (value) {
+    final String text => text.toHalfWidth,
+    final List<Object?> list => [
+      for (final item in list) _toHalfWidthStrings(item),
+    ],
+    final Map<String, dynamic> map => {
+      for (final MapEntry(:key, :value) in map.entries)
+        key: _toHalfWidthStrings(value),
+    },
+    _ => value,
+  };
 
   String encodeObject(Map<String, dynamic> json) => jsonEncode(json);
 }
