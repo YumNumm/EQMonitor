@@ -37,12 +37,10 @@ import 'package:eqmonitor/feature/map/ui/map_operation_queue_scope.dart';
 import 'package:eqmonitor/feature/map/ui/maplibre_event_provider.dart';
 import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/shake_detection/data/provider/shake_detection_merge_provider.dart';
-import 'package:eqmonitor/feature/eew/data/logic/eew_region_forecast_resolver.dart';
 import 'package:eqmonitor/feature/home/data/model/home_map_selection.dart';
+import 'package:eqmonitor/feature/home/ui/action/home_map_selection_action.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/eew_region_forecast_tooltip.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/home_map_selection_scope.dart';
-import 'package:eqmonitor/feature/location/data/nearest_jma_feature.dart';
-import 'package:lat_lng/lat_lng.dart' as lat_lng;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
@@ -178,9 +176,6 @@ class const _MapLibreMapHost({
   required final Widget header,
   super.key,
 }) extends HookConsumerWidget {
-  static const _kmoniHitRadius = 8.0;
-  static const _eewForecastResolver = EewRegionForecastResolver();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controllerRef = useRef<MapController?>(null);
@@ -221,17 +216,24 @@ class const _MapLibreMapHost({
           if (controller == null) {
             return;
           }
-          final next = await _resolveSelection(ref, controller, event);
-          if (!context.mounted) {
-            return;
-          }
-          selection.value = next != null && next != selection.value
-              ? next
-              : null;
+          await ref
+              .read(homeMapSelectionActionProvider)
+              .handleTap(
+                ref: ref,
+                controller: controller,
+                event: event,
+                current: selection.value,
+                onSelected: (next) {
+                  if (context.mounted) {
+                    selection.value = next;
+                  }
+                },
+              );
         },
         onCameraMoveStart: (event) {
           MapLibreEventProvider.maybeOf(context)?.emit(event);
           if (event.reason == CameraChangeReason.gesture) {
+            ref.read(homeMapSelectionActionProvider).cancelPending();
             selection.value = null;
             ref
                 .read(homeMapCameraStateProvider.notifier)
@@ -264,70 +266,6 @@ class const _MapLibreMapHost({
         ],
       ),
     );
-  }
-
-  Future<HomeMapSelection?> _resolveSelection(
-    WidgetRef ref,
-    MapController controller,
-    MapEventClick event,
-  ) async {
-    if (await _findKmoniStation(controller, event.screenPoint) case (
-      :final name,
-      :final point,
-    )) {
-      return HomeMapKmoniStationSelection(name: name, point: point);
-    }
-    final eews = ref.read(eewAliveTelegramProvider) ?? const [];
-    if (!_eewForecastResolver.hasForecast(eews)) {
-      return null;
-    }
-    final region = await ref.read(
-      jmaMapAreaForecastLocalEInsideProvider(
-        lat_lng.LatLng(event.point.lat, event.point.lon),
-      ).future,
-    );
-    final code = region?.property?.code;
-    final name = region?.property?.name;
-    if (code == null || name == null) {
-      return null;
-    }
-    return _eewForecastResolver.resolve(eews: eews, regionCode: code) == null
-        ? null
-        : HomeMapEewRegionSelection(code: code, name: name, point: event.point);
-  }
-
-  Future<({String name, Geographic point})?> _findKmoniStation(
-    MapController controller,
-    Offset screenPoint,
-  ) async {
-    final hits = await controller.queryRenderedFeatures(
-      .rect(Rect.fromCircle(center: screenPoint, radius: _kmoniHitRadius)),
-      layerIds: const [
-        KyoshinMonitorObservationLayer.layerId,
-        KyoshinMonitorObservationLayer.iconLayerId,
-      ],
-    );
-    final candidates = [
-      for (final hit in hits)
-        if ((hit.properties['name'], hit.geometry) case (
-          final String name,
-          Point(:final position),
-        ))
-          (
-            name: name,
-            point: Geographic(lon: position.x, lat: position.y),
-            distance:
-                (controller.toScreenLocation(
-                          Geographic(lon: position.x, lat: position.y),
-                        ) -
-                        screenPoint)
-                    .distance,
-          ),
-    ];
-    return switch (minBy(candidates, (c) => c.distance)) {
-      (:final name, :final point, distance: _) => (name: name, point: point),
-      null => null,
-    };
   }
 }
 
