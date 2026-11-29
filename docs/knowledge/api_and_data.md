@@ -47,6 +47,23 @@
 - Freezed の生成クラスはモデルを `implements` するため、モデル本体へ実装済みメソッドを増やさず extension に置く。
 - `localizations: {ja, en}` など必須の固定キーは専用モデルにする。欠落を UI の fallback まで持ち越さない。
 
+## 地名の半角化
+
+- 地名は常に半角で表示する（`.agents/project-rule.md`）。全角の英数字・記号（U+FF01〜FF5E）と全角スペースを半角にする。`（旧）＊` も `(旧)*` になる。
+- Dart は名前が入ってくる所でそろえる。対象は次のとおり。
+  - パラメータ: `ParameterJsonParser.decodeObject` が全文字列を変換する。sha256 の検証は変換前のバイト列で行う。
+  - 地図データ: `jma_map.pb` は `JmaMapNameNormalizer` で変換する。通常の読み込みと Headless の両方から呼ぶ。
+  - EEW: API と XML の変換。
+  - 地震履歴: 震源、震度データベース、アーカイブ、電文一覧の変換。
+  - 通知地域スロット: サーバーが保存している名前。
+- タイル（`all.pmtiles`）の地名は全角のままで、MapLibre の式では文字を置き換えられない。ホームの区域名・市区町村名ラベルは、英数字・記号を含む名前だけ `AreaNameTextFieldBuilder` がパラメータの名前を区域コードで引く。
+- Swift は `Shared/PlaceName.swift` の `PlaceName.halfWidth` を使い、次の表示でそろえる。
+  - Live Activity の震源名・地域名・見出し。
+  - ウィジェットと App Intents の震源名。
+  - App Group の地域名。古い値が全角のまま残ることがある。
+  - App Intents の地域一覧と検索語。
+- 強震モニタの観測点名はタップ時に名前で突き合わせる。現在のデータには全角が無く、パラメータと画像解析結果の片方だけを変換すると一致しなくなる。
+
 ## v2.6 端末の移行
 
 - 現行の所有者は `app/lib/feature/devices/data/workflow/device_migration_workflow.dart` と `DeviceProvisioningRepository`。旧 `feature/migration` の path・device ID 付き endpoint を流用しない。

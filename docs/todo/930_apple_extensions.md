@@ -98,3 +98,8 @@ WidgetExtension・AppIntentExtension・`EQMonitorPreview` の署名なし Simula
 
 - 統合専用 Widget と Preview を削除した構成で、`EQMonitorPreview` と Runner を Apple SDK でビルドする。Linux では未検証。
 - 実機で従来の EEW Live Activity の開始・更新・終了と通常の地震 Widget の表示を確認する。
+
+## 800: プッシュ通知とタイルの地名の半角化
+
+- プッシュ通知のタイトルと本文、Live Activity の content-state はバックエンドが組み立てる。地名の全角英数字が残るため、バックエンドで半角にする。アプリ側の Live Activity は表示時に変換している。
+- `all.pmtiles` の地名は全角のまま。ホームのラベルはアプリ側で区域コードから引き直しているが、生成（backend `tools/base-map-pmtiles/`）で半角にすれば引き直しは要らなくなる。
