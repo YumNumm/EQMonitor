@@ -11,9 +11,6 @@ import 'package:material_ui/material_ui.dart';
 final class const IntensityHistoryCityCamera() {
   static const maxZoom = 10.0;
 
-  double maxZoomFrom(double? currentZoom) =>
-      math.max(maxZoom, currentZoom ?? maxZoom);
-
   EdgeInsets padding({
     required Size viewportSize,
     required EdgeInsets safePadding,

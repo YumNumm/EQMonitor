@@ -149,18 +149,11 @@ class const _MapContent({
       ],
     );
 
-    Future<void> handleTap(Geographic point) async {
-      final controller = mapController.value;
-      if (controller == null) {
-        return;
-      }
-      await action.handleMapTap(
-        ref: ref,
-        context: context,
-        point: point,
-        mapController: controller,
-      );
-    }
+    Future<void> handleTap(Geographic point) => action.handleMapTap(
+      ref: ref,
+      context: context,
+      point: point,
+    );
 
     final selectedCity = ref.watch(
       intensityHistoryControllerProvider.select((state) => state.selectedCity),
