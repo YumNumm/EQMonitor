@@ -52,29 +52,21 @@ class const EewRegionForecastResolver() {
       '予想震度 ${forecast.intensity.label}'
       '${forecast.intensityIsOver ? '程度以上' : ''}';
 
-  String? arrivalText(EewRegionForecast forecast, {required DateTime? now}) {
-    final arrivalTime = forecast.arrivalTime;
+  String? arrivalStatusText(
+    EewRegionForecast forecast, {
+    required DateTime? now,
+  }) {
     if (forecast.isPlum) {
       return 'すぐに到達';
     }
     if (forecast.isArrived) {
       return '既に到達と予想';
     }
-    if (arrivalTime == null) {
-      return null;
-    }
-    if (now == null) {
-      return null;
-    }
-    final remaining = arrivalTime.difference(now);
-    if (remaining <= Duration.zero) {
+    final arrivalTime = forecast.arrivalTime;
+    if (arrivalTime != null && now != null && !arrivalTime.isAfter(now)) {
       return '既に到達と予想';
     }
-    final seconds = (remaining.inMilliseconds / 1000).ceil();
-    final minutes = seconds ~/ 60;
-    return minutes > 0
-        ? '到達まで $minutes分${(seconds % 60).toString().padLeft(2, '0')}秒'
-        : '到達まで $seconds秒';
+    return null;
   }
 
   bool _isPreferred(EewRegionForecast candidate, EewRegionForecast current) {
