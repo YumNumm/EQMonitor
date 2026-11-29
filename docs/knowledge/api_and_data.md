@@ -56,7 +56,7 @@
   - EEW: API と XML の変換。
   - 地震履歴: 震源、震度データベース、アーカイブ、電文一覧の変換。
   - 通知地域スロット: サーバーが保存している名前。
-- タイル（`all.pmtiles`）の地名は全角のままで、MapLibre の式では文字を置き換えられない。ホームの区域名・市区町村名ラベルは、英数字・記号を含む名前だけ `AreaNameTextFieldBuilder` がパラメータの名前を区域コードで引く。
+- タイル（`all.pmtiles`）の地名は全角のままで、MapLibre の式では文字を置き換えられない。ホームの区域名・市区町村名ラベルは `AreaNameTextFieldBuilder` がパラメータの名前を区域コードで引く（ポリゴン層では英数字・記号を含む名前だけ、点層ではすべて）。
 - Swift は `Shared/PlaceName.swift` の `PlaceName.halfWidth` を使い、次の表示でそろえる。
   - Live Activity の震源名・地域名・見出し。
   - ウィジェットと App Intents の震源名。

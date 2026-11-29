@@ -18,7 +18,7 @@
 
 - 対象: `app/lib/feature/earthquake_history/ui/layer/earthquake_history_area_icon_layer.dart`、backend `tools/base-map-pmtiles/label_points.py`。
 - 点層 `areaForecastLocalELabel` / `areaInformationCityQuakeLabel` を含む Asset Pack は未配信。配信して同梱 Pack を更新するまで、アイコンは描画されない。
-- ホームの区域名・市区町村名ラベル（`home_map_label_layer.dart`）はポリゴン層に描いているため、タイルで分かれた断片ごとに同じ名前が並ぶ（東京都23区・東京都多摩東部など）。点層を含む Pack を配信したら、ラベルも点層へ移し、名前はすべてパラメータから区域コードで引く。現行 Pack で点層へ移すとラベルが消える（iOS Simulator で確認）。
+- ホームの区域名・市区町村名ラベルは、配信中の Pack に点層が無いためポリゴン層に描いており、タイルで分かれた断片ごとに同じ名前が並ぶ（東京都23区など）。点層と `rank`（backend YumNumm/eqmonitor-backend#1585）を含む Pack を配信すると、アプリは自動で点層に切り替える。配信後に、実データ・実機で zoom ごとの出し分けと `rank` の閾値（`HomeMapLabelLayerBuilder`）を確認する。
 - 2026-11-23 に iOS Simulator で、ローカル生成の `all.pmtiles` を同梱した検証用画面（固定の震度データ）を表示した。細分区域・市区町村のアイコン描画、zoom による切替、観測点表示中の非表示、点層のない現行 Pack で例外が出ないことを確認した。実データ・実機・Android は未検証。
 - 同じ検証で、Pack を差し替えた直後の初回起動だけ、地図を操作するまで市区町村のアイコンが出なかった（3 回中 1 回）。原因は未特定。再現条件を調べる。
 - 隣接する区域のアイコンが重なると、大きい震度から順に配置した残りが隠れる。震度 4 の隣の震度 3 が隠れ、離れた震度 1 が残る場合がある。許容するか決める。

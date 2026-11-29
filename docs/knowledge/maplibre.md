@@ -32,6 +32,9 @@
 - 区域アイコンの zoom 切替は symbol layer の `minzoom` / `maxzoom` で行う。不透明度 0 の symbol は衝突判定に残り、他のアイコンを隠す。範囲は `EarthquakeHistoryMapLayerModeResolver.regionIconZoomRange` / `cityIconZoomRange` に集約し、観測点を表示していて観測点データがある地震では、観測点アイコンが見える zoom（`stationMinZoom` 以上）で出さない。
 - 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を上にする。
 - 区域アイコン（細分区域・市区町村・市区町村別最大震度）は間引かず `icon-allow-overlap: true` で重ね、`icon-ignore-placement: false` で衝突判定には残す。区域名ラベルは震度別の layer をアイコン layer 群の下に震度の小さい順で積み、アイコンを避けつつ震度の大きい区域から配置する。
+- ホームの区域名・市区町村名ラベルは、Pack の `vector_layers` に点層があれば点層に、無ければポリゴン層に描く。ポリゴン層の symbol はタイルで分かれた断片ごとに置かれ、同じ名前が並ぶ。
+- 点層の `rank` は点が置かれたパートの面積順（1 が最大）。ラベルは `['step', ['zoom'], ['<=', ['get', 'rank'], n], …]` の filter で zoom ごとに出す上限を変え、`symbol-sort-key` も `rank` にして大きい区域から配置する。`zoom` は最上位の `step` の入力にしか使えない。閾値は `HomeMapLabelLayerBuilder` にあり、市区町村は区域が画面上で一辺およそ 55px 以上になる rank を目安にしている。
+- ラベル layer の作り直しは、削除と追加を 1 つの操作として `useMapOperationQueue` に積む。別々に積むと、続けて作り直したときに前の削除が後の追加を消す（同じ layer id のため）。
 - 点層 `*Label` は区域コードしか持たない。ラベル文字列は `['match', ['get', <code>], code, name, …, '']` でアプリ側の名前（地震の震度ツリー、市区町村別最大震度では地震パラメータ）から引く。分岐が 0 個の `match` は不正なので、名前のない区域だけの階級は layer を作らない。
 - 点層を持たない旧 Asset Pack では、区域アイコンの layer は何も描かない。iOS Simulator では例外なく塗りだけが表示された（2026-11-23）。Android は未検証。
 - 英数字を描く `text-field` には `text-font` へ `Noto Sans CJK JP Regular` か `Noto Sans CJK JP Bold` を明示する。glyph の配信元 `glyphs.geolonia.com` は、MapLibre 既定の fontstack（`Open Sans Regular,Arial Unicode MS Regular`）へ 403 を返す。
