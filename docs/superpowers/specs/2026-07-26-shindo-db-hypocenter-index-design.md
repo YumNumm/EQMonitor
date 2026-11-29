@@ -54,7 +54,7 @@ Index は EEW の件数表示と同じ灰色の角丸バッジ（`HypocenterInde
 
 GeoJSON の各 Feature は、Index を持つ場合だけ整数の `index` プロパティを持つ。バッジの層は `has index` で絞り込み、`icon-image` を番号から組み立てる。画像は GeoJSON を更新する前に、まだ登録していない番号の分だけ登録する。破棄時は登録した画像もすべて外す。
 
-バッジはアイコンと同じ `icon-size` 式を使い、`icon-anchor: bottom` と `icon-offset` で震源記号のすぐ上に置く。`icon-offset` は `icon-size` 倍されるため、どの倍率でもアイコンとの位置関係が変わらない。アイコンと同様に重なりを許可し、`HypocenterDisplayMode.zoomFade` ではバッジの opacity もアイコンと同じ式にする。バッジをタップしても震源を選択できるよう、タップ判定は両方の層を震源として扱う。
+バッジはアイコンと同じ `icon-size` 式を使い、`icon-offset` で震源記号の外側に置く。位置は番号の小さい震源から順に、100km 以内の震源が使っていない上・左右・下から選び（`HypocenterIndexBadgeSlotResolver`）、地物の `slot` プロパティで渡す。`icon-offset` は `icon-size` 倍されるため、どの倍率でもアイコンとの位置関係が変わらない。アイコンと同様に重なりを許可し、`HypocenterDisplayMode.zoomFade` ではバッジの opacity もアイコンと同じ式にする。バッジをタップしても震源を選択できるよう、タップ判定は両方の層を震源として扱う。
 
 詳細カードでは、複数震源のときに代表震源の震源地名の前へ `1` のバッジを置き、「震源の詳細情報」の後続震源は見出しを「バッジ＋震源地名」にする。バッジは行の中央に揃えたうえで、Noto Sans JP の漢字の字面に合わせて文字サイズの0.05倍下げる。地図で震源を選んだときのツールチップにも同じバッジを出す。
 

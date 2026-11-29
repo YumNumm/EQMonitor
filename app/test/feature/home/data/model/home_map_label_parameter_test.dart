@@ -7,7 +7,7 @@ void main() {
 
     expect(parameter.showRegionLabel, isFalse);
     expect(parameter.showCityLabel, isFalse);
-    expect(parameter.regionLabelMinZoom, 5.0);
+    expect(parameter.regionLabelMinZoom, 7.0);
     expect(parameter.cityLabelMinZoom, 9.0);
   });
 

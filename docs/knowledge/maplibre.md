@@ -25,7 +25,7 @@
 
 - 同じ `belowLayerId` に追加すると後から追加した layer が上になる。順序に依存する layer 群は一括で下→上に構築し、`MapStyleLayerReplacer.replace` へ渡す。
 - 挿入アンカーは style 自体が持つ `BaseLayer` だけを使う。別の Widget が追加する layer を `belowLayerId` に指定しない。style 読み込み時の `InheritedModel` 通知は `HashMap` の走査順で届き、兄弟 Widget の effect は子の並び順に実行されないため、アンカー未追加のまま `layers.add` が例外になり、再試行されず layer が欠ける。挿入位置は `belowLayerId` だけで指定する。
-- 複数の Widget が同じ位置（最前面や同じアンカーの直下）へ追加すると、重なり順が初期化順・再追加のタイミングで変わる。Widget ごとに `BaseLayer` の常設アンカーを分ける。アンカーは透明な `background` layer で、下から `regionFillAnchor`（不透明な区域 fill。S 波 fill はこの上、`areaForecastLocalEewLine` の下）→ 境界線 → `regionOverlayAnchor`（Home の警報区域 fill）→ `foregroundOverlayAnchor`（強震モニタ観測点）→ `markerBackgroundAnchor`（震源誤差範囲・警報区域や津波予報区の線）→ `waveLineAnchor`（P/S 波の線）→ `markerLowerAnchor` → `markerUpperAnchor`（震源マーク・観測点）。
+- 複数の Widget が同じ位置（最前面や同じアンカーの直下）へ追加すると、重なり順が初期化順・再追加のタイミングで変わる。Widget ごとに `BaseLayer` の常設アンカーを分ける。アンカーは透明な `background` layer で、下から `regionFillAnchor`（不透明な区域 fill。S 波 fill はこの上、`areaForecastLocalEewLine` の下）→ 境界線 → `regionOverlayAnchor`（Home の警報区域 fill）→ `labelAnchor`（Home の区域名・市区町村名ラベル）→ `foregroundOverlayAnchor`（強震モニタ観測点）→ `markerBackgroundAnchor`（震源誤差範囲・警報区域や津波予報区の線）→ `waveLineAnchor`（P/S 波の線）→ `markerLowerAnchor` → `markerUpperAnchor`（震源マーク・観測点）。
 - アンカーを増やすときは `BaseLayer` と `MapStyleUtil.buildStyleJson` の両方へ同じ順で追加する。順序は `test/feature/map/data/provider/map_style_util_test.dart` で固定している。
 - 震度色を持つ半透明の細分区域・市区町村 fill を重ねない。切替 zoom では下側の opacity を 0 にする。
 - 細分区域・市区町村の震度アイコンは、ポリゴン層でなく専用の点層 `areaForecastLocalELabel` / `areaInformationCityQuakeLabel` に symbol を置く。ポリゴン層の symbol はタイルで分割された断片ごとに 1 個ずつ描かれる。点層の属性は塗りと同じ `code` / `regioncode` で、塗りと同じコード集合を filter に使う。
@@ -33,6 +33,7 @@
 - 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を上にする。
 - 区域アイコン（細分区域・市区町村・市区町村別最大震度）は間引かず `icon-allow-overlap: true` で重ね、`icon-ignore-placement: false` で衝突判定には残す。区域名ラベルは震度別の layer をアイコン layer 群の下に震度の小さい順で積み、アイコンを避けつつ震度の大きい区域から配置する。
 - ホームの区域名・市区町村名ラベルは、Pack の `vector_layers` に点層があれば点層に、無ければポリゴン層に描く。ポリゴン層の symbol はタイルで分かれた断片ごとに置かれ、同じ名前が並ぶ。
+- ホームのラベルは `labelAnchor` の下に置き、強震モニタ観測点・P/S 波の線・震源マーク（番号バッジを含む）に重ならないようにする。S 波の薄い fill は境界線より下にあるため、ラベルはその上に出る。表示し始めるズームの既定値は区域名が 7、市区町村名が 9（`HomeMapLabelParameter`）。保存済みの設定があればそちらが優先されるため、既定値を変えたときはデバッグのラベル設定でリセットする。
 - 点層の `rank` は点が置かれたパートの面積順（1 が最大）。ラベルは `['step', ['zoom'], ['<=', ['get', 'rank'], n], …]` の filter で zoom ごとに出す上限を変え、`symbol-sort-key` も `rank` にして大きい区域から配置する。`zoom` は最上位の `step` の入力にしか使えない。閾値は `HomeMapLabelLayerBuilder` にあり、市区町村は区域が画面上で一辺およそ 55px 以上になる rank を目安にしている。
 - ラベル layer の作り直しは、削除と追加を 1 つの操作として `useMapOperationQueue` に積む。別々に積むと、続けて作り直したときに前の削除が後の追加を消す（同じ layer id のため）。
 - 点層 `*Label` は区域コードしか持たない。ラベル文字列は `['match', ['get', <code>], code, name, …, '']` でアプリ側の名前（地震の震度ツリー、市区町村別最大震度では地震パラメータ）から引く。分岐が 0 個の `match` は不正なので、名前のない区域だけの階級は layer を作らない。
