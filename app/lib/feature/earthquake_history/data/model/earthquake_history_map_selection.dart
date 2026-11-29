@@ -34,3 +34,8 @@ class const EarthquakeHistoryAreaSelection({
   final JmaLpgmIntensity? maxLpgmIntensity,
   final ShindoDbIntensityClass? maxShindoDbClass,
 }) extends EarthquakeHistoryMapSelection;
+
+class const EarthquakeHistoryHypocenterSelection({
+  required final Geographic point,
+  required final int? index,
+}) extends EarthquakeHistoryMapSelection;

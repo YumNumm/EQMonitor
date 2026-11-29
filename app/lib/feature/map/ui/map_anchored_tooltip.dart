@@ -7,7 +7,10 @@ class const MapAnchoredTooltip({
   required final Geographic point,
   required final List<Widget> leading,
   required final String title,
+  final String? kana,
+  final List<String> chips = const [],
   final String? subtitle,
+  final List<Widget> details = const [],
   final VoidCallback? onTap,
   super.key,
 }) extends StatelessWidget {
@@ -50,7 +53,10 @@ class const MapAnchoredTooltip({
             child: _Bubble(
               leading: leading,
               title: title,
+              kana: kana,
+              chips: chips,
               subtitle: subtitle,
+              details: details,
               color: color,
               onTap: onTap,
             ),
@@ -138,7 +144,10 @@ class const _ArrowPainter({
 class const _Bubble({
   required final List<Widget> leading,
   required final String title,
+  required final String? kana,
+  required final List<String> chips,
   required final String? subtitle,
+  required final List<Widget> details,
   required final Color color,
   required final VoidCallback? onTap,
 }) extends StatelessWidget {
@@ -160,6 +169,16 @@ class const _Bubble({
               mainAxisSize: .min,
               crossAxisAlignment: .start,
               children: [
+                if (kana case final kana?)
+                  Text(
+                    kana,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorTheme.onSurfaceVariant,
+                      fontFamily: FontFamily.notoSansJP,
+                    ),
+                  ),
                 Text(
                   title,
                   maxLines: 1,
@@ -169,17 +188,30 @@ class const _Bubble({
                     fontFamily: FontFamily.notoSansJP,
                   ),
                 ),
-                if (subtitle case final text?)
-                  Text(
-                    text,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorTheme.onSurfaceVariant,
-                      fontFamily: FontFamily.googleSansCode,
-                      fontFamilyFallback: const [FontFamily.notoSansJP],
+                if (chips.isNotEmpty || subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      mainAxisSize: .min,
+                      spacing: 6,
+                      children: [
+                        for (final chip in chips) _Chip(label: chip),
+                        if (subtitle case final text?)
+                          Flexible(
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorTheme.onSurfaceVariant,
+                                fontFamily: FontFamily.notoSansJP,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                ...details,
               ],
             ),
           ),
@@ -211,5 +243,30 @@ class const _Bubble({
       return bubble;
     }
     return Semantics(button: true, hint: '詳細を表示', child: bubble);
+  }
+}
+
+class const _Chip({required final String label}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colorTheme = context.designSystem.colorTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorTheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colorTheme.onSecondaryContainer,
+            fontWeight: .bold,
+            fontFamily: FontFamily.notoSansJP,
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -36,3 +36,9 @@
 - `CITY_QUAKE_FEATURE_MINZOOM` と app の `BaseMapTileSpec.cityMinZoom` の一致を release gate にする。市区町村選択中に z6 未満へ戻った場合の強調枠消失のUXを決め、maxzoom変更時も被覆率を測る。
 
 AGP/AAB確認は [ビルド・配布](950_build_and_release.md) を参照。
+
+## 700: 強震モニタ観測点パラメータの観測網種別
+
+- 配信中の `kyoshin_observation_points.json` では、K-NET の観測点の `type` が `UNKNOWN`（1047 件）で、`source_type` だけが `k_NET` になっている。KiK-net は `type: KIK_NET`。
+- アプリの吹き出しは `source_type` でも判定して補っている（`kyoshin_monitor_station_tooltip.dart`）。生成側で `type: K_NET` を出すよう直したら、この補いを外せる。
+

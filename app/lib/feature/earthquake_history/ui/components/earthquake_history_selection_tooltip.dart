@@ -1,20 +1,33 @@
 import 'package:eqmonitor/core/component/intenisty/jma_intensity_icon.dart';
 import 'package:eqmonitor/core/component/intenisty/jma_lpgm_intensity_icon.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_hypocenter_summary_builder.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_selection.dart';
+import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_type_icon.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/shindo_db_intensity_class_icon.dart';
 import 'package:eqmonitor/feature/map/ui/map_anchored_tooltip.dart';
+import 'package:eqmonitor/feature/parameter/data/logic/earthquake_parameter_location_resolver.dart';
+import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const EarthquakeHistorySelectionTooltip({
   required final EarthquakeHistoryMapSelection selection,
+  required final Earthquake earthquake,
+  required final bool showingDb,
   required final VoidCallback? onTap,
   super.key,
-}) extends StatelessWidget {
+}) extends ConsumerWidget {
   static const _iconSize = 32.0;
+  static const _locationResolver = EarthquakeParameterLocationResolver();
+  static const _hypocenterSummary = EarthquakeHistoryHypocenterSummaryBuilder();
 
   @override
-  Widget build(BuildContext context) {
-    final (:leading, :title, :subtitle) = switch (selection) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final prefectures =
+        ref.watch(parameterSetProvider).value?.earthquake.prefectures ??
+        const [];
+    final (:leading, :title, :kana, :chips, :subtitle) = switch (selection) {
       EarthquakeHistoryShindoDbStationSelection(:final station) => (
         leading: <Widget>[
           ShindoDbIntensityClassIcon(
@@ -23,6 +36,8 @@ class const EarthquakeHistorySelectionTooltip({
           ),
         ],
         title: station.name,
+        kana: null,
+        chips: const <String>[],
         subtitle: switch (station.record.instrumentalIntensity) {
           final value? => '計測震度 ${value.toStringAsFixed(1)}',
           null => station.record.intensityClass.historicalDescription,
@@ -49,14 +64,19 @@ class const EarthquakeHistorySelectionTooltip({
                 ),
           ],
           title: station.station.name.ja,
-          subtitle: showingLpgmIntensity
-              ? switch (station.intensity?.sva) {
-                  final sva? => '最大 ${sva.toStringAsFixed(1)} cm/s',
-                  null => null,
-                }
-              : null,
+          kana: station.station.kana,
+          chips: [station.station.owner],
+          subtitle: switch (_locationResolver.stationLocation(
+            prefectures: prefectures,
+            stationCode: station.station.code,
+          )) {
+            (:final prefecture, :final city) => '$prefecture$city',
+            null => null,
+          },
         ),
       EarthquakeHistoryAreaSelection(
+        :final code,
+        :final isCity,
         :final name,
         :final maxIntensity,
         :final maxLpgmIntensity,
@@ -80,23 +100,51 @@ class const EarthquakeHistorySelectionTooltip({
               ),
           ],
           title: name,
-          subtitle: switch ((
-            maxShindoDbClass,
-            maxLpgmIntensity,
-            maxIntensity,
-          )) {
-            (final cls?, _, _) => '最大 ${cls.sectionTitle}',
-            (null, final lpgm?, _) => '最大長周期地震動階級 ${lpgm.label}',
-            (null, null, final intensity?) => '最大震度 ${intensity.label}',
-            _ => '観測なし',
-          },
+          kana: _locationResolver.areaKana(
+            prefectures: prefectures,
+            code: code,
+            isCity: isCity,
+          ),
+          chips: const <String>[],
+          subtitle:
+              maxShindoDbClass == null &&
+                  maxLpgmIntensity == null &&
+                  maxIntensity == null
+              ? '観測なし'
+              : null,
         ),
+      EarthquakeHistoryHypocenterSelection(:final index) =>
+        switch (_hypocenterSummary.build(
+          earthquake: earthquake,
+          showingDb: showingDb,
+          index: index,
+        )) {
+          (:final title, :final chips, :final subtitle) => (
+            leading: <Widget>[
+              if (!showingDb && earthquake.earthquakeType == .volcano)
+                const EarthquakeTypeIcon(type: .volcano, size: _iconSize),
+            ],
+            title: title,
+            kana: null,
+            chips: chips,
+            subtitle: subtitle,
+          ),
+          null => (
+            leading: const <Widget>[],
+            title: '震源',
+            kana: null,
+            chips: const <String>[],
+            subtitle: null,
+          ),
+        },
     };
 
     return MapAnchoredTooltip(
       point: selection.point,
       leading: leading,
       title: title,
+      kana: kana,
+      chips: chips,
       subtitle: subtitle,
       onTap: onTap,
     );

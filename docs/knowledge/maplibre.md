@@ -64,7 +64,10 @@
 - 市区町村別最大震度のタップは zoom にかかわらず市区町村選択。低 zoom で県へ寄せるだけの操作にしない。ディープリンクは市区町村コードから詳細を開き、領域外は選択解除する。
 - 地図上の吹き出しは `MapAnchoredTooltip`（Flutter Widget）を `MapLibreMap.children` に置く。位置は同期 FFI の `toScreenLocation` で毎 build 求め、`CameraPosition.maybeOf` でカメラ変化に追従させる。`children` の Stack は非 positioned の子がすべて 0×0 だと 0×0 になるため、吹き出しは `SizedBox.expand` で広げる。`onCameraMoveStart`・別の場所のタップ・同じ対象の再タップで閉じる。
 - 地震履歴詳細では、気象庁 XML の観測点は吹き出しだけ、震度データベースの観測点と区域は吹き出しのタップで詳細シートを開く。区域は `EarthquakeHistorySelectedAreaLayer` が市区町村別最大震度と同じ幅・色の枠線を出し、選択の変更は filter の更新で反映する。区域アイコン・ラベルは `*Label` source layer にあるため、塗りの判定より先に `code` / `regioncode` プロパティから区域を決める。
-- 強震モニタの観測点は円が小さいため、タップ位置を中心に半径 16 の矩形で `queryRenderedFeatures` し、画面上で最も近い観測点を選ぶ。値は毎秒更新されるので、吹き出しは観測点名だけを保持して最新の Feature から引く。
+- 強震モニタの観測点は、タップ位置を中心に半径 8 の矩形で `queryRenderedFeatures` し、画面上で最も近い観測点を選ぶ。半径を広げると、密集した観測点に EEW の細分区域のタップが吸われる。同名の観測点（「横浜」など）があるため、選択は名前と位置で持つ。
+- 吹き出しの内容: 強震モニタは観測網のチップ（K-NET / KiK-net）と都道府県・細分区域で、リアルタイム震度は出さない。気象庁 XML の観測点は `owner` のチップと都道府県＋市区町村、名前の上に読み仮名を出す。震度アイコンがあるときは、同じ震度を文字で重ねない。震央は震央地名、M・深さのチップ、詳細震央地名を出し、遠地地震・火山噴火は判明している要素だけを出す。
+- ホームの EEW 中は、予想震度のある細分区域のタップで予想震度と到達までの時間を出す。PLUM 法は到達時刻が発表されないため「すぐに到達」と EEW カードと同じ PLUM 法のバッジを出す。複数の EEW が同じ区域を予想するときは、予想震度が大きいもの、次に到達が早いものを出す。取消報は対象外。
+- ホームの地図は EEW 中に自動でカメラを動かすため、吹き出しは利用者の操作によるカメラ移動（`CameraChangeReason.gesture`）でだけ閉じる。
 - 観測点のない震度速報は `intensity.regions` の境界を使う。`jmaMapProvider` と layout サイズが揃ってから `MapCameraBoundsFitter` に論理ピクセルを渡す。
 - 初期範囲は `MapOptions.initCamera`（`CameraUpdate.position`）に設定する。表示後の `CameraUpdate.bounds` による移動を避け、境界が得られない場合は固定位置で補わない。
 - style は `MapStyleUtil` が書き出したファイルを `MapStyle.file(path)` で渡す。
