@@ -10,6 +10,7 @@ import 'package:eqmonitor/feature/earthquake_replay/data/notifier/replay_control
 import 'package:eqmonitor/feature/earthquake_replay/data/notifier/replay_exit_notice_notifier.dart';
 import 'package:eqmonitor/feature/earthquake_replay/ui/components/replay_status_card.dart';
 import 'package:eqmonitor/feature/eew/data/eew_alive_telegram.dart';
+import 'package:eqmonitor/feature/eew/data/notifier/eew_display_index_notifier.dart';
 import 'package:eqmonitor/feature/home/data/model/home_configuration_model.dart';
 import 'package:eqmonitor/feature/home/data/notifier/home_configuration_notifier.dart';
 import 'package:eqmonitor/feature/home/data/provider/map_camera_state_provider.dart';
@@ -152,6 +153,7 @@ class const _MapContent({required final String styleString})
             Consumer(
               builder: (context, ref, _) => EewHypocenterLayer(
                 eews: ref.watch(eewAliveTelegramProvider) ?? [],
+                indexByEventId: ref.watch(eewDisplayIndexProvider),
                 enableBlink: true,
               ),
             ),
