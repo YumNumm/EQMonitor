@@ -13,6 +13,7 @@ import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/model/environment.dart';
 import 'package:eqmonitor/core/provider/api_user_agent_builder.dart';
 import 'package:eqmonitor/core/provider/dio_base_options.dart';
+import 'package:eqmonitor/core/provider/map/jma_map_name_normalizer.dart';
 import 'package:eqmonitor/core/provider/map/jma_map_provider.dart';
 import 'package:eqmonitor/core/provider/telegram_url/model/telegram_url_model.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
@@ -255,8 +256,10 @@ class const HeadlessEarthquakeParameterAssetLoader() {
 
 class const HeadlessJmaMapParser() {
   Map<JmaMapType, JmaMap_JmaMapData> parse(ByteData bytes) {
-    final jmaMap = JmaMap.fromBuffer(
-      bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+    final jmaMap = const JmaMapNameNormalizer().normalize(
+      JmaMap.fromBuffer(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      ),
     );
     final result = <JmaMapType, JmaMap_JmaMapData>{};
     for (final element in jmaMap.data) {
