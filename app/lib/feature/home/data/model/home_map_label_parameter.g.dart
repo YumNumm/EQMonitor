@@ -25,7 +25,7 @@ _HomeMapLabelParameter _$HomeMapLabelParameterFromJson(
       ),
       regionLabelMinZoom: $checkedConvert(
         'region_label_min_zoom',
-        (v) => (v as num?)?.toDouble() ?? 5.0,
+        (v) => (v as num?)?.toDouble() ?? 7.0,
       ),
       cityLabelMinZoom: $checkedConvert(
         'city_label_min_zoom',
