@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:collection/collection.dart';
 import 'package:eqmonitor/core/component/error/error_card.dart';
@@ -38,6 +40,7 @@ import 'package:eqmonitor/feature/shake_detection/data/provider/shake_detection_
 import 'package:eqmonitor/feature/eew/data/logic/eew_region_forecast_resolver.dart';
 import 'package:eqmonitor/feature/home/data/model/home_map_selection.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/eew_region_forecast_tooltip.dart';
+import 'package:eqmonitor/feature/home/ui/component/map/home_map_selection_scope.dart';
 import 'package:eqmonitor/feature/location/data/nearest_jma_feature.dart';
 import 'package:lat_lng/lat_lng.dart' as lat_lng;
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -254,7 +257,10 @@ class const _MapLibreMapHost({
               ),
             null => const SizedBox.shrink(),
           },
-          header,
+          HomeMapSelectionScope(
+            clearSelection: () => selection.value = null,
+            child: header,
+          ),
         ],
       ),
     );
@@ -379,8 +385,10 @@ class const _MapHeader() extends ConsumerWidget {
       isLocationButtonEnabled: !isRealtimeFocusActive,
       onLayerButtonTap: () async =>
           const HomeMapLayerRoute().push<void>(context),
-      onLocationButtonTap: () =>
-          ref.read(homeMapCameraStateProvider.notifier).returnToHome(),
+      onLocationButtonTap: () {
+        HomeMapSelectionScope.maybeOf(context)?.clearSelection();
+        unawaited(ref.read(homeMapCameraStateProvider.notifier).returnToHome());
+      },
       onLabelDebugButtonTap: isDebug
           ? () => HomeMapLabelDebugModal.show(context: context)
           : null,
