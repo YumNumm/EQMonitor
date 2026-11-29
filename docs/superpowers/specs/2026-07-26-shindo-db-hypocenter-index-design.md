@@ -15,10 +15,8 @@
 
 ## 対象外
 
-- 詳細カードのレイアウトや文言の変更
 - 防災情報 XML に複数震源の概念を追加すること
-- 震源を選択したときのポップアップや詳細表示
-- Index 付き画像アセットの追加や動的な画像生成
+- Index 付き画像アセットの追加
 - 震源データ欠損時に別ソースの座標へフォールバックすること
 
 ## 表示対象と並び順
@@ -52,11 +50,13 @@ Index は座標欠損レコードを除外する前に決める。これによ�
 
 ## MapLibre レイヤー
 
-既存の震源用 `SymbolStyleLayer` を維持し、アイコンとテキストを同じ Point Feature から描画する。レイヤーを追加で分割せず、既存の source・image・layer ライフサイクルを増やさない。
+Index は EEW の件数表示と同じ灰色の角丸バッジ（`HypocenterIndexBadge`）で示す。地図ではバッジを `HypocenterIndexBadgeMapImage` が番号ごとの画像にして style へ登録し、同じ source を参照する別の `SymbolStyleLayer`（`earthquake-history-hypocenter-index`）で描く。アイコンの層より後に追加し、近接した震源のアイコンにも隠れないようにする。
 
-GeoJSON の各 Feature は、震源座標に加えて `indexLabel` プロパティを持つ。Index を表示しない場合は空文字列とする。Symbol の `text-field` は `indexLabel` を参照する。
+GeoJSON の各 Feature は、Index を持つ場合だけ整数の `index` プロパティを持つ。バッジの層は `has index` で絞り込み、`icon-image` を番号から組み立てる。画像は GeoJSON を更新する前に、まだ登録していない番号の分だけ登録する。破棄時は登録した画像もすべて外す。
 
-Index は震源記号と重ならない上側へ配置し、白文字と黒い halo を使用する。アイコンと同様に重なりを許可し、複数震源が近接していても Index 自体を collision detection で消さない。`HypocenterDisplayMode.zoomFade` では、文字の opacity もアイコンと同じ式にして、薄くなったアイコンから Index だけが浮かないようにする。
+バッジはアイコンと同じ `icon-size` 式を使い、`icon-anchor: bottom` と `icon-offset` で震源記号のすぐ上に置く。`icon-offset` は `icon-size` 倍されるため、どの倍率でもアイコンとの位置関係が変わらない。アイコンと同様に重なりを許可し、`HypocenterDisplayMode.zoomFade` ではバッジの opacity もアイコンと同じ式にする。バッジをタップしても震源を選択できるよう、タップ判定は両方の層を震源として扱う。
+
+詳細カードでは、複数震源のときに代表震源の震源地名の前へ `1` のバッジを置き、「震源の詳細情報」の後続震源は見出しを「バッジ＋震源地名」にする。バッジは行の中央に揃えたうえで、Noto Sans JP の漢字の字面に合わせて文字サイズの0.05倍下げる。地図で震源を選んだときのツールチップにも同じバッジを出す。
 
 source の GeoJSON 更新と image・source・layer の初期化は分離したまま維持する。XML と震度データベースの切り替え、または震源リストの変化では固定 ID の source 内容だけを更新し、同じ image ID や source ID を再登録しない。
 
@@ -82,9 +82,8 @@ source の GeoJSON 更新と image・source・layer の初期化は分離した�
 ### GeoJSON と Symbol
 
 - 全表示ポイントを Point Feature へ変換する。
-- `indexLabel` が GeoJSON properties に保持される。
-- Symbol が震源画像と `indexLabel` の両方を参照する。
-- text の位置、色、halo、overlap、opacity が設計どおりである。
+- `index` が GeoJSON properties に保持される。
+- バッジの層が番号から画像を参照し、位置、overlap、opacity が設計どおりである。
 
 ### カメラとライフサイクル
 
