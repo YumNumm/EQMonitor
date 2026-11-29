@@ -1,5 +1,6 @@
 import 'package:eqmonitor/feature/earthquake_archive/data/model/earthquake_archive.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 
 extension EarthquakeArchiveTypeConverter on api.EarthquakeArchiveType {
   EarthquakeArchiveType toModel() => switch (this) {
@@ -41,7 +42,7 @@ extension EarthquakeArchiveConverter on api.EarthquakeArchive {
     startTime: DateTime.parse(startTime),
     endTime: DateTime.parse(endTime),
     magnitude: magnitude?.toDouble(),
-    hypocenterName: hypocenterName,
+    hypocenterName: hypocenterName?.toHalfWidth,
     fileSizeBytes: fileSizeBytes.toInt(),
     waveformStatus: waveformStatus.toModel(),
     frames: [for (final frame in frames) frame.toModel()],

@@ -3,6 +3,7 @@ import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
 
 import 'earthquake_catalog_time_precision.dart';
 
+import 'package:extensions/extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'earthquake_catalog.freezed.dart';
@@ -125,7 +126,7 @@ extension on api.CatalogHypocenter {
   EarthquakeCatalogHypocenter get _toEarthquakeCatalogHypocenter =>
       EarthquakeCatalogHypocenter(
         seq: seq,
-        epicenterName: epicenterName,
+        epicenterName: epicenterName.toHalfWidth,
         stationCount: stationCount,
         recordTypeLabel: recordType._label,
         originTime: originTime,

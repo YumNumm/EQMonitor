@@ -1,6 +1,7 @@
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor/core/model/intensity/jma_lpgm_intensity.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'earthquake_telegram_body_intensity_region_model.freezed.dart';
@@ -23,7 +24,7 @@ extension EarthquakeTelegramBodyIntensityRegionApiExtension
   toEarthquakeTelegramBodyIntensityRegionModel() =>
       EarthquakeTelegramBodyIntensityRegionModel(
         code: code,
-        name: name,
+        name: name.toHalfWidth,
         intensity: intensity?.toJmaIntensity,
         lpgmIntensity: lpgmIntensity?.toJmaLpgmIntensity,
       );

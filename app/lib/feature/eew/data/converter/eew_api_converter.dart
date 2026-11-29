@@ -4,6 +4,7 @@ import 'package:eqmonitor/core/model/telegram/telegram_info_type.dart';
 import 'package:eqmonitor/core/model/telegram/telegram_status.dart';
 import 'package:eqmonitor/feature/eew/data/model/eew_telegram_item.dart';
 import 'package:eqmonitor_api/eqmonitor_api.dart' as api;
+import 'package:extensions/extensions.dart';
 
 extension EewItemWithRelationsConverter on api.EewItemWithRelations {
   // バックエンドは取消報の情報番号に 1 を足して保存している。気象庁の電文と同じく、取り消した報の番号へ戻す。
@@ -32,9 +33,9 @@ extension on api.EewHypocenter {
   EewHypocenterInfo _toEewHypocenterInfo() {
     return EewHypocenterInfo(
       code: code,
-      name: name,
+      name: name.toHalfWidth,
       detailedCode: detailed?.code,
-      detailedName: detailed?.name,
+      detailedName: detailed?.name.toHalfWidth,
       latitude: coordinates?.latitude.toDouble(),
       longitude: coordinates?.longitude.toDouble(),
       magnitude: magnitude?.toDouble(),
@@ -57,7 +58,7 @@ extension on api.EewIntensity {
 extension on api.EewIntensityItem {
   EewForecastRegionInfo _toEewForecastRegionInfo() => EewForecastRegionInfo(
     code: code,
-    name: name,
+    name: name.toHalfWidth,
     isPlum: isPlum,
     isWarning: isWarning,
     intensity: intensity.value.toJmaIntensity,
@@ -81,8 +82,11 @@ extension on api.EewWarning {
 }
 
 extension on api.EewWarningZoneItem {
-  EewWarningZoneInfo _toEewWarningZoneInfo() =>
-      EewWarningZoneInfo(code: code, name: name, hadWarning: hadWarning);
+  EewWarningZoneInfo _toEewWarningZoneInfo() => EewWarningZoneInfo(
+    code: code,
+    name: name.toHalfWidth,
+    hadWarning: hadWarning,
+  );
 }
 
 extension on api.EewAccuracy {
