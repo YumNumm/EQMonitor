@@ -37,7 +37,7 @@ class const EewRegionForecastResolver() {
           intensityIsOver: region.intensityIsOver,
           isPlum: isPlum,
           isWarning: region.isWarning,
-          arrivalTime: region.isArrived ? null : region.arrivalTime,
+          arrivalTime: region.isArrived || isPlum ? null : region.arrivalTime,
           isArrived: region.isArrived,
         );
         if (best == null || _isPreferred(candidate, best)) {
@@ -54,7 +54,7 @@ class const EewRegionForecastResolver() {
 
   String? arrivalText(EewRegionForecast forecast, {required DateTime? now}) {
     final arrivalTime = forecast.arrivalTime;
-    if (forecast.isPlum && arrivalTime == null) {
+    if (forecast.isPlum) {
       return 'すぐに到達';
     }
     if (forecast.isArrived) {
@@ -92,7 +92,7 @@ class const EewRegionForecastResolver() {
   }
 
   DateTime? _arrivalRank(EewRegionForecast forecast) =>
-      forecast.isArrived || (forecast.isPlum && forecast.arrivalTime == null)
+      forecast.isArrived || forecast.isPlum
       ? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true)
       : forecast.arrivalTime;
 }
