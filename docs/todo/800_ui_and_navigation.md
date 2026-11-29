@@ -17,20 +17,23 @@
 - ホームの位置情報バナーは `isCurrentLocationPermissionMissingProvider` と `CurrentLocationPermissionAction` を通知設定画面と共用する。Android の「アプリの使用中のみ許可」からタップしたとき、アプリの権限画面で「常に許可」へ変更でき、復帰後にバナーが消えることを確認する。iOS の「使用中のみ」からの変更も同様に確認する。
 - 地図操作ボタンを `IconButton`（48dp のタップ領域）に変えた。強震モニタの状態カード・スケール表示と横幅が重ならないこと、無効時の見た目が判別できることを Light / Dark・文字拡大で確認する。
 
-## 800: 地図の吹き出し（観測点・区域・強震モニタ）の確認
+## 800: 地図の吹き出し（観測点・区域・震央・強震モニタ・EEW）の確認
 
-- 対象: `app/lib/feature/map/ui/map_anchored_tooltip.dart`、`app/lib/feature/earthquake_history/ui/components/earthquake_history_details_map_view.dart`、`earthquake_history_selected_area_layer.dart`、`app/lib/feature/home/ui/component/map/home_map_view.dart`、`kyoshin_monitor_station_tooltip.dart`。
+- 対象: `app/lib/feature/map/ui/map_anchored_tooltip.dart`、`app/lib/feature/earthquake_history/ui/components/earthquake_history_details_map_view.dart`、`earthquake_history_selection_tooltip.dart`、`earthquake_history_selected_area_layer.dart`、`app/lib/feature/home/ui/component/map/home_map_view.dart`、`kyoshin_monitor_station_tooltip.dart`、`eew_region_forecast_tooltip.dart`。
 - iOS 27.2 Simulator（iPhone 18 Pro）で確認済み:
-  - 気象庁 XML の観測点: 吹き出しの表示、他の場所のタップと地図ドラッグで閉じる、画面上端での下向き表示、左端での寄せ、タップしても遷移しないこと。
-  - 市区町村の塗りのタップ: 枠線と吹き出しの表示、吹き出しのタップで区域詳細が開くこと。
-  - ホームの強震モニタ観測点: 吹き出しの表示（リアルタイム震度の表示中）。
+  - 気象庁 XML の観測点: 読み仮名・設置者チップ・都道府県＋市区町村、他の場所のタップと地図ドラッグで閉じる、画面上端での下向き表示、左端での寄せ、タップしても遷移しないこと。
+  - 市区町村の塗りのタップ: 枠線と読み仮名付きの吹き出し、吹き出しのタップで区域詳細が開くこと。
+  - 震央: 通常の地震（M・深さのチップ）、遠地地震、火山噴火（種別アイコン・詳細震央地名・「大規模な火山の噴火」）。
+  - ホームの強震モニタ観測点: K-NET / KiK-net のチップと都道府県・細分区域。
+  - ホームの EEW（架空の電文を状態へ追加）: 到達までのカウントダウンとその更新、PLUM 法の区域（「すぐに到達」と PLUM 法バッジ、警報チップ、程度以上）、既に到達した区域。
 - 未確認:
+  - EEW の取消報・イベント終了後に吹き出しが消えること、複数 EEW が重なる区域、リプレイ中の時刻。
   - 細分区域の塗り、区域アイコン・ラベルのタップ。
-  - 震度データベース表示・長周期地震動階級表示・推計震度表示での区域選択。
-  - 強震モニタの値の更新・欠測表示、震度以外の表示種別。
+  - 震度データベース表示（震央が複数ある場合を含む）・長周期地震動階級表示・推計震度表示での選択。
   - ピンチ操作、Android、Light/Dark・文字拡大、ステータスバー直下の観測点。
 - 区域アイコン・ラベルは Asset Pack 0.1.2 以降でしか描画されない。0.1.1 では塗りのタップだけを確認できる。
 - 低ズームで細分区域を塗っているときに市区町村の塗りもタップ判定に入ると、細分区域ではなく市区町村の枠線と詳細になる可能性がある（従来の詳細シートと同じ判定）。実機で確認する。
+- EEW の予想震度は API が上限値と「程度以上」だけを返すため、「4〜5弱」のような範囲は出せない。範囲を出すには API とアプリのモデルに下限値を足す必要がある。
 
 ## 800: 通知設定の権限導線の実機確認
 

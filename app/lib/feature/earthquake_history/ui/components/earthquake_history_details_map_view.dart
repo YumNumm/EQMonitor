@@ -12,6 +12,7 @@ import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_histo
 import 'package:eqmonitor/feature/earthquake_history/data/logic/earthquake_history_map_bounds_calculator.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_config_model.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_hypocenter_point.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_layer_parameter.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_selection.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_intensity_area_filter.dart';
@@ -292,6 +293,7 @@ class const _MapContent({
                 dbTree: dbTree,
                 showingDb: showingDb,
                 showingLpgmIntensity: showingLpgmIntensity,
+                hypocenterPoints: hypocenterPoints,
                 selected: selected,
                 onSelected: select,
               );
@@ -372,6 +374,8 @@ class const _MapContent({
               EarthquakeHistorySelectionTooltip(
                 key: const ValueKey('selection-tooltip'),
                 selection: selection,
+                earthquake: earthquake,
+                showingDb: showingDb,
                 onTap: switch (selection) {
                   EarthquakeHistoryShindoDbStationSelection(:final station) =>
                     () => showM3EModalBottomSheet<void>(
@@ -385,7 +389,8 @@ class const _MapContent({
                       builder: (_) =>
                           ShindoDbStationDetailSheet(station: station),
                     ),
-                  EarthquakeHistoryJmaStationSelection() => null,
+                  EarthquakeHistoryJmaStationSelection() ||
+                  EarthquakeHistoryHypocenterSelection() => null,
                   final EarthquakeHistoryAreaSelection area =>
                     () => _showAreaDetail(
                       context: context,
@@ -443,6 +448,7 @@ class const _MapContent({
     required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
     required bool showingDb,
     required bool showingLpgmIntensity,
+    required List<EarthquakeHistoryHypocenterPoint> hypocenterPoints,
     required EarthquakeHistoryMapSelection? selected,
     required void Function(EarthquakeHistoryMapSelection?) onSelected,
     ShindoDbIntensityTree? dbTree,
@@ -456,6 +462,7 @@ class const _MapContent({
       jmaMap: jmaMap,
       showingDb: showingDb,
       showingLpgmIntensity: showingLpgmIntensity,
+      hypocenterPoints: hypocenterPoints,
       dbTree: dbTree,
     );
     onSelected(
@@ -469,8 +476,22 @@ class const _MapContent({
     required Map<JmaMapType, JmaMap_JmaMapData> jmaMap,
     required bool showingDb,
     required bool showingLpgmIntensity,
+    required List<EarthquakeHistoryHypocenterPoint> hypocenterPoints,
     ShindoDbIntensityTree? dbTree,
   }) {
+    if (_areaResolver.hypocenterFromHits(
+          hits: hits,
+          hypocenterLayerId: EarthquakeHistoryHypocenterLayerBuilder.layerId,
+          markerLayerIds: const {
+            _dbStationLayerId,
+            EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
+          },
+          points: hypocenterPoints,
+          tapPoint: event.point,
+        )
+        case final hypocenter?) {
+      return hypocenter;
+    }
     if (dbTree != null && hits.any((h) => h.layerId == _dbStationLayerId)) {
       final result = _findNearestDbStation(event.point, dbTree);
       if (result == null) {

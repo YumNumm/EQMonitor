@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:collection/collection.dart';
 import 'package:eqmonitor/core/component/error/error_card.dart';
@@ -35,6 +37,11 @@ import 'package:eqmonitor/feature/map/ui/map_operation_queue_scope.dart';
 import 'package:eqmonitor/feature/map/ui/maplibre_event_provider.dart';
 import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/shake_detection/data/provider/shake_detection_merge_provider.dart';
+import 'package:eqmonitor/feature/eew/data/logic/eew_region_forecast_resolver.dart';
+import 'package:eqmonitor/feature/home/data/model/home_map_selection.dart';
+import 'package:eqmonitor/feature/home/ui/action/home_map_selection_action.dart';
+import 'package:eqmonitor/feature/home/ui/component/map/eew_region_forecast_tooltip.dart';
+import 'package:eqmonitor/feature/home/ui/component/map/home_map_selection_scope.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
@@ -170,12 +177,22 @@ class const _MapLibreMapHost({
   required final Widget header,
   super.key,
 }) extends HookConsumerWidget {
-  static const _kmoniHitRadius = 16.0;
+  static const _eewForecastResolver = EewRegionForecastResolver();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controllerRef = useRef<MapController?>(null);
-    final selectedKmoniStation = useState<String?>(null);
+    final selection = useState<HomeMapSelection?>(null);
+    ref.listen(eewAliveTelegramProvider, (_, eews) {
+      if (selection.value case HomeMapEewRegionSelection(:final code)
+          when _eewForecastResolver.resolve(
+                eews: eews ?? const [],
+                regionCode: code,
+              ) ==
+              null) {
+        selection.value = null;
+      }
+    });
     final cameraNotifier = ref.read(homeMapCameraStateProvider.notifier);
 
     // Hook の破棄コールバックは Element が unmount された後に呼ばれるため、
@@ -212,17 +229,25 @@ class const _MapLibreMapHost({
           if (controller == null) {
             return;
           }
-          final name = await _findKmoniStation(controller, event.screenPoint);
-          if (!context.mounted) {
-            return;
-          }
-          selectedKmoniStation.value =
-              name != null && name != selectedKmoniStation.value ? name : null;
+          await ref
+              .read(homeMapSelectionActionProvider)
+              .handleTap(
+                ref: ref,
+                controller: controller,
+                event: event,
+                current: selection.value,
+                onSelected: (next) {
+                  if (context.mounted) {
+                    selection.value = next;
+                  }
+                },
+              );
         },
         onCameraMoveStart: (event) {
-          selectedKmoniStation.value = null;
           MapLibreEventProvider.maybeOf(context)?.emit(event);
           if (event.reason == CameraChangeReason.gesture) {
+            ref.read(homeMapSelectionActionProvider).cancelPending();
+            selection.value = null;
             ref
                 .read(homeMapCameraStateProvider.notifier)
                 .handleUserMapGesture();
@@ -231,45 +256,29 @@ class const _MapLibreMapHost({
         },
         children: [
           ...children,
-          if (selectedKmoniStation.value case final name?)
-            KyoshinMonitorStationTooltip(
-              key: const ValueKey('kmoni-station-tooltip'),
-              name: name,
-            ),
-          header,
+          switch (selection.value) {
+            HomeMapKmoniStationSelection(:final name, :final point) =>
+              KyoshinMonitorStationTooltip(
+                key: const ValueKey('kmoni-station-tooltip'),
+                name: name,
+                point: point,
+              ),
+            HomeMapEewRegionSelection(:final code, :final name, :final point) =>
+              EewRegionForecastTooltip(
+                key: const ValueKey('eew-region-tooltip'),
+                regionCode: code,
+                regionName: name,
+                point: point,
+              ),
+            null => const SizedBox.shrink(),
+          },
+          HomeMapSelectionScope(
+            clearSelection: () => selection.value = null,
+            child: header,
+          ),
         ],
       ),
     );
-  }
-
-  Future<String?> _findKmoniStation(
-    MapController controller,
-    Offset screenPoint,
-  ) async {
-    final hits = await controller.queryRenderedFeatures(
-      .rect(Rect.fromCircle(center: screenPoint, radius: _kmoniHitRadius)),
-      layerIds: const [
-        KyoshinMonitorObservationLayer.layerId,
-        KyoshinMonitorObservationLayer.iconLayerId,
-      ],
-    );
-    final candidates = [
-      for (final hit in hits)
-        if ((hit.properties['name'], hit.geometry) case (
-          final String name,
-          Point(:final position),
-        ))
-          (
-            name: name,
-            distance:
-                (controller.toScreenLocation(
-                          Geographic(lon: position.x, lat: position.y),
-                        ) -
-                        screenPoint)
-                    .distance,
-          ),
-    ];
-    return minBy(candidates, (c) => c.distance)?.name;
   }
 }
 
@@ -327,8 +336,11 @@ class const _MapHeader() extends ConsumerWidget {
       isLocationButtonEnabled: !isRealtimeFocusActive,
       onLayerButtonTap: () async =>
           const HomeMapLayerRoute().push<void>(context),
-      onLocationButtonTap: () =>
-          ref.read(homeMapCameraStateProvider.notifier).returnToHome(),
+      onLocationButtonTap: () {
+        ref.read(homeMapSelectionActionProvider).cancelPending();
+        HomeMapSelectionScope.maybeOf(context)?.clearSelection();
+        unawaited(ref.read(homeMapCameraStateProvider.notifier).returnToHome());
+      },
       onLabelDebugButtonTap: isDebug
           ? () => HomeMapLabelDebugModal.show(context: context)
           : null,

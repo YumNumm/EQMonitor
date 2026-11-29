@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
 import 'package:eqmonitor/core/model/intensity/jma_lpgm_intensity.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake.dart';
+import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_hypocenter_point.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_map_selection.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_intensity_area_filter.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/lpgm_intensity_tree.dart';
@@ -50,6 +51,41 @@ class const EarthquakeHistoryAreaSelectionResolver({
       }
     }
     return null;
+  }
+
+  EarthquakeHistoryHypocenterSelection? hypocenterFromHits({
+    required List<RenderedFeature> hits,
+    required String hypocenterLayerId,
+    required Set<String> markerLayerIds,
+    required List<EarthquakeHistoryHypocenterPoint> points,
+    required Geographic tapPoint,
+  }) {
+    final hit = hits.firstWhereOrNull(
+      (hit) =>
+          hit.layerId == hypocenterLayerId ||
+          markerLayerIds.contains(hit.layerId),
+    );
+    if (hit == null || hit.layerId != hypocenterLayerId) {
+      return null;
+    }
+    final target = switch (hit.geometry) {
+      Point(:final position) => Geographic(lon: position.x, lat: position.y),
+      _ => tapPoint,
+    };
+    final nearest = minBy(
+      points,
+      (point) =>
+          (point.latitude - target.lat).abs() +
+          (point.longitude - target.lon).abs(),
+    );
+    return switch (nearest) {
+      (:final latitude, :final longitude, :final index) =>
+        EarthquakeHistoryHypocenterSelection(
+          point: Geographic(lon: longitude, lat: latitude),
+          index: index,
+        ),
+      null => null,
+    };
   }
 
   EarthquakeHistoryAreaSelection resolve({
@@ -177,6 +213,11 @@ class const EarthquakeHistoryAreaSelectionResolver({
       EarthquakeHistoryAreaSelection(code: final b, isCity: final bIsCity),
     ) =>
       a == b && aIsCity == bIsCity,
+    (
+      EarthquakeHistoryHypocenterSelection(point: final a),
+      EarthquakeHistoryHypocenterSelection(point: final b),
+    ) =>
+      a == b,
     _ => false,
   };
 }
