@@ -169,6 +169,7 @@ class MapStyleUtil({
         // style 読み込み時点で必ず存在するため、Widget の初期化順・再追加の
         // タイミングに左右されずに描画順を固定できる。
         _anchor(BaseLayer.regionOverlayAnchor),
+        _anchor(BaseLayer.labelAnchor),
         _anchor(BaseLayer.foregroundOverlayAnchor),
         _anchor(BaseLayer.markerBackgroundAnchor),
         _anchor(BaseLayer.areaIconAnchor),
@@ -206,6 +207,9 @@ enum BaseLayer {
 
   /// 境界線より上に重ねる半透明の区域 fill の上限。
   regionOverlayAnchor,
+
+  /// ホームの区域名・市区町村名ラベルの上限。観測点・P/S 波・震源マークより下に置く。
+  labelAnchor,
 
   /// 強震モニタ観測点の上限。
   foregroundOverlayAnchor,

@@ -4,6 +4,7 @@ import 'package:eqmonitor/core/hook/use_map_operation_queue.dart';
 import 'package:eqmonitor/feature/home/data/model/home_map_label_parameter.dart';
 import 'package:eqmonitor/feature/home/data/notifier/home_map_label_parameter_notifier.dart';
 import 'package:eqmonitor/feature/home/ui/component/map/layer/home_map_label_layer_builder.dart';
+import 'package:eqmonitor/feature/map/data/provider/map_style_util.dart';
 import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
 import 'package:eqmonitor/feature/region_selection/data/provider/region_map_metadata_provider.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -66,7 +67,10 @@ class const HomeMapLabelLayer({super.key}) extends HookConsumerWidget {
             await styleController.layers.remove(id);
           }
           for (final layer in layers) {
-            await styleController.layers.add(layer);
+            await styleController.layers.add(
+              layer,
+              belowLayerId: BaseLayer.labelAnchor.name,
+            );
           }
         }),
       );
