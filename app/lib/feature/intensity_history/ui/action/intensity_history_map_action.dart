@@ -1,9 +1,6 @@
 import 'package:eqmonitor/core/extension/async_value.dart';
-import 'package:eqmonitor/core/provider/log/talker.dart';
 import 'package:eqmonitor/feature/intensity_history/data/model/region_code_mapping.dart';
 import 'package:eqmonitor/feature/intensity_history/data/notifier/intensity_history_controller.dart';
-import 'package:eqmonitor/feature/intensity_history/ui/components/intensity_history_city_camera.dart';
-import 'package:eqmonitor/feature/location/data/model/map_data_item.dart';
 import 'package:eqmonitor/feature/location/data/nearest_jma_feature.dart';
 import 'package:eqmonitor/feature/parameter/data/model/earthquake/earthquake_parameter.dart';
 import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
@@ -25,8 +22,7 @@ class IntensityHistoryMapAction() {
 
   /// 地図タップを市区町村の選択として解釈する。
   ///
-  /// ズームに依らずポリゴン判定で市区町村を特定する。都道府県・細分区域への
-  /// カメラ寄せは行わず、市区町村の選択枠を詳細シートの上に収める。
+  /// ズームに依らずポリゴン判定で市区町村を特定する。カメラは動かさない。
   /// 陸域外・所属都道府県を解決できない場合は選択を解除する。
   ///
   /// タップ地点の判定は Worker Isolate 上の
@@ -35,7 +31,6 @@ class IntensityHistoryMapAction() {
     required WidgetRef ref,
     required BuildContext context,
     required Geographic point,
-    required MapController mapController,
   }) async {
     final prefectures = ref
         .read(parameterSetProvider)
@@ -70,41 +65,6 @@ class IntensityHistoryMapAction() {
       cityName: target.cityName,
       prefectureName: target.prefectureName,
     );
-    await fitCityAboveSheet(
-      context: context,
-      mapController: mapController,
-      bounds: city?.bounds,
-    );
-  }
-
-  Future<void> fitCityAboveSheet({
-    required BuildContext context,
-    required MapController mapController,
-    required MapDataBounds? bounds,
-  }) async {
-    if (bounds == null) {
-      return;
-    }
-    const camera = IntensityHistoryCityCamera();
-    final padding = camera.padding(
-      viewportSize: MediaQuery.sizeOf(context),
-      safePadding: MediaQuery.paddingOf(context),
-    );
-    final result = await mapController.animateCamera(
-      CameraUpdate.bounds(
-        GeoBox(
-          west: bounds.southWest.lng,
-          south: bounds.southWest.lat,
-          east: bounds.northEast.lng,
-          north: bounds.northEast.lat,
-        ),
-        padding: padding,
-        maxZoom: camera.maxZoomFrom(mapController.camera?.zoom),
-      ),
-    );
-    if (result == .cancelled) {
-      talker.debug('IntensityHistoryMapAction: fitBounds ended early');
-    }
   }
 
   /// ヒットした市区町村と所属都道府県を組にする。解決できない場合は `null`。

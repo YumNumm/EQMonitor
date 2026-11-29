@@ -225,7 +225,7 @@ class const _SummarySection({
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 16),
       child: Row(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: .center,
         children: [
           if (maxIntensity case final maxIntensity?) ...[
             JmaIntensityIcon(

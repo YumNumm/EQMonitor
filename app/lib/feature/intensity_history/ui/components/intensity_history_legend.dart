@@ -1,14 +1,8 @@
-import 'dart:ui';
-
 import 'package:eqmonitor/core/component/intenisty/jma_intensity_icon.dart';
-import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
-import 'package:eqmonitor/feature/map/features/icon/data/model/intensity_icon.dart';
+import 'package:eqmonitor/feature/map/ui/map_icon_legend.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 震度色の凡例ウィジェット。
-///
-/// 震度0〜7（降順）を横に並べて表示する。
 class const IntensityHistoryLegend({super.key}) extends StatelessWidget {
   static const List<JmaIntensity> _levels = [
     JmaIntensity.seven,
@@ -25,31 +19,20 @@ class const IntensityHistoryLegend({super.key}) extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card.outlined(
-      clipBehavior: .antiAlias,
-      color: context.designSystem.colorTheme.surface.withValues(alpha: 0.85),
-      elevation: 0,
-      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(8)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2, tileMode: .decal),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            alignment: .end,
-            children: _levels
-                .map(
-                  (level) => JmaIntensityIcon(
-                    intensity: level,
-                    type: IntensityIconType.filled,
-                    size: 28,
-                  ),
-                )
-                .toList(),
+    return MapIconLegend(
+      label: '震度',
+      entries: [
+        for (final level in _levels)
+          (
+            label: '震度${level.mainText}${level.suffix}',
+            borderRadius: BorderRadius.circular(MapIconLegend.iconSize / 4),
+            icon: JmaIntensityIcon(
+              intensity: level,
+              type: .filled,
+              size: MapIconLegend.iconSize,
+            ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

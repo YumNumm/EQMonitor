@@ -24,15 +24,4 @@ void main() {
       expect(padding, const EdgeInsets.fromLTRB(24, 116, 474, 34));
     });
   });
-
-  group('maxZoomFrom', () {
-    test('現在のズームが上限以下なら上限まで', () {
-      expect(camera.maxZoomFrom(6), IntensityHistoryCityCamera.maxZoom);
-      expect(camera.maxZoomFrom(null), IntensityHistoryCityCamera.maxZoom);
-    });
-
-    test('上限より拡大済みなら現在のズームを超えて寄らない', () {
-      expect(camera.maxZoomFrom(13), 13);
-    });
-  });
 }
