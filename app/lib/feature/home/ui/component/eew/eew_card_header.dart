@@ -1,3 +1,4 @@
+import 'package:eqmonitor/core/component/badge/hypocenter_index_badge.dart';
 import 'package:eqmonitor/core/component/decoration/warning_stripe_decoration.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/model/intensity/jma_intensity.dart';
@@ -10,6 +11,7 @@ class const EewCardHeader({
   required final EewTelegramItem eew,
   required final bool isWarning,
   required final JmaIntensity maxIntensity,
+  required final String? index,
 }) extends StatelessWidget {
   static const _warningColor = Color.fromRGBO(179, 26, 26, 1);
   static const _forecastColor = Color.fromRGBO(204, 102, 13, 1);
@@ -50,6 +52,7 @@ class const EewCardHeader({
         : hypocenterName != null
         ? '$hypocenterNameで地震発生'
         : '地震発生';
+    final index = this.index;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(
@@ -80,6 +83,8 @@ class const EewCardHeader({
               child: Row(
                 spacing: spacing.sm,
                 children: [
+                  if (index != null)
+                    HypocenterIndexBadge(index: index, size: 30),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: .start,

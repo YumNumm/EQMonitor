@@ -55,17 +55,17 @@ class const EarthquakeHistoryAreaSelectionResolver({
 
   EarthquakeHistoryHypocenterSelection? hypocenterFromHits({
     required List<RenderedFeature> hits,
-    required String hypocenterLayerId,
+    required Set<String> hypocenterLayerIds,
     required Set<String> markerLayerIds,
     required List<EarthquakeHistoryHypocenterPoint> points,
     required Geographic tapPoint,
   }) {
     final hit = hits.firstWhereOrNull(
       (hit) =>
-          hit.layerId == hypocenterLayerId ||
+          hypocenterLayerIds.contains(hit.layerId) ||
           markerLayerIds.contains(hit.layerId),
     );
-    if (hit == null || hit.layerId != hypocenterLayerId) {
+    if (hit == null || !hypocenterLayerIds.contains(hit.layerId)) {
       return null;
     }
     final target = switch (hit.geometry) {

@@ -481,7 +481,10 @@ class const _MapContent({
   }) {
     if (_areaResolver.hypocenterFromHits(
           hits: hits,
-          hypocenterLayerId: EarthquakeHistoryHypocenterLayerBuilder.layerId,
+          hypocenterLayerIds: const {
+            EarthquakeHistoryHypocenterLayerBuilder.layerId,
+            EarthquakeHistoryHypocenterLayerBuilder.indexLayerId,
+          },
           markerLayerIds: const {
             _dbStationLayerId,
             EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,

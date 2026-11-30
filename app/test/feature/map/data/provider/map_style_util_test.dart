@@ -33,7 +33,7 @@ void main() {
         (layer) => (layer['id'] as String).endsWith('Anchor'),
       );
 
-      expect(anchors, hasLength(8));
+      expect(anchors, hasLength(9));
       for (final anchor in anchors) {
         expect(anchor['type'], 'background');
         expect(anchor['paint'], {'background-opacity': 0});
@@ -49,6 +49,7 @@ void main() {
           BaseLayer.regionFillAnchor,
           BaseLayer.areaForecastLocalEewLine,
           BaseLayer.regionOverlayAnchor,
+          BaseLayer.labelAnchor,
           BaseLayer.foregroundOverlayAnchor,
           BaseLayer.markerBackgroundAnchor,
           BaseLayer.areaIconAnchor,

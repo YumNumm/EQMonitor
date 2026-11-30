@@ -216,7 +216,7 @@ return $default(_that.showRegionLabel,_that.showCityLabel,_that.regionLabelMinZo
 @JsonSerializable()
 
 class _HomeMapLabelParameter implements HomeMapLabelParameter {
-  const _HomeMapLabelParameter({@JsonKey(defaultValue: true) this.showRegionLabel = false, @JsonKey(defaultValue: true) this.showCityLabel = false, this.regionLabelMinZoom = 5.0, this.cityLabelMinZoom = 9.0, this.regionTextSize = 14, this.cityTextSize = 12, this.textHaloWidth = 1.0});
+  const _HomeMapLabelParameter({@JsonKey(defaultValue: true) this.showRegionLabel = false, @JsonKey(defaultValue: true) this.showCityLabel = false, this.regionLabelMinZoom = 7.0, this.cityLabelMinZoom = 9.0, this.regionTextSize = 14, this.cityTextSize = 12, this.textHaloWidth = 1.0});
   factory _HomeMapLabelParameter.fromJson(Map<String, dynamic> json) => _$HomeMapLabelParameterFromJson(json);
 
 @override@JsonKey(defaultValue: true) final  bool showRegionLabel;

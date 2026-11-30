@@ -8,7 +8,7 @@ abstract class HomeMapLabelParameter with _$HomeMapLabelParameter {
   const factory({
     @JsonKey(defaultValue: true) @Default(false) bool showRegionLabel,
     @JsonKey(defaultValue: true) @Default(false) bool showCityLabel,
-    @Default(5.0) double regionLabelMinZoom,
+    @Default(7.0) double regionLabelMinZoom,
     @Default(9.0) double cityLabelMinZoom,
     @Default(14) double regionTextSize,
     @Default(12) double cityTextSize,
