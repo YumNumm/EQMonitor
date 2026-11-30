@@ -107,7 +107,8 @@ class NotificationService: UNNotificationServiceExtension {
     }
 
     private static func imageURL(from userInfo: [AnyHashable: Any]) -> URL? {
-        guard let value = userInfo["imageUrl"] as? String,
+        let fcmImage = (userInfo["fcm_options"] as? [AnyHashable: Any])?["image"] as? String
+        guard let value = (userInfo["imageUrl"] as? String) ?? fcmImage,
               let url = URL(string: value),
               url.scheme?.lowercased() == "https"
         else { return nil }
