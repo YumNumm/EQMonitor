@@ -8,7 +8,7 @@
 - [ ] v3.1.1 の申請で、App Store Connect の説明文（全言語）に `[:mav: 3.0.0]` を追加する。iOS の説明文は版ごとの項目のため、v3.1.1 と同時に公開される。
 - [ ] v3.1.1 の公開に合わせて、Play Console のストア掲載情報の説明文（全言語）に `[Minimum supported app version: 3.0.0]` を追加する。
 - [ ] 公開後に iTunes lookup（`https://itunes.apple.com/lookup?bundleId=net.yumnumm.eqmonitor&country=JP`）の `description` と Play の説明文にタグが入ったことを確認し、v2.6.0 の端末で「無視」「後で」のないダイアログが出ることを確認する。
-- [ ] YumNumm/eqapi の `/v3/app_information` の変更を本番（`eqmonitor-prod`）へデプロイし、v2.3.3〜v2.5.2 の端末で更新を求めるシートが出ることを確認する。
+- [ ] v2.3.3〜v2.5.2 の端末で更新を求めるシートが出ることを確認する。YumNumm/eqapi の `/v3/app_information` の変更は 2026-11-30 に本番（`eqmonitor-prod`）へデプロイ済み。
 - iOS 15.0〜17.5 と Android 8〜9 の v2.6.0 は v3 を入れられず、閉じられないダイアログで止まる。タグを追加する前に、この影響を受け入れるかを決める。
 
 ## 900: Crashlytics の dSYM 受信確認
