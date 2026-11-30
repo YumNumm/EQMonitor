@@ -485,9 +485,14 @@ class const _MapContent({
             EarthquakeHistoryHypocenterLayerBuilder.layerId,
             EarthquakeHistoryHypocenterLayerBuilder.indexLayerId,
           },
-          markerLayerIds: const {
+          markerLayerIds: {
             _dbStationLayerId,
-            EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
+            for (final hit in hits)
+              if (hit.layerId case final id?
+                  when EarthquakeHistoryStationIntensityLayerBuilder.isIconLayerId(
+                    id,
+                  ))
+                id,
           },
           points: hypocenterPoints,
           tapPoint: event.point,
@@ -511,9 +516,9 @@ class const _MapContent({
     }
 
     if (hits.any(
-      (h) =>
-          h.layerId ==
-          EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
+      (h) => EarthquakeHistoryStationIntensityLayerBuilder.isIconLayerId(
+        h.layerId,
+      ),
     )) {
       final stationNode = _findNearestStation(
         event.point,
