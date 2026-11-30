@@ -11,19 +11,24 @@ import WidgetKit
 
 class NotificationService: UNNotificationServiceExtension {
 
-    var contentHandler: ((UNNotificationContent) -> Void)?
-    var bestAttemptContent: UNMutableNotificationContent?
+    private static let imageDownloadTimeout: TimeInterval = 1
+
+    private let lock = NSLock()
+    private var contentHandler: ((UNNotificationContent) -> Void)?
+    private var originalContent: UNNotificationContent?
+    private var downloadTask: URLSessionDownloadTask?
 
     override func didReceive(
         _ request: UNNotificationRequest,
         withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void
     ) {
+        lock.lock()
         self.contentHandler = contentHandler
-        bestAttemptContent = (request.content.mutableCopy() as? UNMutableNotificationContent)
+        originalContent = request.content
+        lock.unlock()
 
         let channelId = (request.content.userInfo["channelId"] as? String) ?? "unknown"
         #if !IS_PRODUCTION
-        // Record telemetry event for notification receipt
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let eventId = (request.content.userInfo["eventId"] as? String)
         let payloadDict: [String: Any] = [
@@ -49,14 +54,84 @@ class NotificationService: UNNotificationServiceExtension {
             WidgetCenter.shared.reloadAllTimelines()
         }
 
-        contentHandler(bestAttemptContent!)
+        guard let imageURL = Self.imageURL(from: request.content.userInfo) else {
+            deliver(request.content)
+            return
+        }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = Self.imageDownloadTimeout
+        configuration.timeoutIntervalForResource = Self.imageDownloadTimeout
+        let session = URLSession(configuration: configuration)
+        let task = session.downloadTask(with: imageURL) { location, response, _ in
+            guard let attachment = Self.makeAttachment(location: location, response: response) else {
+                self.deliver(request.content)
+                return
+            }
+            let content = (request.content.mutableCopy() as? UNMutableNotificationContent)
+                ?? UNMutableNotificationContent()
+            content.attachments = [attachment]
+            self.deliver(content)
+        }
+        lock.lock()
+        downloadTask = task
+        lock.unlock()
+        task.resume()
+        session.finishTasksAndInvalidate()
+
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.imageDownloadTimeout) {
+            self.deliver(request.content)
+        }
     }
 
     override func serviceExtensionTimeWillExpire() {
-        // Called just before the extension will be terminated by the system.
-        // Use this as an opportunity to deliver your "best attempt" at modified content, otherwise the original push payload will be used.
-        if let contentHandler = contentHandler, let bestAttemptContent = bestAttemptContent {
-            contentHandler(bestAttemptContent)
+        lock.lock()
+        let content = originalContent
+        lock.unlock()
+        if let content {
+            deliver(content)
+        }
+    }
+
+    private func deliver(_ content: UNNotificationContent) {
+        lock.lock()
+        let handler = contentHandler
+        let task = downloadTask
+        contentHandler = nil
+        downloadTask = nil
+        lock.unlock()
+
+        guard let handler else { return }
+        task?.cancel()
+        handler(content)
+    }
+
+    private static func imageURL(from userInfo: [AnyHashable: Any]) -> URL? {
+        guard let value = userInfo["imageUrl"] as? String,
+              let url = URL(string: value),
+              url.scheme?.lowercased() == "https"
+        else { return nil }
+        return url
+    }
+
+    private static func makeAttachment(location: URL?, response: URLResponse?) -> UNNotificationAttachment? {
+        guard let location,
+              (response as? HTTPURLResponse)?.statusCode == 200
+        else { return nil }
+
+        let destination = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("jpg")
+        do {
+            try FileManager.default.moveItem(at: location, to: destination)
+            return try UNNotificationAttachment(
+                identifier: "intensity-map",
+                url: destination,
+                options: [UNNotificationAttachmentOptionsTypeHintKey: "public.jpeg"]
+            )
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            return nil
         }
     }
 }
