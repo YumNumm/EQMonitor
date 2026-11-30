@@ -59,6 +59,16 @@ WidgetExtension・AppIntentExtension・`EQMonitorPreview` の署名なし Simula
   WidgetKit push（`apns-push-type: widgets`）で backend から再読み込みさせる対応は未着手。
   対応 OS と backend の配信経路を決めてから実装する。
 
+## 850: 地震情報の通知の震度分布図
+
+Issue: <https://github.com/YumNumm/EQMonitor/issues/2140>。対象: `app/ios/FcmServiceExtension/NotificationService.swift`、`app/lib/core/fcm/local_notification_repository.dart`。
+
+- iOS は `imageUrl`（https のみ）を 1 秒以内に取得できたときだけ添付し、失敗・超過時は画像なしで表示する。署名した実機での添付表示・1 秒超過時の画像なし表示・画像なし通知の従来表示は未確認。
+- 画像の取得先ドメインが決まったら、想定外のホストの URL を無視する。
+- Android のバックグラウンド・終了時に `notification.imageUrl` の画像が展開表示されるかを実機で確認する。
+- Android のフォアグラウンド受信は `LocalNotificationRepository.showForegroundNotification` が `BigTextStyleInformation` で表示しており、画像は出ない。対応するなら `BigPictureStyleInformation` と同じ 1 秒の取得上限で実装する。
+- 折りたたみ時のサムネイルと展開時の見え方を iOS・Android で確認する。
+
 ## 800: backend Live Activity API の復元・再生成
 
 - 対象: `backend/api/api/src/features/device/routes/live-activity-test.ts`、OpenAPI、`packages/eqmonitor_api/`、Swift EQMonitorAPI。backend commit `83448697` / `6757aee5` 周辺を参照し、現行 submodule と照合する。
