@@ -54,6 +54,8 @@ class const EarthquakeHistoryStationIntensityLayer({
     final initialization = useRef<Future<void>?>(null);
     final registeredIconData = useRef<IntensityIconData?>(null);
     final latestLayerConfiguration = useRef<Object?>(null);
+    final layerGeneration = useRef(0);
+    final activeLayerIds = useRef<List<String>>(const []);
     final geoJsonUpdater = useMemoized(MapGeoJsonSourceUpdater.new);
     final latestBelowLayerId = useRef(belowLayerId);
     latestBelowLayerId.value = belowLayerId;
@@ -104,13 +106,16 @@ class const EarthquakeHistoryStationIntensityLayer({
         if (lifecycleToken.value != token) {
           return;
         }
-        for (final layer in layerBuilder.buildStyleLayers(
+        final layers = layerBuilder.buildStyleLayers(
           parameter: latestParameter.value,
           stationDisplayMode: latestStationDisplayMode.value,
           showStationLabel: latestShowStationLabel.value,
           hasIcon: latestIconData.value != null,
           iconPixelRatio: latestIconPixelRatio.value,
-        )) {
+          generation: ++layerGeneration.value,
+        );
+        activeLayerIds.value = [for (final layer in layers) layer.id];
+        for (final layer in layers) {
           await styleController.layers.add(
             layer,
             belowLayerId: latestBelowLayerId.value,
@@ -132,18 +137,17 @@ class const EarthquakeHistoryStationIntensityLayer({
         }
         geoJsonUpdater.reset();
         unawaited(
-          enqueue(
-            () => MapStyleResourceRemover.remove(
+          enqueue(() async {
+            final layerIds = activeLayerIds.value;
+            activeLayerIds.value = const [];
+            await MapStyleResourceRemover.remove(
               styleController: styleController,
-              layerIds: const [
-                EarthquakeHistoryStationIntensityLayerBuilder.labelLayerId,
-                EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
-              ],
+              layerIds: layerIds,
               sourceIds: const [
                 EarthquakeHistoryStationIntensityLayerBuilder.sourceId,
               ],
-            ),
-          ),
+            );
+          }),
         );
       };
     }, [styleController]);
@@ -193,23 +197,27 @@ class const EarthquakeHistoryStationIntensityLayer({
                 latestLayerConfiguration.value == configuration) {
               return;
             }
+            final previousLayerIds = activeLayerIds.value;
+            activeLayerIds.value = const [];
             await MapStyleResourceRemover.remove(
               styleController: styleController,
-              layerIds: const [
-                EarthquakeHistoryStationIntensityLayerBuilder.labelLayerId,
-                EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
-              ],
+              layerIds: previousLayerIds,
             );
             if (lifecycleToken.value != token) {
               return;
             }
-            for (final layer in layerBuilder.buildStyleLayers(
+            // MapLibre Native は同じ id の layer の minzoom だけが変わっても
+            // タイルを再レイアウトしないため、作り直すたびに id を変える。
+            final layers = layerBuilder.buildStyleLayers(
               parameter: parameter,
               stationDisplayMode: stationDisplayMode,
               showStationLabel: showStationLabel,
               hasIcon: iconData != null,
               iconPixelRatio: iconPixelRatio,
-            )) {
+              generation: ++layerGeneration.value,
+            );
+            activeLayerIds.value = [for (final layer in layers) layer.id];
+            for (final layer in layers) {
               await styleController.layers.add(
                 layer,
                 belowLayerId: belowLayerId,
@@ -367,17 +375,30 @@ class const EarthquakeHistoryStationIntensityLayerBuilder() {
   static const iconLayerId = 'eq-history-station-intensity-icon';
   static const labelLayerId = 'eq-history-station-intensity-label';
 
+  static String iconLayerIdOf(int generation) => '$iconLayerId-$generation';
+
+  static String labelLayerIdOf(int generation) => '$labelLayerId-$generation';
+
+  static bool isIconLayerId(String? id) =>
+      id != null && id.startsWith('$iconLayerId-');
+
   List<StyleLayer> buildStyleLayers({
     required EarthquakeHistoryMapLayerParameter parameter,
     required StationDisplayMode stationDisplayMode,
     required bool showStationLabel,
     required bool hasIcon,
     required double iconPixelRatio,
+    required int generation,
   }) => [
     if (showStationLabel)
-      buildLabelLayer(parameter: parameter, iconPixelRatio: iconPixelRatio),
+      buildLabelLayer(
+        id: labelLayerIdOf(generation),
+        parameter: parameter,
+        iconPixelRatio: iconPixelRatio,
+      ),
     if (hasIcon)
       buildIconLayer(
+        id: iconLayerIdOf(generation),
         parameter: parameter,
         stationDisplayMode: stationDisplayMode,
         showStationLabel: showStationLabel,
@@ -385,12 +406,13 @@ class const EarthquakeHistoryStationIntensityLayerBuilder() {
   ];
 
   SymbolStyleLayer buildIconLayer({
+    required String id,
     required EarthquakeHistoryMapLayerParameter parameter,
     required StationDisplayMode stationDisplayMode,
     required bool showStationLabel,
   }) {
     return SymbolStyleLayer(
-      id: iconLayerId,
+      id: id,
       sourceId: sourceId,
       minZoom: parameter.stationMinZoom,
       iconImage: .raw(
@@ -417,10 +439,11 @@ class const EarthquakeHistoryStationIntensityLayerBuilder() {
   }
 
   SymbolStyleLayer buildLabelLayer({
+    required String id,
     required EarthquakeHistoryMapLayerParameter parameter,
     required double iconPixelRatio,
   }) => const StationLabelLayerBuilder().build(
-    id: labelLayerId,
+    id: id,
     sourceId: sourceId,
     parameter: parameter,
     iconPixelRatio: iconPixelRatio,
