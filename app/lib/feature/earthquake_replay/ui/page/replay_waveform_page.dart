@@ -87,8 +87,9 @@ class const _WaveformBody({required final KyoshinWaveformRecord record})
         .watch(replayWaveformStationsProvider)
         .value
         ?.firstWhereOrNull((s) => s.stationCode == record.stationCode);
-    final current = time == null ? null : station?.intensities.valueAt(time);
-    final max = station?.intensities.maxValue;
+    final intensities = station?.intensities;
+    final current = time == null ? null : intensities?.valueAt(time);
+    final max = intensities?.maxValue;
     final unit = quantity.value.unit;
     final peaks = shownTraces
         .map(
@@ -102,12 +103,14 @@ class const _WaveformBody({required final KyoshinWaveformRecord record})
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            Text(
-              'リアルタイム震度 現在 ${current?.toStringAsFixed(1) ?? '-'}'
-              '・最大 ${max?.toStringAsFixed(1) ?? '-'}',
-              style: designSystem.typography.titleSmall,
-            ),
-            SizedBox(height: spacing.sm),
+            if (intensities != null) ...[
+              Text(
+                'リアルタイム震度 現在 ${current?.toStringAsFixed(1) ?? '-'}'
+                '・最大 ${max?.toStringAsFixed(1) ?? '-'}',
+                style: designSystem.typography.titleSmall,
+              ),
+              SizedBox(height: spacing.sm),
+            ],
             SegmentedButton<KyoshinWaveformQuantity>(
               showSelectedIcon: false,
               segments: [
@@ -147,9 +150,12 @@ class const _WaveformBody({required final KyoshinWaveformRecord record})
             ),
             SizedBox(height: spacing.xs),
             Text(
-              '成分を選ぶと、選んだ成分だけを大きく表示します。'
-              '速度・変位は 0.1 Hz のハイパスフィルタを掛けて積分した値。'
-              'リアルタイム震度は計測震度相当の値で、気象庁の発表する震度ではありません。',
+              [
+                '成分を選ぶと、選んだ成分だけを大きく表示します。',
+                '速度・変位は 0.1 Hz のハイパスフィルタを掛けて積分した値。',
+                if (intensities != null)
+                  'リアルタイム震度は計測震度相当の値で、気象庁の発表する震度ではありません。',
+              ].join(),
               style: designSystem.typography.bodySmall.copyWith(
                 color: designSystem.colorTheme.onSurfaceVariant,
               ),
@@ -166,7 +172,7 @@ class const _WaveformBody({required final KyoshinWaveformRecord record})
                   samplingRate: record.samplingRate,
                   startTime: record.startTime,
                   duration: record.duration,
-                  intensities: station?.intensities,
+                  intensities: intensities,
                   position: time?.difference(record.startTime),
                 ),
               ),

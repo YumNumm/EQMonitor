@@ -45,27 +45,35 @@ void main() {
 
   group('ReplayWaveformStationCalculator', () {
     test('1005 のフレームから観測点ごとのリアルタイム震度を求めること', () {
-      final stations = const ReplayWaveformStationCalculator(
-        records: ReplayWaveformRecordAssembler(),
-      ).calculateSync([frameOf('NS'), frameOf('EW'), frameOf('UD')]);
+      final stations =
+          const ReplayWaveformStationCalculator(
+            records: ReplayWaveformRecordAssembler(),
+          ).calculateSync(
+            [frameOf('NS'), frameOf('EW'), frameOf('UD')],
+            includeIntensities: true,
+          );
 
       expect(stations, hasLength(1));
       final station = stations.single;
       expect(station.stationCode, 'EHM001');
       expect(station.latitude, 33.9788);
       expect(
-        station.intensities.startTime,
+        station.intensities?.startTime,
         DateTime.utc(2024, 8, 8, 7, 44, 15),
       );
-      expect(station.intensities.interval, const Duration(milliseconds: 100));
-      expect(station.intensities.values, hasLength(710));
-      expect(station.intensities.maxValue, 1.6);
+      expect(station.intensities?.interval, const Duration(milliseconds: 100));
+      expect(station.intensities?.values, hasLength(710));
+      expect(station.intensities?.maxValue, 1.6);
     });
 
     test('3成分がそろわない観測点は除くこと', () {
-      final stations = const ReplayWaveformStationCalculator(
-        records: ReplayWaveformRecordAssembler(),
-      ).calculateSync([frameOf('NS'), frameOf('EW')]);
+      final stations =
+          const ReplayWaveformStationCalculator(
+            records: ReplayWaveformRecordAssembler(),
+          ).calculateSync(
+            [frameOf('NS'), frameOf('EW')],
+            includeIntensities: true,
+          );
 
       expect(stations, isEmpty);
     });

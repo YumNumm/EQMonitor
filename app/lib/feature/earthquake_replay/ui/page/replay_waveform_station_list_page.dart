@@ -21,11 +21,13 @@ class const ReplayWaveformStationListPage({super.key}) extends ConsumerWidget {
         AsyncData(value: final stations) => _StationList(
           stations: [...stations]
             ..sort(
-              (a, b) => (b.intensities.maxValue ?? double.negativeInfinity)
-                  .compareTo(a.intensities.maxValue ?? double.negativeInfinity),
+              (a, b) => (b.intensities?.maxValue ?? double.negativeInfinity)
+                  .compareTo(
+                    a.intensities?.maxValue ?? double.negativeInfinity,
+                  ),
             ),
         ),
-        AsyncError() => const Center(child: Text('波形からの震度の計算に失敗しました')),
+        AsyncError() => const Center(child: Text('波形の読み込みに失敗しました')),
         _ => const Center(child: AccessibleCircularProgressIndicator()),
       },
     );
@@ -44,17 +46,20 @@ class const _StationList({required final List<ReplayWaveformStation> stations})
       itemCount: stations.length,
       itemBuilder: (context, index) {
         final station = stations[index];
-        final current = time == null ? null : station.intensities.valueAt(time);
-        final max = station.intensities.maxValue;
+        final intensities = station.intensities;
+        final current = time == null ? null : intensities?.valueAt(time);
+        final max = intensities?.maxValue;
         return ListTile(
           title: Text(
             '${names[station.stationCode] ?? station.stationCode}'
             '（${station.stationCode}）',
           ),
-          subtitle: Text(
-            '最大 ${max?.toStringAsFixed(1) ?? '-'}'
-            '・現在 ${current?.toStringAsFixed(1) ?? '-'}',
-          ),
+          subtitle: intensities == null
+              ? null
+              : Text(
+                  '最大 ${max?.toStringAsFixed(1) ?? '-'}'
+                  '・現在 ${current?.toStringAsFixed(1) ?? '-'}',
+                ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => ReplayWaveformRoute(
             stationCode: station.stationCode,

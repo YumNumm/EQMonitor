@@ -21,18 +21,24 @@ class const ReplayWaveformStationCalculator({
 }) {
   static const stepsPerSecond = 10;
 
-  Future<List<ReplayWaveformStation>> calculate(List<ReplayData> frames) {
+  Future<List<ReplayWaveformStation>> calculate(
+    List<ReplayData> frames, {
+    required bool includeIntensities,
+  }) {
     final waveforms = frames.whereType<KyoshinWaveformReplayData>().toList();
     if (waveforms.isEmpty) {
       return Future.value(const []);
     }
-    return Isolate.run(() => calculateSync(waveforms));
+    return Isolate.run(
+      () => calculateSync(waveforms, includeIntensities: includeIntensities),
+    );
   }
 
   // 観測点ごとに組み立てて捨て、全観測点の加速度を同時にメモリへ載せない。
   List<ReplayWaveformStation> calculateSync(
-    List<KyoshinWaveformReplayData> waveforms,
-  ) {
+    List<KyoshinWaveformReplayData> waveforms, {
+    required bool includeIntensities,
+  }) {
     final stations = <ReplayWaveformStation>[];
     final groups = groupBy(
       waveforms,
@@ -40,7 +46,10 @@ class const ReplayWaveformStationCalculator({
     );
     for (final group in groups.values) {
       for (final record in records.assemble(group)) {
-        final station = _station(record);
+        final station = _station(
+          record,
+          includeIntensities: includeIntensities,
+        );
         if (station != null) {
           stations.add(station);
         }
@@ -50,7 +59,10 @@ class const ReplayWaveformStationCalculator({
   }
 
   // 強震モニタの地表と同じく、KiK-net は地表（NS2・EW2・UD2）で求める。
-  ReplayWaveformStation? _station(KyoshinWaveformRecord record) {
+  ReplayWaveformStation? _station(
+    KyoshinWaveformRecord record, {
+    required bool includeIntensities,
+  }) {
     final components = record.threeComponents(.surface);
     if (components == null) {
       return null;
@@ -59,16 +71,18 @@ class const ReplayWaveformStationCalculator({
       stationCode: record.stationCode,
       latitude: record.latitude,
       longitude: record.longitude,
-      intensities: const RealtimeIntensitySeriesCalculator().calculate(
-        startTime: record.startTime,
-        samplingRate: record.samplingRate,
-        ns: components.ns.accelerationGal,
-        ew: components.ew.accelerationGal,
-        ud: components.ud.accelerationGal,
-        stepsPerSecond: record.samplingRate % stepsPerSecond == 0
-            ? stepsPerSecond
-            : 1,
-      ),
+      intensities: includeIntensities
+          ? const RealtimeIntensitySeriesCalculator().calculate(
+              startTime: record.startTime,
+              samplingRate: record.samplingRate,
+              ns: components.ns.accelerationGal,
+              ew: components.ew.accelerationGal,
+              ud: components.ud.accelerationGal,
+              stepsPerSecond: record.samplingRate % stepsPerSecond == 0
+                  ? stepsPerSecond
+                  : 1,
+            )
+          : null,
     );
   }
 }
