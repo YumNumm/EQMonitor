@@ -2,14 +2,37 @@
 
 数値は元の優先度。設定の修正と署名済み成果物の検証は分けて完了判定する。
 
-## 900: v2 の端末への v3 更新の強制
+## 900: v3.1.1 のリリースと v2 の端末への v3 更新の強制
 
-- 仕組みと制約は [v2 アプリの更新誘導](../knowledge/legacy_app_update.md) を参照する。
-- [ ] v3.1.1 の申請で、App Store Connect の説明文（全言語）に `[:mav: 3.0.0]` を追加する。iOS の説明文は版ごとの項目のため、v3.1.1 と同時に公開される。
-- [ ] v3.1.1 の公開に合わせて、Play Console のストア掲載情報の説明文（全言語）に `[Minimum supported app version: 3.0.0]` を追加する。
-- [ ] 公開後に iTunes lookup（`https://itunes.apple.com/lookup?bundleId=net.yumnumm.eqmonitor&country=JP`）の `description` と Play の説明文にタグが入ったことを確認し、v2.6.0 の端末で「無視」「後で」のないダイアログが出ることを確認する。
+- v2 の更新誘導の仕組みと制約は [v2 アプリの更新誘導](../knowledge/legacy_app_update.md) を参照する。
+- 未決: iOS 15.0〜17.5 と Android 8〜9 の v2.6.0 は v3 を入れられず、説明文のタグを入れると閉じられないダイアログで止まる。タグを追加する前に、この影響を受け入れるかを決める。受け入れない場合、v2.6.0 向けのタグは入れずに v3.1.1 を出す。
+
+### 版とビルド
+
+- `app/pubspec.yaml` は `3.1.1` に更新済み。正式版 manifest は公開済みの `3.1.0` のままにする。ビルド番号は CI の run number を使い、pubspec には書かない。
+- 本番 Release PR は feat のコミットから `3.2.0` を提案するため、`Release-As: 3.1.1` を footer に持つコミットを `develop` へ入れる。
+- [ ] footer 付きコミットのマージ後、本番 Release PR が `3.1.1` を提案していることを確認してからマージする。
+- [ ] beta 系統も同じ footer を読む。beta Release PR が `3.1.1` など本番と同じ版を提案した場合はマージしない。
+- [ ] 防災科研の特許の扱いを確認する（[強震モニタの残課題](160_realtime_monitor_followups.md)）。`realtime_seismic_intensity` は v3.1.1 のバイナリに含まれる。
+
+### リリースノート
+
+- [ ] App Store Connect の「このバージョンの新機能」と Play Console のリリースノートに、v3.1.1 の Release PR に載せた案を登録する。Play の本番は 3.0.4 のため、Android の案は 3.1.0 の内容を含む。Play のリリースノートは 500 文字以内。
+- [ ] backend の `packages/changelog` に 3.1.1 を追加する。`src/index.ts` の `CHANGELOG` の先頭に構造化エントリ、`src/content.ts` に本文を入れる。
+
+### ストア説明文のタグ
+
+ストアの説明文はリポジトリで管理していない。App Store Connect と Play Console で手作業で入れる。
+
+- [ ] iOS: v3.1.1 の申請時に、App Store Connect の v3.1.1 の説明文（全言語）の末尾に、独立した行で `[:mav: 3.0.0]` を追加する。説明文は版ごとの項目のため、v3.1.1 の公開と同時に反映される。プロモーション用テキストには入れない。
+- [ ] Android: v3.1.1 の本番公開に合わせて、Play Console の「メインのストアの掲載情報」の詳細な説明（全言語）の末尾に、独立した行で `[Minimum supported app version: 3.0.0]` を追加する。Play の説明文は版と独立しており、保存して審査を通った時点で反映される。
+- いずれも説明文は 4000 文字以内に収める。タグの文字列はストアページにそのまま表示される。
+
+### 公開後の確認
+
+- [ ] iTunes lookup（`https://itunes.apple.com/lookup?bundleId=net.yumnumm.eqmonitor&country=JP`）の `description` と Play の説明文にタグが入ったことを確認する。
+- [ ] v2.6.0 の端末で「無視」「後で」のないダイアログが出ることを確認する。
 - [ ] v2.3.3〜v2.5.2 の端末で更新を求めるシートが出ることを確認する。YumNumm/eqapi の `/v3/app_information` の変更は 2026-11-30 に本番（`eqmonitor-prod`）へデプロイ済み。
-- iOS 15.0〜17.5 と Android 8〜9 の v2.6.0 は v3 を入れられず、閉じられないダイアログで止まる。タグを追加する前に、この影響を受け入れるかを決める。
 
 ## 900: Crashlytics の dSYM 受信確認
 
