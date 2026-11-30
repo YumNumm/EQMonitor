@@ -30,6 +30,7 @@
 - 震度色を持つ半透明の細分区域・市区町村 fill を重ねない。切替 zoom では下側の opacity を 0 にする。
 - 細分区域・市区町村の震度アイコンは、ポリゴン層でなく専用の点層 `areaForecastLocalELabel` / `areaInformationCityQuakeLabel` に symbol を置く。ポリゴン層の symbol はタイルで分割された断片ごとに 1 個ずつ描かれる。点層の属性は塗りと同じ `code` / `regioncode` で、塗りと同じコード集合を filter に使う。
 - 区域アイコンの zoom 切替は symbol layer の `minzoom` / `maxzoom` で行う。不透明度 0 の symbol は衝突判定に残り、他のアイコンを隠す。範囲は `EarthquakeHistoryMapLayerModeResolver.regionIconZoomRange` / `cityIconZoomRange` に集約し、観測点を表示していて観測点データがある地震では、観測点アイコンが見える zoom（`stationMinZoom` 以上）で出さない。
+- MapLibre Native は、同じ id の layer の `minzoom` / `maxzoom` だけが変わってもタイルを再レイアウトしない（`hasLayoutDifference` がズーム範囲を見ず、同じ大きさの画像の再登録も対象外）。タイルは読み込み時に範囲外の layer を捨てるため、削除と追加が 1 回の描画更新にまとまると、新しく範囲に入った zoom に symbol が出ないと考えられる（ソースの読解による。まとまる条件は実機未確認）。ズーム範囲を変えて作り直す layer（地震履歴詳細の区域アイコン・観測点）は、作り直すたびに id の末尾の世代番号を変える。タップ判定は `isIconLayerId` で前方一致させる。
 - 衝突する symbol は style の上にある layer が優先して配置される。震度別の layer は震度の小さい順に追加し、大きい震度を上にする。
 - 区域アイコン（細分区域・市区町村・市区町村別最大震度）は間引かず `icon-allow-overlap: true` で重ね、`icon-ignore-placement: false` で衝突判定には残す。区域名ラベルは震度別の layer をアイコン layer 群の下に震度の小さい順で積み、アイコンを避けつつ震度の大きい区域から配置する。
 - ホームの区域名・市区町村名ラベルは、Pack の `vector_layers` に点層があれば点層に、無ければポリゴン層に描く。ポリゴン層の symbol はタイルで分かれた断片ごとに置かれ、同じ名前が並ぶ。

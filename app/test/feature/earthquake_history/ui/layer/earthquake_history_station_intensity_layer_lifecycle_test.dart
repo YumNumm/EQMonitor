@@ -28,13 +28,14 @@ void main() {
           showStationLabel: false,
           hasIcon: true,
           iconPixelRatio: 3,
+          generation: 1,
         );
 
     expect(layers, hasLength(1));
     expect(layers.single, isA<SymbolStyleLayer>());
     expect(
       layers.single.id,
-      EarthquakeHistoryStationIntensityLayerBuilder.iconLayerId,
+      EarthquakeHistoryStationIntensityLayerBuilder.iconLayerIdOf(1),
     );
   });
 }

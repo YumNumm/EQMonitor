@@ -47,6 +47,7 @@ class const EarthquakeHistoryAreaIconLayer({
     final iconData = ref.watch(intensityIconProvider).value;
     final iconPixelRatio = MediaQuery.devicePixelRatioOf(context);
     final enqueue = useMapOperationQueue();
+    final generationSequence = useRef(0);
     final layerBuilder = useMemoized(
       () => const EarthquakeHistoryAreaIconLayerBuilder(
         modeResolver: modeResolver,
@@ -63,6 +64,9 @@ class const EarthquakeHistoryAreaIconLayer({
         }
         var disposed = false;
         final layerIds = <String>[];
+        // MapLibre Native は同じ id の layer の minzoom / maxzoom だけが
+        // 変わってもタイルを再レイアウトしないため、作り直すたびに id を変える。
+        final generation = ++generationSequence.value;
 
         unawaited(
           enqueue(() async {
@@ -77,6 +81,7 @@ class const EarthquakeHistoryAreaIconLayer({
                 showingLpgmIntensity: showingLpgmIntensity,
                 parameter: parameter,
                 stationMinZoom: hiddenFromZoom,
+                generation: generation,
                 iconPixelRatio: iconPixelRatio,
               )) {
                 if (disposed) {
@@ -143,6 +148,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
     required EarthquakeHistoryMapLayerParameter parameter,
     required double? stationMinZoom,
     required double iconPixelRatio,
+    required int generation,
   }) {
     final regionZoom = modeResolver.regionIconZoomRange(
       mode: mode,
@@ -186,7 +192,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
       if (regionZoom != null)
         for (final level in levels)
           if (buildLabelLayer(
-                id: '${level.idPrefix}-region-label',
+                id: '${level.idPrefix}-region-label-$generation',
                 sourceLayerId: regionSourceLayerId,
                 codeProperty: 'code',
                 codes: level.regionCodes,
@@ -200,7 +206,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
       if (cityZoom != null)
         for (final level in levels)
           if (buildLabelLayer(
-                id: '${level.idPrefix}-city-label',
+                id: '${level.idPrefix}-city-label-$generation',
                 sourceLayerId: citySourceLayerId,
                 codeProperty: 'regioncode',
                 codes: level.cityCodes,
@@ -215,7 +221,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
         for (final level in levels)
           if (level.regionCodes.isNotEmpty)
             buildIconLayer(
-              id: '${level.idPrefix}-region-icon',
+              id: '${level.idPrefix}-region-icon-$generation',
               sourceLayerId: regionSourceLayerId,
               filter: fillLayerBuilder.regionCodeFilter(level.regionCodes),
               imageId: level.imageId,
@@ -226,7 +232,7 @@ class const EarthquakeHistoryAreaIconLayerBuilder({
         for (final level in levels)
           if (level.cityCodes.isNotEmpty)
             buildIconLayer(
-              id: '${level.idPrefix}-city-icon',
+              id: '${level.idPrefix}-city-icon-$generation',
               sourceLayerId: citySourceLayerId,
               filter: fillLayerBuilder.cityCodeFilter(level.cityCodes),
               imageId: level.imageId,
