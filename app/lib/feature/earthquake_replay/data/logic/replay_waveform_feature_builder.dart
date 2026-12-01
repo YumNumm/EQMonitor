@@ -14,23 +14,24 @@ class const ReplayWaveformFeatureBuilder({
     required DateTime time,
   }) => [
     for (final station in stations)
-      {
-        'type': 'Feature',
-        'geometry': {
-          'type': 'Point',
-          'coordinates': [station.longitude, station.latitude],
-        },
-        'properties': {
-          ...switch (station.intensities.valueAt(time)) {
-            final intensity? => {
-              'color': _colorHex(intensity),
-              'intensity': intensity,
-            },
-            null => {'lost': true},
+      if (station.intensities case final intensities?)
+        {
+          'type': 'Feature',
+          'geometry': {
+            'type': 'Point',
+            'coordinates': [station.longitude, station.latitude],
           },
-          'name': stationNames[station.stationCode] ?? station.stationCode,
+          'properties': {
+            ...switch (intensities.valueAt(time)) {
+              final intensity? => {
+                'color': _colorHex(intensity),
+                'intensity': intensity,
+              },
+              null => {'lost': true},
+            },
+            'name': stationNames[station.stationCode] ?? station.stationCode,
+          },
         },
-      },
   ];
 
   String _colorHex(double intensity) {

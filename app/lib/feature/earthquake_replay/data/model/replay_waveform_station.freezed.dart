@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReplayWaveformStation {
 
- String get stationCode; double get latitude; double get longitude; RealtimeIntensitySeries get intensities;
+ String get stationCode; double get latitude; double get longitude; RealtimeIntensitySeries? get intensities;
 /// Create a copy of ReplayWaveformStation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -46,7 +46,7 @@ abstract mixin class $ReplayWaveformStationCopyWith<$Res>  {
   factory $ReplayWaveformStationCopyWith(ReplayWaveformStation value, $Res Function(ReplayWaveformStation) _then) = _$ReplayWaveformStationCopyWithImpl;
 @useResult
 $Res call({
- String stationCode, double latitude, double longitude, RealtimeIntensitySeries intensities
+ String stationCode, double latitude, double longitude, RealtimeIntensitySeries? intensities
 });
 
 
@@ -63,13 +63,13 @@ class _$ReplayWaveformStationCopyWithImpl<$Res>
 
 /// Create a copy of ReplayWaveformStation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? stationCode = null,Object? latitude = null,Object? longitude = null,Object? intensities = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? stationCode = null,Object? latitude = null,Object? longitude = null,Object? intensities = freezed,}) {
   return _then(ReplayWaveformStation(
 stationCode: null == stationCode ? _self.stationCode : stationCode // ignore: cast_nullable_to_non_nullable
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,intensities: null == intensities ? _self.intensities : intensities // ignore: cast_nullable_to_non_nullable
-as RealtimeIntensitySeries,
+as double,intensities: freezed == intensities ? _self.intensities : intensities // ignore: cast_nullable_to_non_nullable
+as RealtimeIntensitySeries?,
   ));
 }
 
@@ -154,7 +154,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries intensities)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries? intensities)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReplayWaveformStation() when $default != null:
 return $default(_that.stationCode,_that.latitude,_that.longitude,_that.intensities);case _:
@@ -175,7 +175,7 @@ return $default(_that.stationCode,_that.latitude,_that.longitude,_that.intensiti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries intensities)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries? intensities)  $default,) {final _that = this;
 switch (_that) {
 case _ReplayWaveformStation():
 return $default(_that.stationCode,_that.latitude,_that.longitude,_that.intensities);case _:
@@ -195,7 +195,7 @@ return $default(_that.stationCode,_that.latitude,_that.longitude,_that.intensiti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries intensities)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String stationCode,  double latitude,  double longitude,  RealtimeIntensitySeries? intensities)?  $default,) {final _that = this;
 switch (_that) {
 case _ReplayWaveformStation() when $default != null:
 return $default(_that.stationCode,_that.latitude,_that.longitude,_that.intensities);case _:
@@ -216,7 +216,7 @@ class _ReplayWaveformStation implements ReplayWaveformStation {
 @override final  String stationCode;
 @override final  double latitude;
 @override final  double longitude;
-@override final  RealtimeIntensitySeries intensities;
+@override final  RealtimeIntensitySeries? intensities;
 
 /// Create a copy of ReplayWaveformStation
 /// with the given fields replaced by the non-null parameter values.
@@ -248,7 +248,7 @@ abstract mixin class _$ReplayWaveformStationCopyWith<$Res> implements $ReplayWav
   factory _$ReplayWaveformStationCopyWith(_ReplayWaveformStation value, $Res Function(_ReplayWaveformStation) _then) = __$ReplayWaveformStationCopyWithImpl;
 @override @useResult
 $Res call({
- String stationCode, double latitude, double longitude, RealtimeIntensitySeries intensities
+ String stationCode, double latitude, double longitude, RealtimeIntensitySeries? intensities
 });
 
 
@@ -265,13 +265,13 @@ class __$ReplayWaveformStationCopyWithImpl<$Res>
 
 /// Create a copy of ReplayWaveformStation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? stationCode = null,Object? latitude = null,Object? longitude = null,Object? intensities = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? stationCode = null,Object? latitude = null,Object? longitude = null,Object? intensities = freezed,}) {
   return _then(_ReplayWaveformStation(
 stationCode: null == stationCode ? _self.stationCode : stationCode // ignore: cast_nullable_to_non_nullable
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,intensities: null == intensities ? _self.intensities : intensities // ignore: cast_nullable_to_non_nullable
-as RealtimeIntensitySeries,
+as double,intensities: freezed == intensities ? _self.intensities : intensities // ignore: cast_nullable_to_non_nullable
+as RealtimeIntensitySeries?,
   ));
 }
 
