@@ -1,6 +1,6 @@
 #!/bin/sh
 # PreToolUse(Bash) guard: refuse `gh` PR/Issue creation that does not explicitly
-# target a YumNumm repository.
+# target a YumNumm or BosaiNetwork repository.
 #
 # Why a script and not an inline regex: the first version matched the literal
 # token sequence `gh pr create`, which missed `gh pr --repo X create` (gh accepts
@@ -24,9 +24,9 @@ printf '%s\n' "$cmd" | tr ';|&\n' '\n\n\n\n' | while IFS= read -r seg; do
   printf '%s' "$seg" | grep -Eq '(^|[[:space:]])(pr|issue)([[:space:]]|$)' || continue
   printf '%s' "$seg" | grep -Eq '(^|[[:space:]])(create|new)([[:space:]]|$)' || continue
   # `--repo YumNumm/x`, `--repo=YumNumm/x` and `-R YumNumm/x` all count.
-  printf '%s' "$seg" | grep -Eq '(--repo|-R)[[:space:]=]+YumNumm/' && continue
+  printf '%s' "$seg" | grep -Eq '(--repo|-R)[[:space:]=]+(YumNumm|BosaiNetwork)/' && continue
 
-  printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"PR/Issue の作成先は YumNumm org のみです。この Bash 呼び出しの中に、--repo YumNumm/<repo> を明示していない gh の作成コマンドがあります。各コマンドごとに明示してください。fork 配下では gh が upstream を既定にする場合があるため、送信先を明示してください。"}}'
+  printf '%s' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"PR/Issue の作成先は YumNumm org と BosaiNetwork org のみです。この Bash 呼び出しの中に、--repo YumNumm/<repo> か --repo BosaiNetwork/<repo> を明示していない gh の作成コマンドがあります。各コマンドごとに明示してください。fork 配下では gh が upstream を既定にする場合があるため、送信先を明示してください。"}}'
   break
 done
 
