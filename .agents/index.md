@@ -59,6 +59,6 @@
 ## Git and GitHub
 
 - Use a separate Git worktree and topic branch from `origin/develop`; publish changes as a PR to `develop`.
-- Create PRs/issues only in YumNumm repositories, always explicitly passing `--repo YumNumm/<repo>`. OpenCode has no Claude hook enforcing this.
+- Create PRs/issues only in YumNumm or BosaiNetwork repositories, always explicitly passing `--repo YumNumm/<repo>` or `--repo BosaiNetwork/<repo>`. OpenCode has no Claude hook enforcing this.
 - Use `git --no-pager diff` to review changes. Commit in roughly 30–100-line logical units, with an English one-word prefix and concise Japanese description; push after committing.
 - `mise install` installs hk hooks via `postinstall`. Stage intended changes before `mise exec -- hk check`: its secret scan uses `gitleaks git --staged`; other checks cover keys, symlinks, conflict markers, workflows, and shell scripts.
