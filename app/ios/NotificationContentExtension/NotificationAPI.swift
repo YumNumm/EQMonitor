@@ -19,10 +19,10 @@ struct NotificationAPI {
         return URLSession(configuration: configuration)
     }
 
-    func latestEewReport(eventId: String) async throws -> EewReport? {
-        guard let data = try await get(path: "v2/eew/\(eventId)") else { return nil }
-        let response = try NotificationJSON.decoder().decode(EewListResponse.self, from: data)
-        return response.items.max { $1.isNewer(than: $0) }
+    func eewReports(eventId: String) async throws -> [EewReport] {
+        guard let data = try await get(path: "v2/eew/\(eventId)") else { return [] }
+        return try NotificationJSON.decoder().decode(EewListResponse.self, from: data).items
+            .sorted { $1.isNewer(than: $0) }
     }
 
     func earthquake(eventId: String) async throws -> EarthquakeDetail? {

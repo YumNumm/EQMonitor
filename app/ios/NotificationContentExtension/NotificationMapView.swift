@@ -53,6 +53,7 @@ struct NotificationMapView: View {
     let content: NotificationMapContent
     var geometry: RegionGeometry = .bundled
     var travelTime: TravelTimeTable = .bundled
+    var clockOffset: TimeInterval = 0
     var fixedDate: Date?
 
     var body: some View {
@@ -60,7 +61,7 @@ struct NotificationMapView: View {
             canvas(now: fixedDate)
         } else if content.wave != nil, content.hypocenter != nil {
             TimelineView(.animation(minimumInterval: 0.1)) { timeline in
-                canvas(now: timeline.date)
+                canvas(now: timeline.date.addingTimeInterval(clockOffset))
             }
         } else {
             canvas(now: Date())

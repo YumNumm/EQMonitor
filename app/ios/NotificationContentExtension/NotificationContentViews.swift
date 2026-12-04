@@ -71,13 +71,19 @@ struct NotificationContentView: View {
     var fixedDate: Date?
 
     var body: some View {
-        NotificationContentBody(payload: model.payload, detail: model.detail, fixedDate: fixedDate)
+        NotificationContentBody(
+            payload: model.payload,
+            detail: model.detail,
+            clockOffset: model.clockOffset,
+            fixedDate: fixedDate
+        )
     }
 }
 
 struct NotificationContentBody: View {
     let payload: NotificationPayload?
     let detail: NotificationContentModel.Detail
+    var clockOffset: TimeInterval = 0
     var fixedDate: Date?
 
     var body: some View {
@@ -110,7 +116,7 @@ struct NotificationContentBody: View {
     }
 
     private func map(_ content: NotificationMapContent) -> some View {
-        NotificationMapView(content: content, fixedDate: fixedDate)
+        NotificationMapView(content: content, clockOffset: clockOffset, fixedDate: fixedDate)
             .aspectRatio(NotificationContentStyle.mapAspectRatio, contentMode: .fit)
             .clipShape(shape)
     }

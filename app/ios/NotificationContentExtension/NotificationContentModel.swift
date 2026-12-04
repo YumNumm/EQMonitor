@@ -11,6 +11,7 @@ final class NotificationContentModel: ObservableObject {
 
     @Published private(set) var payload: NotificationPayload?
     @Published private(set) var detail: Detail = .none
+    @Published private(set) var clockOffset: TimeInterval = 0
 
     private let api: NotificationAPI
     private let deviceIdProvider: () -> String?
@@ -31,6 +32,7 @@ final class NotificationContentModel: ObservableObject {
     func receive(_ payload: NotificationPayload) {
         if payload.eventId != self.payload?.eventId || payload.kind != self.payload?.kind {
             detail = .none
+            clockOffset = 0
         }
         self.payload = payload
         refresh()
@@ -50,7 +52,12 @@ final class NotificationContentModel: ObservableObject {
         refreshTask = Task { [api] in
             switch kind {
             case .eew:
-                if let report = try? await api.latestEewReport(eventId: eventId), !Task.isCancelled {
+                guard let reports = try? await api.eewReports(eventId: eventId), !Task.isCancelled else {
+                    return
+                }
+                if let step = payload.debugStep {
+                    replay(reports, step: step)
+                } else if let report = reports.last {
                     apply(report)
                 }
             case .earthquake:
@@ -62,7 +69,7 @@ final class NotificationContentModel: ObservableObject {
     }
 
     private func startRealtimeIfNeeded() {
-        guard realtime == nil, payload?.eventId != nil, payload?.kind != nil,
+        guard realtime == nil, payload?.eventId != nil, payload?.kind != nil, payload?.debugStep == nil,
               let deviceId = deviceIdProvider()
         else { return }
         let connection = RealtimeConnection(api: api, deviceId: deviceId) { [weak self] event in
@@ -83,8 +90,21 @@ final class NotificationContentModel: ObservableObject {
         }
     }
 
+    // デバッグ画面からの通知は過去の地震の報を順に再生する。円が動くよう、その報の発表時刻へ時計を合わせる。
+    private func replay(_ reports: [EewReport], step: NotificationPayload.DebugStep) {
+        guard !reports.isEmpty else { return }
+        let ratio = step.count > 1 ? Double(step.index) / Double(step.count - 1) : 1
+        let report = reports[Int((ratio * Double(reports.count - 1)).rounded())]
+        if let reportDate = LiveActivityDate.parse(report.reportTime) {
+            clockOffset = reportDate.timeIntervalSinceNow
+        }
+        detail = .eew(report)
+    }
+
     private func apply(_ report: EewReport) {
-        guard payload?.kind == .eew, report.eventId == payload?.eventId else { return }
+        guard payload?.kind == .eew, payload?.debugStep == nil,
+              report.eventId == payload?.eventId
+        else { return }
         if case .eew(let current) = detail, !report.isNewer(than: current) { return }
         detail = .eew(report)
     }

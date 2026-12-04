@@ -7,8 +7,14 @@ struct NotificationPayload: Equatable {
         case earthquake
     }
 
+    struct DebugStep: Equatable {
+        let index: Int
+        let count: Int
+    }
+
     let kind: Kind?
     let eventId: String?
+    var debugStep: DebugStep?
     let title: String
     let subtitle: String
     let body: String
@@ -35,6 +41,11 @@ extension NotificationPayload {
             subtitle: content.subtitle,
             body: content.body
         )
+        if let index = (userInfo["debugStep"] as? String).flatMap(Int.init),
+           let count = (userInfo["debugStepCount"] as? String).flatMap(Int.init),
+           count > 0, (0..<count).contains(index) {
+            debugStep = DebugStep(index: index, count: count)
+        }
     }
 
     private static func isEventId(_ value: String) -> Bool {
