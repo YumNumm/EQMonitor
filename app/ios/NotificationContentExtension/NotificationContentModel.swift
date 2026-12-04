@@ -56,7 +56,7 @@ final class NotificationContentModel: ObservableObject {
                     return
                 }
                 if let step = payload.debugStep {
-                    replay(reports, step: step)
+                    await replay(reports, from: step)
                 } else if let report = reports.last {
                     apply(report)
                 }
@@ -91,14 +91,19 @@ final class NotificationContentModel: ObservableObject {
     }
 
     // デバッグ画面からの通知は過去の地震の報を順に再生する。円が動くよう、その報の発表時刻へ時計を合わせる。
-    private func replay(_ reports: [EewReport], step: NotificationPayload.DebugStep) {
+    private func replay(_ reports: [EewReport], from step: NotificationPayload.DebugStep) async {
         guard !reports.isEmpty else { return }
-        let ratio = step.count > 1 ? Double(step.index) / Double(step.count - 1) : 1
-        let report = reports[Int((ratio * Double(reports.count - 1)).rounded())]
-        if let reportDate = LiveActivityDate.parse(report.reportTime) {
-            clockOffset = reportDate.timeIntervalSinceNow
+        for index in step.index..<step.count {
+            let ratio = step.count > 1 ? Double(index) / Double(step.count - 1) : 1
+            let report = reports[Int((ratio * Double(reports.count - 1)).rounded())]
+            if let reportDate = LiveActivityDate.parse(report.reportTime) {
+                clockOffset = reportDate.timeIntervalSinceNow
+            }
+            detail = .eew(report)
+            guard let interval = step.interval, interval > 0 else { return }
+            try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            if Task.isCancelled { return }
         }
-        detail = .eew(report)
     }
 
     private func apply(_ report: EewReport) {

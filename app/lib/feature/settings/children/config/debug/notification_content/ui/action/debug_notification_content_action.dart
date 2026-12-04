@@ -30,7 +30,7 @@ class const DebugNotificationContentAction() {
       return;
     }
     try {
-      final count = await ref
+      await ref
           .read(notificationContentDebugDataSourceProvider)
           .schedule(
             kind: kind,
@@ -41,7 +41,7 @@ class const DebugNotificationContentAction() {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            '${firstDelay.inSeconds}秒後から通知を$count件予約しました。アプリを閉じて通知を長押ししてください',
+            '${firstDelay.inSeconds}秒後に通知を届けます。ホーム画面へ戻って通知を長押ししてください',
           ),
         ),
       );

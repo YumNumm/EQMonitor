@@ -55,10 +55,9 @@ class const DebugNotificationContentPage({super.key})
           Text(
             switch (kind.value) {
               .eew =>
-                '${DebugNotificationContentAction.firstDelay.inSeconds}秒後に最初の通知、'
-                    'その後${DebugNotificationContentAction.interval.inSeconds}秒ごとに続報を届けます'
-                    '（計${kind.value.stepCount}件）。最初の通知を長押しして展開したままにすると、'
-                    '続報のたびに第1報から最終報へ表示が進みます。',
+                '${DebugNotificationContentAction.firstDelay.inSeconds}秒後に通知を1件届けます。'
+                    '長押しして展開したままにすると、${DebugNotificationContentAction.interval.inSeconds}秒ごとに'
+                    '第1報から最終報へ${kind.value.stepCount}段階で表示が進みます。',
               .earthquake =>
                 '${DebugNotificationContentAction.firstDelay.inSeconds}秒後に通知を1件届けます。'
                     '長押しすると震度分布図を表示します。',

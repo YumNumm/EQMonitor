@@ -10,6 +10,7 @@ struct NotificationPayload: Equatable {
     struct DebugStep: Equatable {
         let index: Int
         let count: Int
+        var interval: TimeInterval?
     }
 
     let kind: Kind?
@@ -44,7 +45,11 @@ extension NotificationPayload {
         if let index = (userInfo["debugStep"] as? String).flatMap(Int.init),
            let count = (userInfo["debugStepCount"] as? String).flatMap(Int.init),
            count > 0, (0..<count).contains(index) {
-            debugStep = DebugStep(index: index, count: count)
+            debugStep = DebugStep(
+                index: index,
+                count: count,
+                interval: (userInfo["debugIntervalSeconds"] as? String).flatMap(TimeInterval.init)
+            )
         }
     }
 
