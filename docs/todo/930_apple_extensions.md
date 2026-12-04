@@ -122,6 +122,10 @@ Issue: <https://github.com/YumNumm/EQMonitor/issues/2140>。対象: `app/ios/Fcm
   プロビジョニングプロファイルが作られることを確認する。自動署名での登録は未確認。
 - 署名した実機で、EEW・地震情報の通知を長押しすると拡張が開くことを確認する。
   category を付けないバックエンドで、Service Extension が補った category で開くかも確認する。
+  通知 UI からの起動は一度も実行していない。開かない場合は、既存の category を `getNotificationCategories` で読み、
+  `EEW`・`EARTHQUAKE` を足して登録する（プラグインが category を上書きしないかも確認する）。
+- 実データで確認した EEW は通常報・警報・PLUM 法のみ。取消報は合成データでの確認で、レベル法は未確認。
+- `imageUrl` の添付画像（震度分布図）は展開時に出なくなる。折りたたみ時のサムネイルが残るかを確認する。
 - 重大な通知（EEW 警報）でも Service Extension が走り、拡張が開くことを確認する。
 - 展開中に同じ地震の続報の通知が届き、表示が更新されることを確認する。
 - 拡張から Keychain の `device_token` を読めて WebSocket が接続されることを確認する。シミュレーターでは証明にならない。

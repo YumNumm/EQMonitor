@@ -29,7 +29,6 @@ extension EewContentState {
 extension NotificationMapContent {
     init(report: EewReport) {
         self.init()
-        guard !report.isCanceled else { return }
         fillOpacity = NotificationMapStyle.forecastFillOpacity
         for region in report.forecastIntensity?.regions ?? [] {
             guard let intensity = IntensityValue(rawValue: region.intensity.value) else { continue }
@@ -89,7 +88,9 @@ struct NotificationContentBody: View {
                 EewLockScreenView(state: EewContentState(report: report))
                     .containerShape(shape)
                     .clipShape(shape)
-                map(NotificationMapContent(report: report))
+                if !report.isCanceled {
+                    map(NotificationMapContent(report: report))
+                }
             case .earthquake(let earthquake):
                 EarthquakeSummaryView(earthquake: earthquake)
                     .clipShape(shape)

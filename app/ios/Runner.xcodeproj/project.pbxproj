@@ -395,6 +395,7 @@
 				LiveActivity/Eew/EewIntensityViews.swift,
 				LiveActivity/Eew/EewLiveActivityAttributes.swift,
 				LiveActivity/Eew/EewLiveActivityView.swift,
+				LiveActivity/Eew/EewLiveActivityWidgetPreviews.swift,
 				LiveActivity/Eew/EewLocationViews.swift,
 				LiveActivity/Common/EQBlink.ttf,
 				LiveActivity/Common/EQBlinkHalf.ttf,

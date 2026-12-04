@@ -13,9 +13,12 @@
   （Apple の `UNNotificationContentExtension.didReceive(_:)` の文書）。バックエンドは EEW の予報・警報を
   `EEW:<eventId>`、地震情報を `EARTHQUAKE:<eventId>` に揃える。
 - EEW の通知は全報では届かない（初報・最終報・警報化・取消・震度上昇など）。続報の反映は WebSocket が担う。
+- category を `UNUserNotificationCenter.setNotificationCategories` で登録していない。Apple の文書は category を
+  「アプリが登録する `UNNotificationCategory` の識別子」と説明しており、未登録で拡張が起動するかは通知 UI 上で未確認。
 - `eventId` が 14 桁の数字でない通知とテスト通知（`isTest`）は API を呼ばず、通知の文面だけを表示する。
 - 標準の文面は隠している（`UNNotificationExtensionDefaultContentHidden`）。警報の対象地域などが消えないよう、
-  通知のタイトル・本文は拡張が下部に描く。
+  通知のタイトル・本文は拡張が下部に描く。`imageUrl` の添付画像は展開時には表示しない（折りたたみ時のサムネイルは残る想定で、未確認）。
+- 取消報はカードだけを出し、地図は出さない。
 
 ## データの取得
 
@@ -56,7 +59,9 @@
 - 既定値は簡略化 5%、2km² 未満の島を除去、量子化 20000 で、188 区域・約 72KB。
   隣り合う区域の境界は TopoJSON の arc を共有するため、簡略化しても隙間ができない。
 - 拡張に同梱するリソースは約 4.9MB。内訳は GoogleSansFlex 4.2MB、走時表 0.6MB、GoogleSansCode 0.1MB、地図 72KB。
-- 拡張のメモリ上限は Apple が公表していない。実機での使用量は未計測。
+- 拡張のメモリ上限は、確認した Apple の文書（Content Extension・Service Extension の 4 ページ）に記載がない。
+  シミュレーター上の描画ハーネスでは、地図・走時表の読み込みと 1 回の描画を終えた時点の `phys_footprint` が約 31MB
+  （起動直後 20.5MB、地図 +2.4MB、走時表 +0.7MB）。拡張のプロセスそのものの値ではなく、実機では未計測。
 
 ## Xcode プロジェクト
 
