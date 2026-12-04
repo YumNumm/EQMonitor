@@ -1,7 +1,8 @@
 # Notification Content Extension（通知の展開表示）
 
-2026-12-04 作成。対象は `app/ios/NotificationContentExtension/`、`app/ios/FcmServiceExtension/NotificationService.swift`、
-`tool/notification_map/build.py`。シミュレーター向けビルドと画像書き出しで確認した内容で、署名した実機での動作は未確認。
+2026-12-05 更新。対象は `app/ios/NotificationContentExtension/`、`app/ios/FcmServiceExtension/NotificationService.swift`、
+`tool/notification_map/build.py`。iOS 27.2 シミュレーターの通知 UI 上で、ローカル通知からの起動・表示・再生を確認した。
+リモート通知と署名した実機での動作は未確認。
 残りの確認項目は [Apple 拡張の TODO](../todo/930_apple_extensions.md) を参照する。
 
 ## 起動条件と通知の購読
@@ -9,12 +10,13 @@
 - 通知の category が `EEW`・`EARTHQUAKE` のときに起動する（`Info.plist` の `UNNotificationExtensionCategory`）。
   バックエンドが `aps.category` を付ける。付けない版のバックエンドでも起動するよう、
   Service Extension が payload の `type`（`EEW`・`EEW_WARNING`・`EARTHQUAKE`）から `categoryIdentifier` を補う。
-- 展開中に `didReceive(_:)` が再度呼ばれるのは、表示中の通知と同じ `threadIdentifier` の通知が届いたときだけ
-  （Apple の `UNNotificationContentExtension.didReceive(_:)` の文書）。バックエンドは EEW の予報・警報を
-  `EEW:<eventId>`、地震情報を `EARTHQUAKE:<eventId>` に揃える。
-- EEW の通知は全報では届かない（初報・最終報・警報化・取消・震度上昇など）。続報の反映は WebSocket が担う。
-- category を `UNUserNotificationCenter.setNotificationCategories` で登録していない。Apple の文書は category を
-  「アプリが登録する `UNNotificationCategory` の識別子」と説明しており、未登録で拡張が起動するかは通知 UI 上で未確認。
+- Apple の `UNNotificationContentExtension.didReceive(_:)` の文書は、表示中の通知と同じ `threadIdentifier` の通知が届くと
+  `didReceive(_:)` が再度呼ばれるとしている。iOS 27.2 シミュレーターでは、バナーから開いた場合も通知センターから開いた場合も、
+  同じ thread・category のローカル通知が配信されても再度は呼ばれなかった。続報の反映は WebSocket を本線とし、通知には頼らない。
+- バックエンドは EEW の予報・警報を `EEW:<eventId>`、地震情報を `EARTHQUAKE:<eventId>` の thread に揃える（通知センターでのまとまり用）。
+- EEW の通知は全報では届かない（初報・最終報・警報化・取消・震度上昇など）。
+- category を `UNUserNotificationCenter.setNotificationCategories` で登録しなくても、通知の category が一致すれば拡張は起動する
+  （シミュレーターで確認）。Service Extension が補った category で起動するかは未確認。
 - `eventId` が 14 桁の数字でない通知とテスト通知（`isTest`）は API を呼ばず、通知の文面だけを表示する。
 - 標準の文面は隠している（`UNNotificationExtensionDefaultContentHidden`）。警報の対象地域などが消えないよう、
   通知のタイトル・本文は拡張が下部に描く。`imageUrl` の添付画像は展開時には表示しない（折りたたみ時のサムネイルは残る想定で、未確認）。
@@ -87,10 +89,26 @@
 
 ## デバッグ画面からの確認
 
-- デバッグ画面の「通知の展開表示テスト」（iOS のみ）が、ローカル通知を予約する。5 秒後に 1 件目、EEW は以後 8 秒ごとに計 5 件。
-  category・`threadIdentifier`・`userInfo` はバックエンドの通知と同じ形で、`debugStep`・`debugStepCount` を足している。
-- 拡張は `debugStep` のある EEW の通知を受けると、その地震の全報から位置に応じた報（1 件目は第 1 報、最後は最終報）を表示する。
-  1 件目を展開したままにすると、続く通知のたびに `didReceive(_:)` が呼ばれて表示が進む。
-- 再生中は時計をその報の発表時刻へ合わせるため、過去の地震でも P/S 波の円が動く。WebSocket は張らない。
-- 通知の許可が必要。アプリが前面のままだと通知が出ないことがあるため、予約後にホーム画面へ戻る。
+- デバッグ画面の「通知の展開表示テスト」（iOS のみ）が、5 秒後に届くローカル通知を 1 件予約する。
+  category・`threadIdentifier`・`userInfo` はバックエンドの通知と同じ形で、`debugStep`・`debugStepCount`・`debugIntervalSeconds` を足している。
+- 拡張は `debugStep` のある EEW の通知を受けると、その地震の全報を取得し、`debugIntervalSeconds` ごとに第 1 報から最終報へ表示を進める。
+  WebSocket で続報が届いたときと同じ表示更新を確認できる。再生中は WebSocket を張らない。
+- 再生中は時計をその報の発表時刻へ合わせるため、過去の地震でも P/S 波の円が動く。
+- 通知の許可が未決定なら予約時に要求する。アプリが前面のままだと通知が出ないことがあるため、予約後にホーム画面へ戻る。
 - ネイティブ側は `Runner/NotificationContentDebugMethodChannel.swift`（`net.yumnumm.eqmonitor/notification_content_debug`）。
+
+## シミュレーターでの自動確認
+
+- 通知の長押しは XCUITest で自動化できる。`com.apple.springboard` の要素から通知の文言を含むものを探し、`pressForDuration:` で展開する。
+  スクリーンショットは `XCUIScreen.mainScreen.screenshot` をホストのパスへ書き出せる。
+- 通知の許可ダイアログも springboard の「許可」ボタンをタップして進める。`simctl privacy` は通知の許可を扱えない。
+- 確認時は `RunnerUITests.m` を一時的に差し替え、起動時の環境変数で通知を予約する処理を `AppDelegate` に一時的に入れて
+  `xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -only-testing:RunnerUITests/<クラス>` で実行した。どちらもコミットしない。
+
+## 実装上の注意
+
+- `UserNotifications`・`UserNotificationsUI` は `OTHER_LDFLAGS` で明示的にリンクする。Swift の自動リンクはシンボルを参照しない
+  フレームワークを省くため、省かれると拡張の起動直後に `EXConcreteExtensionContextVendor _extensionContextClass` でクラッシュする。
+- 高さは `UIHostingController.sizeThatFits(in:)` に幅を与えて測り、`preferredContentSize` へ入れる。
+  `sizingOptions = .preferredContentSize` に任せると、固有の大きさを持たない地図の高さが 0 に近くなり表示されない。
+- どちらも `ImageRenderer` の書き出しでは見つからない。表示を変えたら通知 UI 上でも確認する。
