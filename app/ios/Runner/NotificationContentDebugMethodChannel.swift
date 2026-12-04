@@ -28,7 +28,7 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
     private func schedule(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         guard let arguments = call.arguments as? [String: Any],
               let kind = arguments["kind"] as? String,
-              let category = Self.category(forKind: kind),
+              Self.category(forKind: kind) != nil,
               let eventId = arguments["eventId"] as? String,
               let stepCount = arguments["stepCount"] as? Int, stepCount > 0,
               let firstDelay = arguments["firstDelaySeconds"] as? Double, firstDelay >= 1,
@@ -37,17 +37,48 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
             result(FlutterError(code: "INVALID_ARGUMENTS", message: "引数が不正です", details: nil))
             return
         }
+        Self.schedule(
+            kind: kind,
+            eventId: eventId,
+            stepCount: stepCount,
+            firstDelay: firstDelay,
+            interval: interval
+        ) { outcome in
+            switch outcome {
+            case .success(let count):
+                result(count)
+            case .failure(let error):
+                result(FlutterError(code: error.code, message: error.message, details: nil))
+            }
+        }
+    }
 
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized
-                || settings.authorizationStatus == .provisional
-            else {
-                DispatchQueue.main.async {
-                    result(FlutterError(code: "NOT_AUTHORIZED", message: "通知が許可されていません", details: nil))
-                }
+    struct ScheduleError: Error {
+        let code: String
+        let message: String
+    }
+
+    static func schedule(
+        kind: String,
+        eventId: String,
+        stepCount: Int,
+        firstDelay: TimeInterval,
+        interval: TimeInterval,
+        completion: @escaping (Result<Int, ScheduleError>) -> Void
+    ) {
+        let finish: (Result<Int, ScheduleError>) -> Void = { outcome in
+            DispatchQueue.main.async { completion(outcome) }
+        }
+        guard let category = category(forKind: kind) else {
+            finish(.failure(ScheduleError(code: "INVALID_ARGUMENTS", message: "引数が不正です")))
+            return
+        }
+        authorize { isAuthorized in
+            guard isAuthorized else {
+                finish(.failure(ScheduleError(code: "NOT_AUTHORIZED", message: "通知が許可されていません")))
                 return
             }
+            let center = UNUserNotificationCenter.current()
             let group = DispatchGroup()
             var failure: Error?
             for step in 0..<stepCount {
@@ -64,7 +95,7 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
                     "debugStepCount": String(stepCount),
                 ]
                 let request = UNNotificationRequest(
-                    identifier: "\(Self.identifierPrefix)\(eventId)-\(step)",
+                    identifier: "\(identifierPrefix)\(eventId)-\(step)",
                     content: content,
                     trigger: UNTimeIntervalNotificationTrigger(
                         timeInterval: firstDelay + Double(step) * interval,
@@ -79,10 +110,26 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
             }
             group.notify(queue: .main) {
                 if let failure {
-                    result(FlutterError(code: "SCHEDULE_FAILED", message: failure.localizedDescription, details: nil))
+                    completion(.failure(ScheduleError(code: "SCHEDULE_FAILED", message: failure.localizedDescription)))
                 } else {
-                    result(stepCount)
+                    completion(.success(stepCount))
                 }
+            }
+        }
+    }
+
+    private static func authorize(completion: @escaping (Bool) -> Void) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { settings in
+            switch settings.authorizationStatus {
+            case .authorized, .provisional:
+                completion(true)
+            case .notDetermined:
+                center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+                    completion(granted)
+                }
+            default:
+                completion(false)
             }
         }
     }
