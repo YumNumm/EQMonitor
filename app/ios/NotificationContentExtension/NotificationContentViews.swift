@@ -64,7 +64,6 @@ extension NotificationMapContent {
 enum NotificationContentStyle {
     static let cornerRadius: CGFloat = 16
     static let mapAspectRatio: CGFloat = 1.5
-    static let surface = Color(red: 0.11, green: 0.11, blue: 0.12)
 }
 
 struct NotificationContentView: View {
@@ -93,7 +92,6 @@ struct NotificationContentBody: View {
                 }
             case .earthquake(let earthquake):
                 EarthquakeSummaryView(earthquake: earthquake)
-                    .clipShape(shape)
                 map(NotificationMapContent(earthquake: earthquake))
             case .none:
                 EmptyView()
@@ -138,62 +136,3 @@ struct NotificationTextView: View {
     }
 }
 
-struct EarthquakeSummaryView: View {
-    let earthquake: EarthquakeDetail
-
-    var body: some View {
-        let appearance = IntensityBadgeAppearance(
-            intensity: earthquake.intensity?.maxIntensity.flatMap(IntensityValue.init(rawValue:))
-        )
-        HStack(alignment: .center, spacing: 12) {
-            VStack(spacing: 2) {
-                Text("最大震度")
-                    .font(AppFonts.flex(size: 10, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-                IntensityBadge(
-                    intensity: (appearance.main, appearance.sub),
-                    backgroundColor: appearance.backgroundColor,
-                    textColor: appearance.textColor,
-                    size: 44
-                )
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(earthquake.hypocenter?.name.map(PlaceName.halfWidth) ?? "震源 調査中")
-                    .font(AppFonts.flex(size: 17, weight: .heavy))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if let date = LiveActivityDate.parse(earthquake.originTime ?? earthquake.arrivalTime) {
-                    Text("\(JSTDateFormat.monthDay(date)) \(JSTDateFormat.timeShort(date))ごろ")
-                        .font(AppFonts.code(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                }
-                if earthquake.hypocenter != nil {
-                    SourceMetricsView(magnitude: magnitudeText, depth: depthValue, size: 20)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(12)
-        .foregroundStyle(.white)
-        .background(NotificationContentStyle.surface)
-    }
-
-    private var magnitudeText: String? {
-        guard let magnitude = earthquake.hypocenter?.magnitude else { return nil }
-        switch magnitude.type {
-        case "NORMAL": return magnitude.value.map { String(format: "%.1f", $0) }
-        case "OVER_M8": return "8以上"
-        default: return "不明"
-        }
-    }
-
-    private var depthValue: Double? {
-        guard let depth = earthquake.hypocenter?.depth else { return nil }
-        switch depth.type {
-        case "SHALLOW": return 0
-        case "OVER_700": return 700
-        case "NORMAL": return depth.value
-        default: return nil
-        }
-    }
-}

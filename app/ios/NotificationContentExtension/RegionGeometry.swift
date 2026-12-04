@@ -157,6 +157,11 @@ struct MapProjection {
         originY = (minY + maxY) / 2 - Double(size.height) / scale / 2
     }
 
+    // MapLibre のズームは 512px のタイルを基準にする。
+    var zoom: Double {
+        log2(2 * .pi * scale / 512)
+    }
+
     func point(_ geo: GeoPoint) -> CGPoint {
         CGPoint(
             x: (Self.mercatorX(geo.longitude) - originX) * scale,

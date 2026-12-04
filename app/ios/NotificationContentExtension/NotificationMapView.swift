@@ -9,7 +9,7 @@ struct NotificationMapContent: Equatable {
     }
 
     var fills: [String: IntensityValue] = [:]
-    var fillOpacity = 1.0
+    var fillOpacity = NotificationMapStyle.observedFillOpacity
     var hypocenter: GeoPoint?
     var isLowPreciseHypocenter = false
     var wave: Wave?
@@ -23,6 +23,22 @@ enum NotificationMapStyle {
     static let sWaveWarning = Color(rgb: 0xFF0000)
     static let sWaveForecast = Color(rgb: 0xFFA500)
     static let forecastFillOpacity = 0.7
+    static let observedFillOpacity = 0.6
+    static let lineWidth: CGFloat = 0.5
+    static let fillLine = Color(rgb: 0xFFFFFF)
+    static let fillLineOpacity = 0.8
+
+    static func regionLineOpacity(zoom: Double) -> Double {
+        let stops: [(zoom: Double, opacity: Double)] = [(3, 0), (5, 0.2), (5.5, 1)]
+        guard let first = stops.first, let last = stops.last else { return 1 }
+        if zoom <= first.zoom { return first.opacity }
+        if zoom >= last.zoom { return last.opacity }
+        for (lower, upper) in zip(stops, stops.dropFirst()) where zoom <= upper.zoom {
+            let ratio = (zoom - lower.zoom) / (upper.zoom - lower.zoom)
+            return lower.opacity + (upper.opacity - lower.opacity) * ratio
+        }
+        return last.opacity
+    }
     static let hypocenterSize: CGFloat = 28
     static let minimumSpanDegrees = 2.4
     static let paddingRatio = 0.18
@@ -57,14 +73,21 @@ struct NotificationMapView: View {
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(NotificationMapStyle.background))
 
             var land = Path()
+            var filled = Path()
             var fills: [IntensityValue: Path] = [:]
             for region in geometry.regions {
                 let path = Self.path(for: region, projection: projection)
                 land.addPath(path)
                 if let intensity = content.fills[region.code] {
                     fills[intensity, default: Path()].addPath(path)
+                    filled.addPath(path)
                 }
             }
+            let lineStyle = StrokeStyle(
+                lineWidth: NotificationMapStyle.lineWidth,
+                lineCap: .round,
+                lineJoin: .round
+            )
             context.fill(land, with: .color(NotificationMapStyle.land), style: FillStyle(eoFill: true))
             for (intensity, path) in fills.sorted(by: { $0.key < $1.key }) {
                 context.fill(
@@ -73,7 +96,18 @@ struct NotificationMapView: View {
                     style: FillStyle(eoFill: true)
                 )
             }
-            context.stroke(land, with: .color(NotificationMapStyle.line.opacity(0.6)), lineWidth: 0.5)
+            context.stroke(
+                land,
+                with: .color(NotificationMapStyle.line.opacity(
+                    NotificationMapStyle.regionLineOpacity(zoom: projection.zoom)
+                )),
+                style: lineStyle
+            )
+            context.stroke(
+                filled,
+                with: .color(NotificationMapStyle.fillLine.opacity(NotificationMapStyle.fillLineOpacity)),
+                style: lineStyle
+            )
 
             guard let hypocenter = content.hypocenter else { return }
             if let wave = content.wave {

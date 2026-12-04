@@ -64,8 +64,13 @@ struct EarthquakeDetail: Decodable, Equatable {
         let value: Double?
     }
 
+    struct Detailed: Decodable, Equatable {
+        let name: String?
+    }
+
     struct Hypocenter: Decodable, Equatable {
         let name: String?
+        let detailed: Detailed?
         let coordinates: ApiCoordinates?
         let magnitude: Quantity?
         let depth: Quantity?
@@ -82,6 +87,7 @@ struct EarthquakeDetail: Decodable, Equatable {
     }
 
     let eventId: String
+    let earthquakeType: String?
     let originTime: String?
     let arrivalTime: String?
     let hypocenter: Hypocenter?
