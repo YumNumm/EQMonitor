@@ -156,6 +156,26 @@
 		C17940000000000000000006 /* OpenEarthquakeHistoryIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17940000000000000000005 /* OpenEarthquakeHistoryIntentTests.swift */; };
 		00B2DA1188815DAEE6A69AFA /* RunnerUITests.m in Sources */ = {isa = PBXBuildFile; fileRef = 3E6EECEB3357F3317DDA68B2 /* RunnerUITests.m */; };
 		D58E2A09D3D1431AD732AFE4 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 86F51336112BB835D84FC823 /* FlutterGeneratedPluginSwiftPackage */; };
+		NCE000000000000000000100 /* EarthquakeDisplayItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62ACEBEF0EEEF36A8EC1B1B1 /* EarthquakeDisplayItem.swift */; };
+		NCE000000000000000000101 /* IntensityValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 381A26E10F0EF7D7FEC86D79 /* IntensityValue.swift */; };
+		NCE000000000000000000102 /* TelegramStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB4211733B19AA27C617F8A5 /* TelegramStatus.swift */; };
+		NCE000000000000000000103 /* WidgetRegionResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B6DA9CE2EEF26041AC4AA5 /* WidgetRegionResolver.swift */; };
+		NCE000000000000000000104 /* EarthquakeAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5330C1132EC785A60DE272 /* EarthquakeAPIClient.swift */; };
+		NCE000000000000000000105 /* RegionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90F30E033EFA7F3A113F856 /* RegionType.swift */; };
+		NCE000000000000000000106 /* ColorRGB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687B9A2C44EF493FAA2AA83C /* ColorRGB.swift */; };
+		NCE000000000000000000107 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF843E9B82869CED39772C0 /* DesignTokens.swift */; };
+		NCE000000000000000000108 /* IntensityBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4569B747204EE74872C7E9DB /* IntensityBadge.swift */; };
+		NCE000000000000000000109 /* LiveActivityDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000001 /* LiveActivityDate.swift */; };
+		NCE000000000000000000110 /* PlaceName.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000101 /* PlaceName.swift */; };
+		NCE000000000000000000111 /* WidgetErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000002 /* WidgetErrorMessage.swift */; };
+		NCE000000000000000000112 /* EewDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = EQ0000000000000000000005 /* EewDisplay.swift */; };
+		NCE000000000000000000200 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09B0693317F839417671E186 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf */; };
+		NCE000000000000000000201 /* GoogleSansCode[MONO,wght].ttf in Resources */ = {isa = PBXBuildFile; fileRef = 61F759DEA69779A5080005D8 /* GoogleSansCode[MONO,wght].ttf */; };
+		NCE000000000000000000202 /* tjma2001.csv in Resources */ = {isa = PBXBuildFile; fileRef = NCE000000000000000000019 /* tjma2001.csv */; };
+		NCE000000000000000000203 /* normal_hypocenter.png in Resources */ = {isa = PBXBuildFile; fileRef = NCE000000000000000000020 /* normal_hypocenter.png */; };
+		NCE000000000000000000204 /* low_precise_hypocenter.png in Resources */ = {isa = PBXBuildFile; fileRef = NCE000000000000000000021 /* low_precise_hypocenter.png */; };
+		NCE000000000000000000016 /* EQMonitorAPI in Frameworks */ = {isa = PBXBuildFile; productRef = NCE000000000000000000015 /* EQMonitorAPI */; };
+		NCE000000000000000000017 /* NotificationContentExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = NCE000000000000000000005 /* NotificationContentExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -194,6 +214,13 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		NCE000000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = NCE000000000000000000001;
+			remoteInfo = NotificationContentExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -227,6 +254,7 @@
 			files = (
 				85C54D0C2E96C7EA00BFBBAB /* WidgetExtension.appex in Embed Foundation Extensions */,
 				85E609552BFF792C00C21983 /* FcmServiceExtension.appex in Embed Foundation Extensions */,
+				NCE000000000000000000017 /* NotificationContentExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -347,6 +375,11 @@
 		C17940000000000000000005 /* OpenEarthquakeHistoryIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenEarthquakeHistoryIntentTests.swift; sourceTree = "<group>"; };
 		3E6EECEB3357F3317DDA68B2 /* RunnerUITests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = RunnerUITests.m; sourceTree = "<group>"; };
 		46FC30C03BCC1B1CA100155D /* RunnerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		NCE000000000000000000005 /* NotificationContentExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationContentExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		NCE000000000000000000018 /* NotificationContentExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationContentExtension.entitlements; sourceTree = "<group>"; };
+		NCE000000000000000000019 /* tjma2001.csv */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = tjma2001.csv; path = ../assets/tjma2001.csv; sourceTree = "<group>"; };
+		NCE000000000000000000020 /* normal_hypocenter.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = normal_hypocenter.png; path = ../assets/images/map/normal_hypocenter.png; sourceTree = "<group>"; };
+		NCE000000000000000000021 /* low_precise_hypocenter.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = low_precise_hypocenter.png; path = ../assets/images/map/low_precise_hypocenter.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -404,13 +437,37 @@
 			);
 			target = 85C54CF82E96C7E700BFBBAB /* WidgetExtension */;
 		};
+		NCE000000000000000000013 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = NCE000000000000000000001 /* NotificationContentExtension */;
+		};
+		NCE000000000000000000014 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				LiveActivity/Common/EQBlink.ttf,
+				LiveActivity/Common/EQBlinkHalf.ttf,
+				LiveActivity/Common/EQCountdown.ttf,
+				LiveActivity/Common/LocationInfo.swift,
+				LiveActivity/Common/SharedComponents.swift,
+				LiveActivity/Eew/EewIntensityViews.swift,
+				LiveActivity/Eew/EewLiveActivityAttributes.swift,
+				LiveActivity/Eew/EewLiveActivityView.swift,
+				LiveActivity/Eew/EewLocationViews.swift,
+				LiveActivity/Eew/EewSourceMetricsView.swift,
+			);
+			target = NCE000000000000000000001 /* NotificationContentExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		27145E053039D29C00C3DBAF /* EQMonitorPreview */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = EQMonitorPreview; sourceTree = "<group>"; };
 		27145F023039E00000C3DBAF /* EQMonitorPreviewWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (27145F043039E00000C3DBAF /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = EQMonitorPreviewWidget; sourceTree = "<group>"; };
 		27D62BB62FF6E75000EF6A27 /* AppIntentExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (463834D25A2C7A8F74710E0C /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 27D62BC32FF6E75000EF6A27 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AppIntentExtension; sourceTree = "<group>"; };
-		85C54CFE2E96C7E800BFBBAB /* Widget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (85C54D102E96C7EA00BFBBAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 27145E1B3039D35E00C3DBAF /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Widget; sourceTree = "<group>"; };
+		85C54CFE2E96C7E800BFBBAB /* Widget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (85C54D102E96C7EA00BFBBAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 27145E1B3039D35E00C3DBAF /* PBXFileSystemSynchronizedBuildFileExceptionSet */, NCE000000000000000000014 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Widget; sourceTree = "<group>"; };
+		NCE000000000000000000012 /* NotificationContentExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (NCE000000000000000000013 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = NotificationContentExtension; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -483,6 +540,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				D58E2A09D3D1431AD732AFE4 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		NCE000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				NCE000000000000000000016 /* EQMonitorAPI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -594,6 +659,11 @@
 				85C54CFE2E96C7E800BFBBAB /* Widget */,
 				27D62BB62FF6E75000EF6A27 /* AppIntentExtension */,
 				A55E7C010000000000000002 /* platform */,
+				NCE000000000000000000012 /* NotificationContentExtension */,
+				NCE000000000000000000018 /* NotificationContentExtension.entitlements */,
+				NCE000000000000000000019 /* tjma2001.csv */,
+				NCE000000000000000000020 /* normal_hypocenter.png */,
+				NCE000000000000000000021 /* low_precise_hypocenter.png */,
 				27145E053039D29C00C3DBAF /* EQMonitorPreview */,
 				27145F023039E00000C3DBAF /* EQMonitorPreviewWidget */,
 				97C146EF1CF9000F007C117D /* Products */,
@@ -613,6 +683,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				85E6094E2BFF792C00C21983 /* FcmServiceExtension.appex */,
+				NCE000000000000000000005 /* NotificationContentExtension.appex */,
 				85C54CF92E96C7E700BFBBAB /* WidgetExtension.appex */,
 				27D62BB52FF6E75000EF6A27 /* AppIntentExtension.appex */,
 				3993800175F9E9F9140BCEE0 /* WidgetModelsTests.xctest */,
@@ -828,6 +899,7 @@
 			);
 			dependencies = (
 				85E609542BFF792C00C21983 /* PBXTargetDependency */,
+				NCE000000000000000000011 /* PBXTargetDependency */,
 				85C54D0B2E96C7EA00BFBBAB /* PBXTargetDependency */,
 				27D62BBD2FF6E75000EF6A27 /* PBXTargetDependency */,
 			);
@@ -882,6 +954,29 @@
 			productReference = 46FC30C03BCC1B1CA100155D /* RunnerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		NCE000000000000000000001 /* NotificationContentExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = NCE000000000000000000006 /* Build configuration list for PBXNativeTarget "NotificationContentExtension" */;
+			buildPhases = (
+				NCE000000000000000000002 /* Sources */,
+				NCE000000000000000000003 /* Frameworks */,
+				NCE000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				NCE000000000000000000012 /* NotificationContentExtension */,
+			);
+			name = NotificationContentExtension;
+			packageProductDependencies = (
+				NCE000000000000000000015 /* EQMonitorAPI */,
+			);
+			productName = NotificationContentExtension;
+			productReference = NCE000000000000000000005 /* NotificationContentExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -897,6 +992,9 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					27D62BB42FF6E75000EF6A27 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					NCE000000000000000000001 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 					85C54CF82E96C7E700BFBBAB = {
@@ -939,6 +1037,7 @@
 				27145E033039D29C00C3DBAF /* EQMonitorPreview */,
 				27145F053039E00000C3DBAF /* EQMonitorPreviewWidget */,
 				A99FB04AB7B42EFBA3E72F3A /* RunnerUITests */,
+				NCE000000000000000000001 /* NotificationContentExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -1016,6 +1115,18 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		NCE000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				NCE000000000000000000200 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf in Resources */,
+				NCE000000000000000000201 /* GoogleSansCode[MONO,wght].ttf in Resources */,
+				NCE000000000000000000202 /* tjma2001.csv in Resources */,
+				NCE000000000000000000203 /* normal_hypocenter.png in Resources */,
+				NCE000000000000000000204 /* low_precise_hypocenter.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1272,6 +1383,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		NCE000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				NCE000000000000000000100 /* EarthquakeDisplayItem.swift in Sources */,
+				NCE000000000000000000101 /* IntensityValue.swift in Sources */,
+				NCE000000000000000000102 /* TelegramStatus.swift in Sources */,
+				NCE000000000000000000103 /* WidgetRegionResolver.swift in Sources */,
+				NCE000000000000000000104 /* EarthquakeAPIClient.swift in Sources */,
+				NCE000000000000000000105 /* RegionType.swift in Sources */,
+				NCE000000000000000000106 /* ColorRGB.swift in Sources */,
+				NCE000000000000000000107 /* DesignTokens.swift in Sources */,
+				NCE000000000000000000108 /* IntensityBadge.swift in Sources */,
+				NCE000000000000000000109 /* LiveActivityDate.swift in Sources */,
+				NCE000000000000000000110 /* PlaceName.swift in Sources */,
+				NCE000000000000000000111 /* WidgetErrorMessage.swift in Sources */,
+				NCE000000000000000000112 /* EewDisplay.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1300,6 +1431,11 @@
 			name = Runner;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 6B3527D24A804C2D12071AE6 /* PBXContainerItemProxy */;
+		};
+		NCE000000000000000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = NCE000000000000000000001 /* NotificationContentExtension */;
+			targetProxy = NCE000000000000000000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -2382,6 +2518,127 @@
 			};
 			name = Profile;
 		};
+		NCE000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 851D722F2D9F07910083EB9B /* Environment.xcconfig */;
+			buildSettings = {
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = NotificationContentExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = CPL7H8SHVM;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NotificationContentExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = EQMonitor;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "net.yumnumm.eqmonitor${APP_ID_SUFFIX}.NotificationContentExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		NCE000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 851D722F2D9F07910083EB9B /* Environment.xcconfig */;
+			buildSettings = {
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = NotificationContentExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CPL7H8SHVM;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NotificationContentExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = EQMonitor;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "net.yumnumm.eqmonitor${APP_ID_SUFFIX}.NotificationContentExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		NCE000000000000000000009 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 851D722F2D9F07910083EB9B /* Environment.xcconfig */;
+			buildSettings = {
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = NotificationContentExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CPL7H8SHVM;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NotificationContentExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = EQMonitor;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "net.yumnumm.eqmonitor${APP_ID_SUFFIX}.NotificationContentExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2475,6 +2732,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		NCE000000000000000000006 /* Build configuration list for PBXNativeTarget "NotificationContentExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				NCE000000000000000000007 /* Debug */,
+				NCE000000000000000000008 /* Release */,
+				NCE000000000000000000009 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -2557,6 +2824,11 @@
 		86F51336112BB835D84FC823 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+		NCE000000000000000000015 /* EQMonitorAPI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AABB00012F30A00100000001 /* XCLocalSwiftPackageReference "Packages/EQMonitorAPI" */;
+			productName = EQMonitorAPI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
