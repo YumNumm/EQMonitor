@@ -1,7 +1,32 @@
 import SwiftUI
 
+extension LocationInfo {
+    init?(report: EewReport, regionCode: String?) {
+        guard !report.isCanceled, let regionCode,
+              let region = report.forecastIntensity?.regions.first(where: { $0.code == regionCode })
+        else { return nil }
+        let isPlum = region.isPlum == true
+        self.init(
+            regionName: region.name,
+            forecastIntensity: region.intensity.value,
+            forecastLpgmIntensity: nil,
+            arrivalTime: isPlum || region.arrivalTime?.type != "TIME" ? nil : region.arrivalTime?.value,
+            isWarning: region.isWarning == true ? true : nil,
+            isPlum: isPlum ? true : nil
+        )
+    }
+}
+
+enum CurrentLocationRegion {
+    static func code() -> String? {
+        let code = UserDefaults(suiteName: WidgetRegionResolver.appGroupSuiteName)?
+            .string(forKey: "currentLocationRegionCode")
+        return code?.isEmpty == false ? code : nil
+    }
+}
+
 extension EewContentState {
-    init(report: EewReport) {
+    init(report: EewReport, currentLocationRegionCode: String? = nil) {
         let serialNo = Int(report.serialNo)
         self.init(
             eventId: report.eventId,
@@ -21,7 +46,7 @@ extension EewContentState {
             isPlum: report.isPlum,
             isLevel: report.isLevelMethod,
             isOnePoint: report.isOnePointDetection,
-            location: nil
+            location: LocationInfo(report: report, regionCode: currentLocationRegionCode)
         )
     }
 }
@@ -85,12 +110,13 @@ struct NotificationContentBody: View {
     let detail: NotificationContentModel.Detail
     var clockOffset: TimeInterval = 0
     var fixedDate: Date?
+    var currentLocationRegionCode: String? = CurrentLocationRegion.code()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             switch detail {
             case .eew(let report):
-                EewLockScreenView(state: EewContentState(report: report))
+                EewLockScreenView(state: eewState(report))
                     .containerShape(shape)
                     .clipShape(shape)
                 if !report.isCanceled {
@@ -111,6 +137,14 @@ struct NotificationContentBody: View {
         .liveActivityFixedTypeSize()
     }
 
+    private func eewState(_ report: EewReport) -> EewContentState {
+        var state = EewContentState(report: report, currentLocationRegionCode: currentLocationRegionCode)
+        if let fixedDate, let arrival = state.location?.arrivalDate {
+            state.fixedRemainingSeconds = max(0, arrival.timeIntervalSince(fixedDate))
+        }
+        return state
+    }
+
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: NotificationContentStyle.cornerRadius, style: .continuous)
     }
@@ -128,17 +162,16 @@ struct NotificationTextView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if !payload.title.isEmpty {
-                Text(payload.title).font(.subheadline.weight(.semibold))
+                Text(payload.title).font(AppFonts.flex(size: 15, weight: .semibold))
             }
             if !payload.subtitle.isEmpty {
-                Text(payload.subtitle).font(.subheadline.weight(.medium))
+                Text(payload.subtitle).font(AppFonts.flex(size: 15, weight: .medium))
             }
             if !payload.body.isEmpty {
-                Text(payload.body).font(.subheadline)
+                Text(payload.body).font(AppFonts.flex(size: 15))
             }
         }
         .foregroundStyle(.primary)
         .fixedSize(horizontal: false, vertical: true)
     }
 }
-

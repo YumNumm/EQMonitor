@@ -39,13 +39,16 @@
 ## 表示
 
 - EEW のカードは Live Activity の `EewLockScreenView` を `EewContentState` 経由でそのまま使う。
-  拡張は現在地を持たないため、現在地の予想震度・到達カウントダウンは出ない。
+- 現在地欄は、アプリが App Group に書いた `currentLocationRegionCode`（細分区域コード）と、その報の予想震度の区域を突き合わせて出す。
+  値の組み立てはバックエンドの `enrichContentStateWithLocation` と同じ（PLUM 法は到達時刻なし）。
+  現在地が未保存、または予想震度の区域に含まれないときは現在地欄を出さない。
+  保存値はアプリの復帰時とバックグラウンド位置更新時に書かれるため、移動直後は古い区域のままになりうる。
 - `EewLiveActivityView.swift` を Widget 以外で使えるよう、`EewLiveActivityWidget` に依存する Preview は
   `EewLiveActivityWidgetPreviews.swift` に分けてある。
 - `ContainerRelativeShape` は Widget の外では四角になる。カードに `containerShape` を与えて角丸を揃える。
-- 地震情報のカードは Flutter の `EarthquakeHypocenterInformationCard`（`EarthquakeSummaryHeader`）の構成と寸法に合わせる。
-  背景は最大震度色の不透明度 0.3、最大震度アイコンは 60pt。数値の書体は Flutter が NotoSansJP、拡張はシステムフォント
-  （NotoSansJP は 11MB あり同梱していない）。遠地地震・火山の種別アイコンは出さない。
+- 地震情報のカードは Flutter の `EarthquakeHypocenterInformationCard`（`EarthquakeSummaryHeader`）の構成に合わせる。
+  背景は最大震度色の不透明度 0.3、最大震度アイコンは 60pt。書体は Live Activity に揃え、M・深さは `SourceMetricsView`、
+  地名は GoogleSansFlex、時刻は GoogleSansCode。通知の文面も GoogleSansFlex。遠地地震・火山の種別アイコンは出さない。
 - 地図は SwiftUI の `Canvas` で描く。配色はアプリのダークテーマの地図色、震度色は `IntensityValue`（Swift 側の既存パレット）。
   EEW の予想震度は不透明度 0.7、地震情報の観測震度は 0.6 で塗る（Flutter の各レイヤーの既定値）。
 - 塗った区域には白の枠線（0.5pt、不透明度 0.8）を引く。Flutter の地震情報の `region-line` と同じ値で、EEW にも同じ枠線を使う。

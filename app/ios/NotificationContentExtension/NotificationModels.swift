@@ -17,10 +17,18 @@ struct EewReport: Decodable, Equatable {
         let depth: Double?
     }
 
+    struct ArrivalTime: Decodable, Equatable {
+        let type: String
+        let value: String?
+    }
+
     struct Region: Decodable, Equatable {
         let code: String
+        let name: String
+        let isPlum: Bool?
         let isWarning: Bool?
         let intensity: ApiIntensity
+        let arrivalTime: ArrivalTime?
     }
 
     struct Forecast: Decodable, Equatable {

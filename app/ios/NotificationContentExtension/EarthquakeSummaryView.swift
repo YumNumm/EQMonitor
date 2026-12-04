@@ -9,14 +9,15 @@ enum EarthquakeSummaryStyle {
     static let cornerRadius: CGFloat = 16
     static let iconSize: CGFloat = 60
     static let labelOpacity = 0.8
-    static let valueTracking: CGFloat = -1
 
-    static func value(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .bold)
+    static let metricsSize: CGFloat = 28
+
+    static func name(_ size: CGFloat) -> Font {
+        AppFonts.flex(size: size, weight: .heavy)
     }
 
     static func label(_ size: CGFloat) -> Font {
-        AppFonts.flex(size: size, weight: .bold)
+        AppFonts.flex(size: size, weight: .medium)
     }
 }
 
@@ -29,7 +30,7 @@ struct EarthquakeSummaryView: View {
             if let intensity {
                 VStack(spacing: 4) {
                     Text("最大震度")
-                        .font(EarthquakeSummaryStyle.label(14))
+                        .font(AppFonts.flex(size: 14, weight: .bold))
                         .foregroundStyle(EarthquakeSummaryStyle.onSurfaceVariant)
                     EarthquakeIntensityIcon(intensity: intensity)
                 }
@@ -102,10 +103,7 @@ private struct EarthquakeSummaryBody: View {
         VStack(spacing: 0) {
             if isOverseas {
                 if magnitude.isKnown || depth.isKnown {
-                    HStack(alignment: .lastTextBaseline, spacing: 8) {
-                        if magnitude.isKnown { magnitudeText(magnitude) }
-                        if depth.isKnown { depthText(depth) }
-                    }
+                    metrics(magnitude: magnitude, depth: depth)
                 }
                 hypocenterText(label: earthquake.earthquakeType == "VOLCANO" ? "発生場所" : "震源地")
             } else if hypocenter == nil {
@@ -114,10 +112,7 @@ private struct EarthquakeSummaryBody: View {
                 unknownText(label: "M・深さ", value: hasIntensityDetails ? "不明" : "調査中")
                 hypocenterText(label: "震源地")
             } else {
-                HStack(alignment: .lastTextBaseline, spacing: 8) {
-                    magnitudeText(magnitude)
-                    depthText(depth)
-                }
+                metrics(magnitude: magnitude, depth: depth)
                 hypocenterText(label: "震源地")
             }
             if earthquake.earthquakeType == "VOLCANO" {
@@ -127,7 +122,7 @@ private struct EarthquakeSummaryBody: View {
             }
             if let time = timeText {
                 Text(time)
-                    .font(AppFonts.code(size: 14))
+                    .font(AppFonts.code(size: 12, weight: .medium))
                     .foregroundStyle(EarthquakeSummaryStyle.onSurfaceVariant)
             }
         }
@@ -138,36 +133,42 @@ private struct EarthquakeSummaryBody: View {
 
     private struct Quantity {
         let text: String
-        let showsUnit: Bool
-        let isSpecial: Bool
         let isKnown: Bool
-        var trailing: String?
+        var depthValue: Double?
     }
 
     private static func magnitude(_ value: EarthquakeDetail.Quantity?) -> Quantity {
         switch (value?.type, value?.value) {
         case ("NORMAL", let number?):
-            return Quantity(text: String(format: "%.1f", number), showsUnit: true, isSpecial: false, isKnown: true)
+            return Quantity(text: String(format: "%.1f", number), isKnown: true)
         case ("OVER_M8", _):
-            return Quantity(text: "8+", showsUnit: true, isSpecial: false, isKnown: true)
+            return Quantity(text: "8+", isKnown: true)
         case (nil, _):
-            return Quantity(text: "調査中", showsUnit: false, isSpecial: false, isKnown: false)
+            return Quantity(text: "調査中", isKnown: false)
         default:
-            return Quantity(text: "不明", showsUnit: false, isSpecial: false, isKnown: false)
+            return Quantity(text: "不明", isKnown: false)
         }
     }
 
     private static func depth(_ value: EarthquakeDetail.Quantity?) -> Quantity {
         switch (value?.type, value?.value) {
         case ("SHALLOW", _):
-            return Quantity(text: "ごく浅い", showsUnit: false, isSpecial: true, isKnown: true)
+            return Quantity(text: "ごく浅い", isKnown: true, depthValue: 0)
         case ("NORMAL", let number?):
-            return Quantity(text: String(Int(number)), showsUnit: false, isSpecial: false, isKnown: true, trailing: "km")
+            return Quantity(text: String(Int(number)), isKnown: true, depthValue: number)
         case ("OVER_700", _):
-            return Quantity(text: "700", showsUnit: false, isSpecial: true, isKnown: true, trailing: "km 以上")
+            return Quantity(text: "700", isKnown: true, depthValue: 700)
         default:
-            return Quantity(text: "調査中", showsUnit: false, isSpecial: true, isKnown: false)
+            return Quantity(text: "調査中", isKnown: false)
         }
+    }
+
+    private func metrics(magnitude: Quantity, depth: Quantity) -> some View {
+        SourceMetricsView(
+            magnitude: magnitude.isKnown ? magnitude.text : nil,
+            depth: depth.depthValue,
+            size: EarthquakeSummaryStyle.metricsSize
+        )
     }
 
     private func label(_ text: String, size: CGFloat, color: Color = EarthquakeSummaryStyle.onSurface) -> Text {
@@ -176,23 +177,10 @@ private struct EarthquakeSummaryBody: View {
             .foregroundColor(color.opacity(EarthquakeSummaryStyle.labelOpacity))
     }
 
-    private func value(_ text: String, size: CGFloat) -> Text {
-        Text(text)
-            .font(EarthquakeSummaryStyle.value(size))
-            .tracking(EarthquakeSummaryStyle.valueTracking)
+    private func name(_ text: String, size: CGFloat) -> Text {
+        Text(PlaceName.halfWidth(text))
+            .font(EarthquakeSummaryStyle.name(size))
             .foregroundColor(EarthquakeSummaryStyle.onSurface)
-    }
-
-    private func magnitudeText(_ magnitude: Quantity) -> Text {
-        magnitude.showsUnit
-            ? Text("\(label("M", size: 16))\(value(magnitude.text, size: 32))")
-            : value(magnitude.text, size: 32)
-    }
-
-    private func depthText(_ depth: Quantity) -> Text {
-        let body = Text("\(label("深さ", size: 16))\(value(depth.text, size: depth.isSpecial ? 28 : 32))")
-        guard let trailing = depth.trailing else { return body }
-        return Text("\(body)\(label(trailing, size: 16))")
     }
 
     private func hypocenterText(label title: String) -> some View {
@@ -201,9 +189,9 @@ private struct EarthquakeSummaryBody: View {
         return HStack(alignment: .firstTextBaseline, spacing: 4) {
             label(title, size: 13, color: EarthquakeSummaryStyle.onSurfaceVariant)
             if let detail {
-                Text("\(value(hypocenter?.name ?? "不明", size: 24)) \n\(value("(\(detail))", size: 18))")
+                Text("\(name(hypocenter?.name ?? "不明", size: 24)) \n\(name("(\(detail))", size: 18))")
             } else {
-                value(hypocenter?.name ?? "不明", size: 24)
+                name(hypocenter?.name ?? "不明", size: 24)
             }
         }
     }
@@ -212,7 +200,7 @@ private struct EarthquakeSummaryBody: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             label(title, size: 16)
             Text(text)
-                .font(AppFonts.code(size: 22, weight: .bold))
+                .font(AppFonts.flex(size: 22, weight: .bold))
                 .foregroundStyle(EarthquakeSummaryStyle.onSurface)
         }
     }
