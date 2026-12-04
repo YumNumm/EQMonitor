@@ -81,6 +81,12 @@ import WidgetKit
       LiveActivityDebugMethodChannel.register(with: registrar)
     }
 
+    if let registrar = engineBridge.pluginRegistry.registrar(
+      forPlugin: "NotificationContentDebugMethodChannel"
+    ) {
+      NotificationContentDebugMethodChannel.register(with: registrar)
+    }
+
     // Register the widget reload method channel.
     // Flutter が App Group UserDefaults を更新したあとに `reloadTimelines` を
     // 呼び出すと、ホーム画面ウィジェットのタイムラインを再読み込みする。
