@@ -43,8 +43,13 @@
 - `EewLiveActivityView.swift` を Widget 以外で使えるよう、`EewLiveActivityWidget` に依存する Preview は
   `EewLiveActivityWidgetPreviews.swift` に分けてある。
 - `ContainerRelativeShape` は Widget の外では四角になる。カードに `containerShape` を与えて角丸を揃える。
+- 地震情報のカードは Flutter の `EarthquakeHypocenterInformationCard`（`EarthquakeSummaryHeader`）の構成と寸法に合わせる。
+  背景は最大震度色の不透明度 0.3、最大震度アイコンは 60pt。数値の書体は Flutter が NotoSansJP、拡張はシステムフォント
+  （NotoSansJP は 11MB あり同梱していない）。遠地地震・火山の種別アイコンは出さない。
 - 地図は SwiftUI の `Canvas` で描く。配色はアプリのダークテーマの地図色、震度色は `IntensityValue`（Swift 側の既存パレット）。
-  EEW の予想震度は不透明度 0.7、地震情報の観測震度は不透明で塗る。
+  EEW の予想震度は不透明度 0.7、地震情報の観測震度は 0.6 で塗る（Flutter の各レイヤーの既定値）。
+- 塗った区域には白の枠線（0.5pt、不透明度 0.8）を引く。Flutter の地震情報の `region-line` と同じ値で、EEW にも同じ枠線を使う。
+  区域の境界線は Flutter の `areaForecastLocalELine` と同じく、ズーム 3 で 0、5 で 0.2、5.5 以上で 1 の不透明度にする。
 - 表示範囲は塗った区域と震源を含む最小範囲に余白を足したもの。対象がなければ日本全体。P/S 波の円には追従しない。
 - 地震情報の塗り分けは細分区域（3 桁コード）単位。市区町村単位は Asset Pack の観測点データが要るため対象外。
 - P/S 波の円は `tjma2001.csv` を Dart の `TravelTimeDepthMap.getTravelTime` と同じ規則で引く。
@@ -76,3 +81,13 @@
   `xcrun simctl spawn` で `ImageRenderer` の PNG を書き出す（[Live Activity](live_activity.md) と同じ方式）。
   `EQMonitorAPI` は拡張をビルドした DerivedData の `Build/Products/Debug-iphonesimulator` を `-I` に渡し、同じ場所の `*.o` をリンクする。
   フォント・走時表・TopoJSON・震源アイコンは実行ファイルと同じフォルダーに置く。`NotificationMapView` の `fixedDate` で円の時刻を固定できる。
+
+## デバッグ画面からの確認
+
+- デバッグ画面の「通知の展開表示テスト」（iOS のみ）が、ローカル通知を予約する。5 秒後に 1 件目、EEW は以後 8 秒ごとに計 5 件。
+  category・`threadIdentifier`・`userInfo` はバックエンドの通知と同じ形で、`debugStep`・`debugStepCount` を足している。
+- 拡張は `debugStep` のある EEW の通知を受けると、その地震の全報から位置に応じた報（1 件目は第 1 報、最後は最終報）を表示する。
+  1 件目を展開したままにすると、続く通知のたびに `didReceive(_:)` が呼ばれて表示が進む。
+- 再生中は時計をその報の発表時刻へ合わせるため、過去の地震でも P/S 波の円が動く。WebSocket は張らない。
+- 通知の許可が必要。アプリが前面のままだと通知が出ないことがあるため、予約後にホーム画面へ戻る。
+- ネイティブ側は `Runner/NotificationContentDebugMethodChannel.swift`（`net.yumnumm.eqmonitor/notification_content_debug`）。
