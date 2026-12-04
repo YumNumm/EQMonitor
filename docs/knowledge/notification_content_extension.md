@@ -1,0 +1,73 @@
+# Notification Content Extension（通知の展開表示）
+
+2026-12-04 作成。対象は `app/ios/NotificationContentExtension/`、`app/ios/FcmServiceExtension/NotificationService.swift`、
+`tool/notification_map/build.py`。シミュレーター向けビルドと画像書き出しで確認した内容で、署名した実機での動作は未確認。
+残りの確認項目は [Apple 拡張の TODO](../todo/930_apple_extensions.md) を参照する。
+
+## 起動条件と通知の購読
+
+- 通知の category が `EEW`・`EARTHQUAKE` のときに起動する（`Info.plist` の `UNNotificationExtensionCategory`）。
+  バックエンドが `aps.category` を付ける。付けない版のバックエンドでも起動するよう、
+  Service Extension が payload の `type`（`EEW`・`EEW_WARNING`・`EARTHQUAKE`）から `categoryIdentifier` を補う。
+- 展開中に `didReceive(_:)` が再度呼ばれるのは、表示中の通知と同じ `threadIdentifier` の通知が届いたときだけ
+  （Apple の `UNNotificationContentExtension.didReceive(_:)` の文書）。バックエンドは EEW の予報・警報を
+  `EEW:<eventId>`、地震情報を `EARTHQUAKE:<eventId>` に揃える。
+- EEW の通知は全報では届かない（初報・最終報・警報化・取消・震度上昇など）。続報の反映は WebSocket が担う。
+- `eventId` が 14 桁の数字でない通知とテスト通知（`isTest`）は API を呼ばず、通知の文面だけを表示する。
+- 標準の文面は隠している（`UNNotificationExtensionDefaultContentHidden`）。警報の対象地域などが消えないよう、
+  通知のタイトル・本文は拡張が下部に描く。
+
+## データの取得
+
+- 初回と WebSocket の `ready` 受信後に REST で読む。EEW は `/v2/eew/{eventId}` の最大 `serial_no`、
+  地震情報は `/v2/earthquake/{eventId}`。どちらも認証は不要。
+- `/v2/eew/{eventId}` はエッジで 1 秒（最終報を含むと 3600 秒）キャッシュされる。
+  続報は WebSocket の `record` を直接反映し、`serial_no` が大きい報だけを採用する。
+- WebSocket は Dart の `eqmonitor_ws_provider.dart` と同じ手順で接続する。チケットの URL に `heartbeat=fixed-v1` を付け、
+  `{"type":"ping","pingId":"heartbeat"}` を 15 秒ごとに固定の文字列で送り、サーバーの `ping` には `pong` を返す。
+  30 秒受信がなければ張り直す。接続状態は画面に出さない。
+- チケットの取得には `x-eqmonitor-device-id` が要る。`flutter_secure_storage` の `device_token`
+  （service は `flutter_secure_storage_service`、access group は App Group）を Keychain から読み、JWT の `sub` から端末 ID を取り出す。
+  読めなければ WebSocket を張らず、REST と通知だけで動く。App Check のヘッダーなしでチケットが返ることは 2026-12-04 に確認した。
+- User-Agent は `APIUserAgent.current` を使う。URLSession の既定値は API のエッジで 403 になる。
+- 拡張のプロセスが動くのは通知を展開している間だけ。閉じると接続も止める（`viewDidDisappear`）。
+- Apple の文書は Content Extension での通信を推奨していない。取得に失敗しても通知の文面は必ず出す。
+
+## 表示
+
+- EEW のカードは Live Activity の `EewLockScreenView` を `EewContentState` 経由でそのまま使う。
+  拡張は現在地を持たないため、現在地の予想震度・到達カウントダウンは出ない。
+- `EewLiveActivityView.swift` を Widget 以外で使えるよう、`EewLiveActivityWidget` に依存する Preview は
+  `EewLiveActivityWidgetPreviews.swift` に分けてある。
+- `ContainerRelativeShape` は Widget の外では四角になる。カードに `containerShape` を与えて角丸を揃える。
+- 地図は SwiftUI の `Canvas` で描く。配色はアプリのダークテーマの地図色、震度色は `IntensityValue`（Swift 側の既存パレット）。
+  EEW の予想震度は不透明度 0.7、地震情報の観測震度は不透明で塗る。
+- 表示範囲は塗った区域と震源を含む最小範囲に余白を足したもの。対象がなければ日本全体。P/S 波の円には追従しない。
+- 地震情報の塗り分けは細分区域（3 桁コード）単位。市区町村単位は Asset Pack の観測点データが要るため対象外。
+- P/S 波の円は `tjma2001.csv` を Dart の `TravelTimeDepthMap.getTravelTime` と同じ規則で引く。
+  深さが表のキーと一致するときだけ距離を線形補間する。PLUM・取消・発生時刻なし・震源座標なしでは描かない。
+- 経過時間は端末の時計で測る。アプリ本体の NTP 補正は使っていないため、端末の時計のずれがそのまま円の半径に出る。
+- 円は球面上の 90 頂点の多角形。アプリは Vincenty の式だが、この縮尺では差が見えない。
+
+## 地図データ
+
+- `Resources/area_forecast_local_e.topojson` は `app/assets/jma_map.pb` の `AREA_FORECAST_LOCAL_E` から作る。
+  `python3 tool/notification_map/build.py` を実行する（`npx` で mapshaper を取得する）。
+- 既定値は簡略化 5%、2km² 未満の島を除去、量子化 20000 で、188 区域・約 72KB。
+  隣り合う区域の境界は TopoJSON の arc を共有するため、簡略化しても隙間ができない。
+- 拡張に同梱するリソースは約 4.9MB。内訳は GoogleSansFlex 4.2MB、走時表 0.6MB、GoogleSansCode 0.1MB、地図 72KB。
+- 拡張のメモリ上限は Apple が公表していない。実機での使用量は未計測。
+
+## Xcode プロジェクト
+
+- ターゲットは `NotificationContentExtension`（bundle ID は `net.yumnumm.eqmonitor${APP_ID_SUFFIX}.NotificationContentExtension`、iOS 17.6 以上）。
+- 自分のフォルダーは synchronized group。`Widget/` のファイルは例外セットで追加し、`Shared/`・フォント・走時表・震源アイコンは
+  個別の build file で追加している。`Widget/` や `Shared/` に依存を足したら、このターゲットのビルドも確認する。
+- `IntensityValue.swift` が `EQMonitorAPI` を import するため、パッケージをリンクしている。
+- entitlement は App Group のみ（`app/ios/NotificationContentExtension.entitlements`）。
+  `scripts/ci/sign_ios_archive_for_export.sh` に appex と entitlement の対応を追加してある。対応がない appex があると CI が失敗する。
+- 拡張単体のビルドは、このターゲットだけを含む一時 scheme を作って `xcodebuild` する（[ホーム画面 Widget](home_widget.md) と同じ手順）。
+- 表示の確認は、拡張と共有ソースを `xcrun -sdk iphonesimulator swiftc` で 1 つの実行ファイルにまとめ、
+  `xcrun simctl spawn` で `ImageRenderer` の PNG を書き出す（[Live Activity](live_activity.md) と同じ方式）。
+  `EQMonitorAPI` は拡張をビルドした DerivedData の `Build/Products/Debug-iphonesimulator` を `-I` に渡し、同じ場所の `*.o` をリンクする。
+  フォント・走時表・TopoJSON・震源アイコンは実行ファイルと同じフォルダーに置く。`NotificationMapView` の `fixedDate` で円の時刻を固定できる。

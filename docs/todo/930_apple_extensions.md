@@ -113,3 +113,20 @@ Issue: <https://github.com/YumNumm/EQMonitor/issues/2140>。対象: `app/ios/Fcm
 
 - プッシュ通知のタイトルと本文、Live Activity の content-state はバックエンドが組み立てる。地名の全角英数字が残るため、バックエンドで半角にする。アプリ側の Live Activity は表示時に変換している。
 - `all.pmtiles` の地名は全角のまま。ホームのラベルはアプリ側で区域コードから引き直しているが、生成（backend `tools/base-map-pmtiles/`）で半角にすれば引き直しは要らなくなる。
+
+## 850: Notification Content Extension の実機確認
+
+対象: `app/ios/NotificationContentExtension/`。仕様は [知見](../knowledge/notification_content_extension.md) を参照する。
+
+- 配布前に、新しい App ID（`net.yumnumm.eqmonitor.NotificationContentExtension` と `.dev` 版）が App Group 付きで登録され、
+  プロビジョニングプロファイルが作られることを確認する。自動署名での登録は未確認。
+- 署名した実機で、EEW・地震情報の通知を長押しすると拡張が開くことを確認する。
+  category を付けないバックエンドで、Service Extension が補った category で開くかも確認する。
+- 重大な通知（EEW 警報）でも Service Extension が走り、拡張が開くことを確認する。
+- 展開中に同じ地震の続報の通知が届き、表示が更新されることを確認する。
+- 拡張から Keychain の `device_token` を読めて WebSocket が接続されることを確認する。シミュレーターでは証明にならない。
+- 実機でのメモリ使用量と、展開してから地図が出るまでの時間を測る。
+- P/S 波の円がアプリ本体の表示とずれないかを確認する。ずれる場合は API 応答の `Date` ヘッダーなどで時刻を補正する。
+- テスト通知（設定画面のサンプル）は文面だけの表示になる。サンプルの内容でカードと地図を出すかを決める。
+- 現在地の予想震度・到達カウントダウンを出すなら、payload に該当区域を足すか、App Group の保存地域を使う。
+
