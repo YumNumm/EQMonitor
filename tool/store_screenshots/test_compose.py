@@ -116,6 +116,18 @@ class ComposeTest(unittest.TestCase):
         with self.assertRaisesRegex(ComposeError, "unknown page ids: 99_missing"):
             self.compose({"99_missing"})
 
+    def test_skips_missing_optional_watch_screenshot(self) -> None:
+        layout = json.loads(self.layout.read_text())
+        device = layout["pages"][0]["device"]
+        layout["pages"][0]["devices"] = [
+            {**device, "scene": "lock_screen_live_activity"},
+            {**device, "scene": "watch_live_activity", "bezelRect": {**device["bezelRect"], "x": 120.4}},
+        ]
+        self.layout.write_text(json.dumps(layout))
+        Image.new("RGB", (500, 1100), SCREEN).save(self.root / "screens" / "lock_screen_live_activity.png")
+        [path] = self.compose()
+        self.assertTrue(path.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

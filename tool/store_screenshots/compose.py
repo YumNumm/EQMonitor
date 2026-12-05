@@ -15,6 +15,7 @@ from PIL import Image, ImageChops, ImageDraw
 TOOL_DIR = Path(__file__).resolve().parent
 ASPECT_TOLERANCE = 0.005
 MASK_SUPERSAMPLING = 4
+OPTIONAL_SCENES = frozenset({"watch_live_activity"})
 
 
 class ComposeError(RuntimeError):
@@ -72,7 +73,10 @@ def compose_page(
     if background.size != canvas_size:
         raise ComposeError(f"{page['background']} is {background.size}, expected {canvas_size}")
     for device in page_devices(page):
-        with Image.open(screenshots / f"{device['scene']}.png") as screenshot:
+        screenshot_path = screenshots / f"{device['scene']}.png"
+        if not screenshot_path.is_file() and device["scene"] in OPTIONAL_SCENES:
+            continue
+        with Image.open(screenshot_path) as screenshot:
             place_screen(background, screenshot, device)
         position, size = box(device["bezelRect"])
         bezel = Image.open(bezel_file(fixtures, device["bezel"])).convert("RGBA").resize(size, Image.LANCZOS)
@@ -80,10 +84,17 @@ def compose_page(
     return background.convert("RGB")
 
 
+def device_inputs(device: dict, screenshots: Path, fixtures: Path) -> list[Path]:
+    screenshot = screenshots / f"{device['scene']}.png"
+    if not screenshot.is_file() and device["scene"] in OPTIONAL_SCENES:
+        return []
+    return [screenshot, bezel_file(fixtures, device["bezel"])]
+
+
 def missing_inputs(page: dict, screenshots: Path, fixtures: Path) -> list[Path]:
     required = []
     for device in page_devices(page):
-        required += [screenshots / f"{device['scene']}.png", bezel_file(fixtures, device["bezel"])]
+        required += device_inputs(device, screenshots, fixtures)
     return [path for path in dict.fromkeys(required) if not path.is_file()]
 
 
