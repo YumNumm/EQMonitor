@@ -91,12 +91,14 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
                 "debugStepCount": String(stepCount),
                 "debugIntervalSeconds": String(interval),
             ]
+            // 配信済みの通知と同じ識別子で予約すると更新扱いになり、バナーが出ない。
             let request = UNNotificationRequest(
-                identifier: "\(identifierPrefix)\(eventId)",
+                identifier: "\(identifierPrefix)\(eventId)-\(UUID().uuidString)",
                 content: content,
                 trigger: UNTimeIntervalNotificationTrigger(timeInterval: firstDelay, repeats: false)
             )
-            UNUserNotificationCenter.current().add(request) { error in
+            let center = UNUserNotificationCenter.current()
+            center.add(request) { error in
                 if let error {
                     finish(.failure(ScheduleError(code: "SCHEDULE_FAILED", message: error.localizedDescription)))
                 } else {
@@ -110,9 +112,10 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             switch settings.authorizationStatus {
-            case .authorized, .provisional:
+            case .authorized:
                 completion(true)
-            case .notDetermined:
+            // 仮の許可では通知センターにだけ届き、バナーが出ない。
+            case .notDetermined, .provisional:
                 center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
                     completion(granted)
                 }
