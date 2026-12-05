@@ -10,6 +10,7 @@ struct NotificationMapContent: Equatable {
 
     var fills: [String: IntensityValue] = [:]
     var fillOpacity = NotificationMapStyle.observedFillOpacity
+    var focusCodes: Set<String>?
     var hypocenter: GeoPoint?
     var isLowPreciseHypocenter = false
     var wave: Wave?
@@ -41,6 +42,7 @@ enum NotificationMapStyle {
     }
     static let hypocenterSize: CGFloat = 28
     static let minimumSpanDegrees = 2.4
+    static let focusIntensitySpan = 5
     static let paddingRatio = 0.18
     static let japanBounds: GeoBounds = {
         var bounds = GeoBounds(GeoPoint(longitude: 128.5, latitude: 30.5))
@@ -52,7 +54,7 @@ enum NotificationMapStyle {
 struct NotificationMapView: View {
     let content: NotificationMapContent
     var geometry: RegionGeometry = .bundled
-    var travelTime: TravelTimeTable = .bundled
+    var travelTime: TravelTimeTable?
     var clockOffset: TimeInterval = 0
     var fixedDate: Date?
 
@@ -135,7 +137,7 @@ struct NotificationMapView: View {
         projection: MapProjection,
         context: inout GraphicsContext
     ) {
-        let radius = travelTime.radius(depth: wave.depth, elapsed: now.timeIntervalSince(wave.origin))
+        let radius = (travelTime ?? .bundled).radius(depth: wave.depth, elapsed: now.timeIntervalSince(wave.origin))
         if let kilometers = radius.sKilometers, kilometers > 0 {
             let color = wave.isWarning
                 ? NotificationMapStyle.sWaveWarning : NotificationMapStyle.sWaveForecast
@@ -158,7 +160,8 @@ struct NotificationMapView: View {
                 bounds?.extend(other)
             }
         }
-        for region in geometry.regions where content.fills[region.code] != nil {
+        let focus = content.focusCodes ?? Set(content.fills.keys)
+        for region in geometry.regions where focus.contains(region.code) {
             extend(region.bounds)
         }
         if let hypocenter = content.hypocenter {

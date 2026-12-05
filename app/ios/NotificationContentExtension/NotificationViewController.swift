@@ -12,6 +12,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
     override func viewDidLoad() {
         super.viewDidLoad()
         AppFonts.registerIfNeeded()
+        DispatchQueue.global(qos: .userInitiated).async { _ = RegionGeometry.bundled }
         hosting.view.backgroundColor = .clear
         addChild(hosting)
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
