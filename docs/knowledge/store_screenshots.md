@@ -198,6 +198,8 @@ mise exec -- uv run tool/store_screenshots/compose.py --layout tool/store_screen
 - 黒の iPhone 18 Pro のフレームは Figma のグレイシャーと同じ寸法（1350×2760、画面の穴も同じ）で、`layout.json` の `bezel` を差し替えるだけで使える。`figma_extract.py` を再実行すると `device.bezel` がグレイシャーに戻る。
 - 02 は iPhone（元の 86%）を左、Apple Watch（素材の 90%）を右下の手前に置いている。Figma にこの配置は無い。ページの順番は Figma と違い、通知が 2 枚目、履歴が 3 枚目。
 - リプレイの EQRP は、本震（`20240101161010`）以外の EEW のフレームを `packages/earthquake_replay/tool/filter_eew.dart` で除いたもの。前後の地震の EEW カードや震央が出ない。
+  EEW のフレームは EQMonitor の JSON（`eqMonitorEew`）と気象庁 XML の電文（`jmaXmlTelegram`）の 2 種類があり、両方を除く。
+  JSON だけを除いた fixture では、XML の電文から前の 2 つの地震（`20240101160608`・`20240101160831`）のカードが出ていた。
 - CarPlay は撮れていない。`simctl io` に CarPlay 種別の画面（Screen ID 3）があり電源も入るが、iOS 27.2 のランタイムでは CarPlay のセッションが始まらず黒いまま。Device Hub は Simulator の CarPlay に対応していない（Apple Developer Forums thread/834440）。
 - ページに複数の端末を置くときは `layout.json` の `devices` に手で書く（後ろの要素ほど手前）。`figma_extract.py` は `device` だけを更新し、`devices` は残す。
   03 は履歴一覧（震度 4 以上、`earthquake_history_list`）を奥、地震詳細（`20260823020050`）を手前に、元の 74% の大きさで斜めに重ねている。Figma にこの配置は無い。

@@ -142,7 +142,7 @@ struct EewLockScreenView: View {
                             EewEventTimeView(label: state.timeLabel, date: date)
                         }
                         if let notice = state.display.locationNotice, isLocalWarning {
-                            Text(notice.title)
+                            Text(notice.title(areaName: state.localAreaName))
                                 .font(AppFonts.flex(size: 12, weight: .heavy))
                                 .lineLimit(1)
                                 .fixedSize()
