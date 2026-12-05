@@ -89,7 +89,9 @@
 
 ## デバッグ画面からの確認
 
-- デバッグ画面の「通知の展開表示テスト」（iOS のみ）が、5 秒後に届くローカル通知を 1 件予約する。
+- デバッグ画面の「通知の展開表示テスト」（iOS のみ）は Live Activity テストと同じ流れで使う。プリセットか実データ
+  （発表中の緊急地震速報・直近の地震）から eventId を選び、「開始」で 5 秒後に届くローカル通知を 1 件予約する。「終了」は未配信の通知を取り消す。
+  緊急地震速報が発表されていない地震を EEW として選ぶと、通知の文面だけの表示になる。
   category・`threadIdentifier`・`userInfo` はバックエンドの通知と同じ形で、`debugStep`・`debugStepCount`・`debugIntervalSeconds` を足している。
 - 拡張は `debugStep` のある EEW の通知を受けると、その地震の全報を取得し、`debugIntervalSeconds` ごとに第 1 報から最終報へ表示を進める。
   WebSocket で続報が届いたときと同じ表示更新を確認できる。再生中は WebSocket を張らない。
