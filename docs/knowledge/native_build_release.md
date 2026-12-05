@@ -125,6 +125,10 @@ xcrun actool AppIcon-dev.icon \
   Gradle 実行中の NDK 自動取得は ZipException で失敗することがあるため、
   `.github/workflows/deploy-app.yaml` の Build Android 前に `sdkmanager --install "ndk;28.2.13676358"` を
   リトライ付きで実行する（2026-10-28 時点）。
+- Flutter SDK の composite build（`:gradle`）が Kotlin Gradle Plugin を Gradle Plugin Portal のみから
+  解決すると、Portal 未反映の Kotlin 版で失敗することがある。Deploy App では AAB ビルド前に
+  `scripts/ci/android_gradle_init.gradle` を `~/.gradle/init.gradle` へ置き、buildscript へ
+  Maven Central と Google を追加する（2026-12-05 時点）。
 - `cronet_http` の Play Services 経由では `cronet-api` / `cronet-shared` の
   namespace が重複するため、AGP 9 の厳格な検査で Manifest 統合が失敗する。
   [upstream issue #1932](https://github.com/dart-lang/http/issues/1932) が解消するまで
