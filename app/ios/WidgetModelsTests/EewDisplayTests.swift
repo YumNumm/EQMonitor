@@ -117,7 +117,7 @@ struct EewDisplayTests {
     func weakShakingRequiresIntensityBelowTwo(intensity: IntensityValue) {
         let subject = display(forecastIntensity: intensity)
         #expect(subject.locationNotice == .weak)
-        #expect(subject.locationNotice?.title == "現在地で弱い揺れ")
+        #expect(subject.locationNotice?.title(areaName: "新島") == "新島で弱い揺れ")
         #expect(subject.localIntensity == intensity)
     }
 

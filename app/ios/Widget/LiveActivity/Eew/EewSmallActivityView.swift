@@ -67,7 +67,7 @@ struct EewSmallActivityView: View {
             return EewDisplay.canceledTitle
         }
         if let notice = display.locationNotice {
-            return notice.title
+            return notice.title(areaName: state.localAreaName)
         }
         return display.headline(from: state.headline) ?? state.displayHypocenterName ?? ""
     }
