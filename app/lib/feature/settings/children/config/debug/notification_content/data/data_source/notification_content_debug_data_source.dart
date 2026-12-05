@@ -17,12 +17,16 @@ class const NotificationContentDebugDataSource() {
   Future<int> schedule({
     required DebugNotificationContentKind kind,
     required String eventId,
+    required String title,
+    required String body,
     required Duration firstDelay,
     required Duration interval,
   }) async {
     final count = await _invoke<int>('schedule', <String, dynamic>{
       'kind': kind.wireName,
       'eventId': eventId,
+      'title': title,
+      'body': body,
       'stepCount': kind.stepCount,
       'firstDelaySeconds': firstDelay.inSeconds.toDouble(),
       'intervalSeconds': interval.inSeconds.toDouble(),
