@@ -24,6 +24,7 @@ import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier
 import 'package:eqmonitor/feature/settings/children/config/debug/app_check/app_check_debug_provider.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/hypocenter_icon/hypocenter_icon_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/live_activity/ui/page/debug_live_activity_page.dart';
+import 'package:eqmonitor/feature/settings/children/config/debug/notification_content/ui/page/debug_notification_content_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/startup/debug_startup_timing_page.dart';
 import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/start/data/flow/forced_update_dialog_presenter.dart';
@@ -376,6 +377,17 @@ class const _NotificationDeviceSection({required final bool isAdmin})
             icon: Icons.bolt_outlined,
             onTap: () async => Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => const DebugLiveActivityPage()),
+            ),
+          ),
+        if (Platform.isIOS)
+          _DebugTile(
+            title: '通知の展開表示テスト',
+            subtitle: '長押しで開く地図・カードを通知で確認',
+            icon: Icons.open_in_full,
+            onTap: () async => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => const DebugNotificationContentPage(),
+              ),
             ),
           ),
         const _NotificationTokenTiles(),

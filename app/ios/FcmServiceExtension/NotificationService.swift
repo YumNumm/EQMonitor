@@ -22,9 +22,10 @@ class NotificationService: UNNotificationServiceExtension {
         _ request: UNNotificationRequest,
         withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void
     ) {
+        let baseContent = Self.contentWithCategory(request.content)
         lock.lock()
         self.contentHandler = contentHandler
-        originalContent = request.content
+        originalContent = baseContent
         lock.unlock()
 
         let channelId = (request.content.userInfo["channelId"] as? String) ?? "unknown"
@@ -55,7 +56,7 @@ class NotificationService: UNNotificationServiceExtension {
         }
 
         guard let imageURL = Self.imageURL(from: request.content.userInfo) else {
-            deliver(request.content)
+            deliver(baseContent)
             return
         }
 
@@ -65,10 +66,10 @@ class NotificationService: UNNotificationServiceExtension {
         let session = URLSession(configuration: configuration)
         let task = session.downloadTask(with: imageURL) { location, response, _ in
             guard let attachment = Self.makeAttachment(location: location, response: response) else {
-                self.deliver(request.content)
+                self.deliver(baseContent)
                 return
             }
-            let content = (request.content.mutableCopy() as? UNMutableNotificationContent)
+            let content = (baseContent.mutableCopy() as? UNMutableNotificationContent)
                 ?? UNMutableNotificationContent()
             content.attachments = [attachment]
             self.deliver(content)
@@ -80,7 +81,7 @@ class NotificationService: UNNotificationServiceExtension {
         session.finishTasksAndInvalidate()
 
         DispatchQueue.global().asyncAfter(deadline: .now() + Self.imageDownloadTimeout) {
-            self.deliver(request.content)
+            self.deliver(baseContent)
         }
     }
 
@@ -104,6 +105,24 @@ class NotificationService: UNNotificationServiceExtension {
         guard let handler else { return }
         task?.cancel()
         handler(content)
+    }
+
+    // category を付けないバックエンドからの通知でも Notification Content Extension を起動する。
+    private static func contentWithCategory(_ content: UNNotificationContent) -> UNNotificationContent {
+        guard content.categoryIdentifier.isEmpty,
+              let category = category(forType: content.userInfo["type"] as? String),
+              let mutable = content.mutableCopy() as? UNMutableNotificationContent
+        else { return content }
+        mutable.categoryIdentifier = category
+        return mutable
+    }
+
+    private static func category(forType type: String?) -> String? {
+        switch type {
+        case "EEW", "EEW_WARNING": return "EEW"
+        case "EARTHQUAKE": return "EARTHQUAKE"
+        default: return nil
+        }
     }
 
     private static func imageURL(from userInfo: [AnyHashable: Any]) -> URL? {

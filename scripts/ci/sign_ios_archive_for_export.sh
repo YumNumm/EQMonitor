@@ -45,6 +45,9 @@ while IFS= read -r -d '' extension; do
     FcmServiceExtension.appex)
       entitlements="$IOS_DIR/FcmServiceExtension/FcmServiceExtension.entitlements"
       ;;
+    NotificationContentExtension.appex)
+      entitlements="$IOS_DIR/NotificationContentExtension.entitlements"
+      ;;
     WidgetExtension.appex)
       entitlements="$IOS_DIR/WidgetExtension.entitlements"
       ;;
