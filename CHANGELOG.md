@@ -1,5 +1,34 @@
 # Changelog
 
+## [3.2.0](https://github.com/YumNumm/EQMonitor/compare/v3.1.1...v3.2.0) (2026-12-05)
+
+
+### Features
+
+* Live ActivityとEEWカードの現在地を細分区域名で表示する ([8f93ebd](https://github.com/YumNumm/EQMonitor/commit/8f93ebd39c4c75483dae6f22d9eaf795a03d0242))
+* Live ActivityとEEWカードの現在地を細分区域名で表示する ([b6bd036](https://github.com/YumNumm/EQMonitor/commit/b6bd03617767819a805382cc64c657dcff7088ae))
+* Notification Content Extension のターゲットを追加 ([c2cd77c](https://github.com/YumNumm/EQMonitor/commit/c2cd77c2ab6538c95c6b22d8c18fa4809a289f99))
+* Service Extension で EEW・地震情報の通知に category を補う ([f7bda24](https://github.com/YumNumm/EQMonitor/commit/f7bda2453a54d43b0855d300a05583021e1d4ea2))
+* デバッグ画面に通知の展開表示テストを追加 ([a4ed991](https://github.com/YumNumm/EQMonitor/commit/a4ed99194b14c3f1d297198e25e3a65ecb55aaea))
+* 展開表示のデバッグ通知で通知の許可が未決定なら要求する ([0be9752](https://github.com/YumNumm/EQMonitor/commit/0be97529057828a7dcb824cba31a44ed57ad80d6))
+* 展開表示のデバッグ通知を 1 件にし、拡張側で報を順に再生する ([90e62e6](https://github.com/YumNumm/EQMonitor/commit/90e62e61b9dd0c133e6d47c24e547364533a6cbb))
+* 展開表示を確認するローカル通知を予約するデバッグ用チャンネルを追加 ([b0294f0](https://github.com/YumNumm/EQMonitor/commit/b0294f07e39d38916659c59531e33734148588c4))
+* 通知の地震情報カードを Flutter の構成に合わせ、塗りに枠線を付ける ([c277f81](https://github.com/YumNumm/EQMonitor/commit/c277f81512e72b426b0943f8ae707dba5b030512))
+* 通知の展開表示テストで実データとプリセットから対象を選べるようにする ([de0603b](https://github.com/YumNumm/EQMonitor/commit/de0603b28b869dd6b4611b984211001a868924d2))
+* 通知の展開表示でデバッグ通知から EEW の報を順に再生する ([014a10b](https://github.com/YumNumm/EQMonitor/commit/014a10b213dab4c154c1d33e39df323efe3cf93b))
+* 通知の展開表示に現在地の予想震度を出し、書体を Live Activity に揃える ([f36f75a](https://github.com/YumNumm/EQMonitor/commit/f36f75a2f45442848a210ada45f3c0ad71c3f6df))
+* 通知の展開表示のデータ取得と WebSocket 接続を追加 ([903c9c4](https://github.com/YumNumm/EQMonitor/commit/903c9c47f6e45a7406720494bb8cfc4c8128a8d7))
+* 通知の展開表示の地図と P/S 波到達予想円を追加 ([1988265](https://github.com/YumNumm/EQMonitor/commit/1988265a5430bf4d8847bcdcdc563d6a4986e5a3))
+* 通知の展開表示用に細分区域の簡略化 TopoJSON を追加 ([043bf29](https://github.com/YumNumm/EQMonitor/commit/043bf29ce47e7fab107fb1939d76aa9393674b2d))
+
+
+### Bug Fixes
+
+* 取消報で地図を出さず、Preview 用ターゲットに EEW の Preview を戻す ([57c230f](https://github.com/YumNumm/EQMonitor/commit/57c230f6cb15953ee950fab6c837d099af8acd7f))
+* 通知の展開表示が起動直後に落ち、地図の高さが潰れる問題を修正 ([ffb6d25](https://github.com/YumNumm/EQMonitor/commit/ffb6d2508a1e2478e3a9f6cb3b9c740941eee216))
+* 通知の展開表示の高さの競合と、デバッグ通知がバナーにならない問題を修正 ([148ea71](https://github.com/YumNumm/EQMonitor/commit/148ea71efe42e24a377bfa9c08be5927ea9cf8c4))
+* 通知の展開表示の高さの競合と、デバッグ通知がバナーにならない問題を修正 ([efc6b81](https://github.com/YumNumm/EQMonitor/commit/efc6b81ed1ae5cd4d4d65c5127524db98b17251c))
+
 ## [3.1.1](https://github.com/YumNumm/EQMonitor/compare/v3.1.0...v3.1.1) (2026-12-01)
 
 
