@@ -78,7 +78,6 @@ class const DebugNotificationContentPage({super.key})
             keyboardType: .number,
             decoration: const InputDecoration(
               labelText: 'eventId（14桁）',
-              helperText: 'プリセットか実データを選ぶと自動入力されます',
               border: OutlineInputBorder(),
             ),
           ),
@@ -111,26 +110,6 @@ class const DebugNotificationContentPage({super.key})
                       ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            switch (kind.value) {
-              .eew =>
-                '開始から${DebugNotificationContentAction.firstDelay.inSeconds}秒後に通知を1件届けます。'
-                    '長押しして展開したままにすると、${DebugNotificationContentAction.interval.inSeconds}秒ごとに'
-                    '第1報から最終報へ${kind.value.stepCount}段階で表示が進みます。'
-                    '緊急地震速報が発表されていない地震では、通知の文面だけを表示します。',
-              .earthquake =>
-                '開始から${DebugNotificationContentAction.firstDelay.inSeconds}秒後に通知を1件届けます。'
-                    '長押しすると震度分布図を表示します。',
-            },
-            style: textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'アプリを開いたままだと通知が出ない場合があります。開始後にホーム画面へ戻ってください。'
-            '終了は、まだ届いていない通知を取り消します。',
-            style: textTheme.bodySmall,
           ),
         ],
       ),
