@@ -874,6 +874,11 @@ jobs:
         run: |
           cp gradle.ci.properties gradle.properties
 
+      - name: Install Gradle init script for Flutter composite build
+        run: |
+          mkdir -p "${HOME}/.gradle"
+          cp scripts/ci/android_gradle_init.gradle "${HOME}/.gradle/init.gradle"
+
       - name: Build Android (AAB)
         working-directory: app
         env:

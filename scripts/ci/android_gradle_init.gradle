@@ -1,0 +1,8 @@
+allprojects {
+    buildscript {
+        repositories {
+            mavenCentral()
+            google()
+        }
+    }
+}
