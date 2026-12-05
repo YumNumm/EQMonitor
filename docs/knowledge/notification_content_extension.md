@@ -96,7 +96,10 @@
 - 拡張は `debugStep` のある EEW の通知を受けると、その地震の全報を取得し、`debugIntervalSeconds` ごとに第 1 報から最終報へ表示を進める。
   WebSocket で続報が届いたときと同じ表示更新を確認できる。再生中は WebSocket を張らない。
 - 再生中は時計をその報の発表時刻へ合わせるため、過去の地震でも P/S 波の円が動く。
-- 通知の許可が未決定なら予約時に要求する。アプリが前面のままだと通知が出ないことがあるため、予約後にホーム画面へ戻る。
+- 通知の許可が未決定・仮の許可（provisional）なら、予約時に正式な許可を要求する。アプリは起動時に仮の許可を取るため、
+  新規インストール直後はこの状態になる。仮の許可の通知は通知センターにだけ届き、バナーが出ない。
+- 通知の識別子は予約のたびに変える。配信済みの通知と同じ識別子で予約すると更新扱いになる。
+- アプリが前面のままだと通知が出ないことがあるため、開始後にホーム画面へ戻る。
 - ネイティブ側は `Runner/NotificationContentDebugMethodChannel.swift`（`net.yumnumm.eqmonitor/notification_content_debug`）。
 
 ## シミュレーターでの自動確認
@@ -104,6 +107,11 @@
 - 通知の長押しは XCUITest で自動化できる。`com.apple.springboard` の要素から通知の文言を含むものを探し、`pressForDuration:` で展開する。
   スクリーンショットは `XCUIScreen.mainScreen.screenshot` をホストのパスへ書き出せる。
 - 通知の許可ダイアログも springboard の「許可」ボタンをタップして進める。`simctl privacy` は通知の許可を扱えない。
+- Flutter のデバッグ画面からの操作は Patrol で確認できる。画面を `Navigator` へ直接 push し、プリセットと「開始」をタップして
+  `grantPermissionDialogs` で許可し、`pressHome` のあとバナーを下へ `swipe` すると展開表示になる。スクリーンショットは host の `simctl io screenshot` で撮る。
+- Patrol の既定ポート（8081・8082）を他のプロセス（OrbStack など）が使っていると、テストが 0 件のまま終わる
+  （`Patrol app did not become ready`）。`--test-server-port`・`--app-server-port` で空いているポートを指定する。
+- 署名なしのシミュレータービルドには App Group の領域がなく、現在地の保存値を使う現在地欄は確認できない。
 - 確認時は `RunnerUITests.m` を一時的に差し替え、起動時の環境変数で通知を予約する処理を `AppDelegate` に一時的に入れて
   `xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -only-testing:RunnerUITests/<クラス>` で実行した。どちらもコミットしない。
 
@@ -113,4 +121,6 @@
   フレームワークを省くため、省かれると拡張の起動直後に `EXConcreteExtensionContextVendor _extensionContextClass` でクラッシュする。
 - 高さは `UIHostingController.sizeThatFits(in:)` に幅を与えて測り、`preferredContentSize` へ入れる。
   `sizingOptions = .preferredContentSize` に任せると、固有の大きさを持たない地図の高さが 0 に近くなり表示されない。
-- どちらも `ImageRenderer` の書き出しでは見つからない。表示を変えたら通知 UI 上でも確認する。
+- `objectWillChange` は値が変わる前に届く。その場で高さを測ると古い内容の高さになり、表示が 1 回しか変わらない地震情報で
+  展開表示が潰れることがある。次の run loop でレイアウトを済ませてから測り直す。
+- いずれも `ImageRenderer` の書き出しでは見つからない。表示を変えたら通知 UI 上でも確認する。
