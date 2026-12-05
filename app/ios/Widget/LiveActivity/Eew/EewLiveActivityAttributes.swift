@@ -57,6 +57,13 @@ struct EewContentState: Codable, Hashable {
         return (isOriginTime ?? true) ? "地震発生" : "地震検知"
     }
 
+    var localAreaName: String {
+        guard let name = location?.displayRegionName, !name.isEmpty else {
+            return EewLocationNotice.fallbackAreaName
+        }
+        return name
+    }
+
     var display: EewDisplay {
         EewDisplay(
             isCanceled: isCanceled == true,

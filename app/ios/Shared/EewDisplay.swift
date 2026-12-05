@@ -170,11 +170,13 @@ enum EewLocationNotice: Equatable {
     case forecast
     case weak
 
-    var title: String {
+    static let fallbackAreaName = "現在地"
+
+    func title(areaName: String) -> String {
         switch self {
         case .warning: return "強い揺れに警戒!"
-        case .forecast: return "現在地で揺れ"
-        case .weak: return "現在地で弱い揺れ"
+        case .forecast: return "\(areaName)で揺れ"
+        case .weak: return "\(areaName)で弱い揺れ"
         }
     }
 }

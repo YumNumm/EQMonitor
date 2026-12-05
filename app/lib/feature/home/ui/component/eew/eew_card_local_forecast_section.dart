@@ -36,14 +36,13 @@ class const EewCardLocalForecastSection({
           spacing: 6,
           children: [
             Flexible(
-              // 予想震度と到達予想がそろうときは地名を省き、カウントダウンを大きく見せる。
               child: isImminentArrival
                   ? Column(
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,
                       spacing: 2,
                       children: [
-                        Text('現在地', style: labelStyle),
+                        Text(regionDisplayName, style: labelStyle),
                         FittedBox(
                           fit: .scaleDown,
                           alignment: .centerLeft,
@@ -63,7 +62,7 @@ class const EewCardLocalForecastSection({
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,
                       children: [
-                        Text('現在地\n揺れ到達まで', style: labelStyle),
+                        Text('$regionDisplayName\n揺れ到達まで', style: labelStyle),
                         EewCardArrivalCountdown(
                           arrivalTime: arrivalTime,
                           isArrived: isArrived,
@@ -75,19 +74,12 @@ class const EewCardLocalForecastSection({
                   : Column(
                       mainAxisSize: .min,
                       crossAxisAlignment: .start,
-                      spacing: 2,
                       children: [
                         Text(
-                          isLocalWarning ? '現在地に警報' : '現在地',
+                          isLocalWarning
+                              ? '$regionDisplayNameに警報'
+                              : regionDisplayName,
                           style: labelStyle,
-                        ),
-                        Text(
-                          regionDisplayName,
-                          style: EewCardFlexTextStyle(
-                            size: 10,
-                            weight: .w800,
-                            color: colors.primary,
-                          ),
                           maxLines: 2,
                           overflow: .ellipsis,
                         ),

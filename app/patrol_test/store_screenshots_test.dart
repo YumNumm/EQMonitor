@@ -63,6 +63,10 @@ void main() {
           case final LiveTestWidgetsFlutterBinding binding) {
         // ignore: invalid_use_of_protected_member
         binding.setLabel('');
+        // 空文字の setLabel は再描画を要求しないため、描画済みのテスト名が残る。
+        for (final renderView in binding.renderViews) {
+          renderView.markNeedsPaint();
+        }
       }
       try {
         final container = await AppBootstrap.run();

@@ -112,14 +112,14 @@ void main() {
   testWidgets('推計震度が渡されると現在地の到達予想を表示する', (tester) async {
     await _pump(tester, estimatedRegions: [_estimatedRegion]);
 
-    expect(find.text('現在地\n揺れ到達まで'), findsOneWidget);
+    expect(find.text('東京都23区\n揺れ到達まで'), findsOneWidget);
     expect(find.text('30.0秒'), findsOneWidget);
   });
 
   testWidgets('推計震度が渡されないと到達予想を表示しない', (tester) async {
     await _pump(tester, estimatedRegions: null);
 
-    expect(find.text('現在地\n揺れ到達まで'), findsNothing);
+    expect(find.text('東京都23区\n揺れ到達まで'), findsNothing);
     expect(find.text('30.0秒'), findsNothing);
   });
 
@@ -133,7 +133,7 @@ void main() {
       ],
     );
 
-    expect(find.text('現在地\n揺れ到達まで'), findsOneWidget);
+    expect(find.text('東京都23区\n揺れ到達まで'), findsOneWidget);
     expect(find.text('0秒'), findsOneWidget);
     expect(find.text('到達済み'), findsNothing);
   });
@@ -144,6 +144,6 @@ void main() {
       estimatedRegions: [_estimatedRegion.copyWith(regionCode: '270000')],
     );
 
-    expect(find.text('現在地\n揺れ到達まで'), findsNothing);
+    expect(find.text('東京都23区\n揺れ到達まで'), findsNothing);
   });
 }

@@ -291,22 +291,16 @@ private struct EewExpandedLocationView: View {
             if let notice = state.display.locationNotice {
                 EewLocationNoticeView(
                     notice: notice,
+                    areaName: state.localAreaName,
                     intensity: state.display.localIntensity,
                     blinkAnchor: state.display.countdownArrivalDate
                 )
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("現在地")
-                        .font(AppFonts.flex(size: 10, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.75))
-                    if let regionName = state.location?.displayRegionName, !regionName.isEmpty {
-                        Text(regionName)
-                            .font(AppFonts.flex(size: 12, weight: .bold))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(state.localAreaName)
+                    .font(AppFonts.flex(size: 12, weight: .bold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let arrivalDate = state.display.countdownArrivalDate {
                 EewArrivalView(arrivalDate: arrivalDate)
