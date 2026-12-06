@@ -33,7 +33,8 @@ struct SourceMetricsView: View {
     var size: CGFloat = 77.23 / 3
 
     var body: some View {
-        let labelFont = AppFonts.flex(size: max(8, size * 0.44), weight: .medium)
+        let labelSize = max(8, size * 0.44)
+        let labelFont = AppFonts.flex(size: labelSize, weight: .medium)
         let valueFont = AppFonts.code(size: size, weight: .bold)
         // 等幅フォントの小数点は1文字分の幅を取るため、小数点の前後だけを詰める。
         // 数値全体へ tracking を掛けると、縮小時に数字同士が重なり小数点が隠れる。
@@ -49,9 +50,9 @@ struct SourceMetricsView: View {
         }
         let depthText = depth.map {
             if $0 == 0 {
-                return Text("\(Text("深さ ").font(labelFont))\(Text("ごく浅い").font(AppFonts.flex(size: size, weight: .bold)))")
+                return Text("\(Text(appFlex: "深さ ", size: labelSize, weight: .medium))\(Text(appFlex: "ごく浅い", size: size, weight: .bold))")
             } else {
-                return Text("\(Text("深さ ").font(labelFont))\(Text(String(Int($0))).font(valueFont))\(Text($0 == 700 ? "km 以上" : "km").font(labelFont))")
+                return Text("\(Text(appFlex: "深さ ", size: labelSize, weight: .medium))\(Text(String(Int($0))).font(valueFont))\(Text(appFlex: $0 == 700 ? "km 以上" : "km", size: labelSize, weight: .medium))")
             }
         }
         Group {

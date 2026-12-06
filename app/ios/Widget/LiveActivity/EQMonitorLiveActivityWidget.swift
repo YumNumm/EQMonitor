@@ -256,8 +256,7 @@ struct EewExpandedBottomView: View {
                 .foregroundStyle(.white.opacity(0.8))
                 .fixedSize(horizontal: true, vertical: true)
             if let headline = state.display.headerHeadline(from: state.headline) {
-                Text(headline)
-                    .font(AppFonts.flex(size: 16, weight: .heavy))
+                Text(appFlex: headline, size: 16, weight: .heavy)
                     .lineLimit(compact ? 1 : 2)
             } else {
                 EewHypocenterSummaryView(state: state, size: 16)
@@ -296,8 +295,7 @@ private struct EewExpandedLocationView: View {
                     blinkAnchor: state.display.countdownArrivalDate
                 )
             } else {
-                Text(state.localAreaName)
-                    .font(AppFonts.flex(size: 12, weight: .bold))
+                Text(appFlex: state.localAreaName, size: 12, weight: .bold)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -325,8 +323,7 @@ struct EewHypocenterSummaryView: View {
 
     var body: some View {
         if let text = text {
-            Text(text)
-                .font(AppFonts.flex(size: size, weight: .bold))
+            Text(appFlex: text, size: size, weight: .bold)
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -368,8 +365,7 @@ struct EewStatusPill: View {
     var limited: Bool = false
 
     var body: some View {
-        Text(label)
-            .font(AppFonts.flex(size: compact ? 10 : 11, weight: .bold))
+        Text(appFlex: label, size: compact ? 10 : 11, weight: .bold)
             .foregroundStyle(.white)
             .padding(.horizontal, limited ? 3 : (compact ? 6 : 8))
             .padding(.vertical, compact ? 2 : 3)

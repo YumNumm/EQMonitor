@@ -19,6 +19,8 @@
 		184FB8BC5F4302620BDD2667 /* EarthquakeDisplayItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C983AB8FC2BFED453E240464 /* EarthquakeDisplayItemTests.swift */; };
 		2151DA831C4D53D6DDA591BA /* EQMonitorAPI in Frameworks */ = {isa = PBXBuildFile; productRef = 295B9FA31E1F0C562110F4A0 /* EQMonitorAPI */; };
 		249D6465025F226E74A29C18 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09B0693317F839417671E186 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf */; };
+		2A7F10A13F0B4C5E00A1B2C3 /* NotoSansJP-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2A7F10A33F0B4C5E00A1B2C3 /* NotoSansJP-Medium.ttf */; };
+		2A7F10A23F0B4C5E00A1B2C3 /* NotoSansJP-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2A7F10A43F0B4C5E00A1B2C3 /* NotoSansJP-Bold.ttf */; };
 		2709A8772F1FFFF400FBE962 /* LiveActivityUtil.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2709A8752F1FFFF400FBE962 /* LiveActivityUtil.xcframework */; settings = {ATTRIBUTES = (Required, ); }; };
 		2709A8782F20000D00FBE962 /* LiveActivityUtil.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2709A8752F1FFFF400FBE962 /* LiveActivityUtil.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		27145E293039D3F100C3DBAF /* EarthquakeDisplayItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62ACEBEF0EEEF36A8EC1B1B1 /* EarthquakeDisplayItem.swift */; };
@@ -275,6 +277,8 @@
 
 /* Begin PBXFileReference section */
 		09B0693317F839417671E186 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf"; path = "../assets/fonts/GoogleSansFlex/GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf"; sourceTree = "<group>"; };
+		2A7F10A33F0B4C5E00A1B2C3 /* NotoSansJP-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "NotoSansJP-Medium.ttf"; path = "../assets/fonts/NotoSansJP/NotoSansJP-Medium.ttf"; sourceTree = "<group>"; };
+		2A7F10A43F0B4C5E00A1B2C3 /* NotoSansJP-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "NotoSansJP-Bold.ttf"; path = "../assets/fonts/NotoSansJP/NotoSansJP-Bold.ttf"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		2709A8752F1FFFF400FBE962 /* LiveActivityUtil.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = LiveActivityUtil.xcframework; sourceTree = "<group>"; };
@@ -578,6 +582,8 @@
 			children = (
 				09B0693317F839417671E186 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf */,
 				61F759DEA69779A5080005D8 /* GoogleSansCode[MONO,wght].ttf */,
+				2A7F10A33F0B4C5E00A1B2C3 /* NotoSansJP-Medium.ttf */,
+				2A7F10A43F0B4C5E00A1B2C3 /* NotoSansJP-Bold.ttf */,
 			);
 			name = Fonts;
 			sourceTree = "<group>";
@@ -1081,6 +1087,8 @@
 				0B2B30E0935DA561969A279D /* jma_code_table.json in Resources */,
 				249D6465025F226E74A29C18 /* GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght].ttf in Resources */,
 				CE4199B16869AA473ED81368 /* GoogleSansCode[MONO,wght].ttf in Resources */,
+				2A7F10A13F0B4C5E00A1B2C3 /* NotoSansJP-Medium.ttf in Resources */,
+				2A7F10A23F0B4C5E00A1B2C3 /* NotoSansJP-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
