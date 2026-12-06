@@ -61,8 +61,7 @@ struct EewLocationNoticeView: View {
         case .weak: .black
         }
         let title = notice.title(areaName: areaName)
-        Text(title)
-            .font(AppFonts.flex(size: 14, weight: .heavy))
+        Text(appFlex: title, size: 14, weight: .heavy)
             .foregroundStyle(foreground)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -91,8 +90,7 @@ struct EewArrivalView: View {
     var body: some View {
         if let remaining = ArrivalCountdown.remaining(until: arrivalDate) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("到達まで")
-                    .font(AppFonts.flex(size: 10, weight: .bold))
+                Text(appFlex: "到達まで", size: 10, weight: .bold)
                     .foregroundStyle(.white.opacity(0.8))
                 ArrivalCountdownText(remaining: remaining, size: size, color: .white, alignment: .leading)
             }
@@ -108,8 +106,7 @@ struct EewLockScreenLocationView: View {
         HStack(alignment: .bottom, spacing: 6) {
             if state.display.showsImminentArrival {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.localAreaName)
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: state.localAreaName, size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -118,8 +115,7 @@ struct EewLockScreenLocationView: View {
             } else if state.display.localIntensity != nil,
                       let remaining = ArrivalCountdown.remaining(until: state.display.countdownArrivalDate) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(state.localAreaName)\n揺れ到達まで")
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: "\(state.localAreaName)\n揺れ到達まで", size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize()
                     ArrivalCountdownText(
@@ -129,8 +125,7 @@ struct EewLockScreenLocationView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(state.localAreaName + (state.display.locationNotice == .warning ? "に警報" : ""))
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: state.localAreaName + (state.display.locationNotice == .warning ? "に警報" : ""), size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
