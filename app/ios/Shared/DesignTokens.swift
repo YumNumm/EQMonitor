@@ -5,7 +5,7 @@
 //  アプリ本体のデザイントークンと同値の定義。変更時は両方更新すること。
 //  - 色: lib/core/designsystem/extensions/color_theme_extension.dart /
 //        text_color_theme_extension.dart / color_palette.dart
-//  - フォント: pubspec.yaml (GoogleSansFlex / GoogleSansCode)
+//  - フォント: pubspec.yaml (GoogleSansFlex / GoogleSansCode / NotoSansJP)
 //
 
 import SwiftUI
@@ -68,6 +68,8 @@ enum AppFonts {
         let resources = [
             "GoogleSansFlex[GRAD,ROND,opsz,slnt,wdth,wght]",
             "GoogleSansCode[MONO,wght]",
+            "NotoSansJP-Medium",
+            "NotoSansJP-Bold",
             "EQBlink",
             "EQBlinkHalf",
             "EQCountdown",
@@ -87,6 +89,31 @@ enum AppFonts {
     static func flex(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         registerIfNeeded()
         return .custom("Google Sans Flex", size: size).weight(weight)
+    }
+
+    /// `Text(appFlex:size:weight:)` が日本語に使う Noto Sans JP。アプリが同梱するのは Medium と Bold だけで、
+    /// Flutter は semibold 以上を Bold で描く。同梱していない拡張ではシステムの日本語フォントになる
+    static func notoSansJP(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        registerIfNeeded()
+        let isBold = [Font.Weight.semibold, .bold, .heavy, .black].contains(weight)
+        return .custom(isBold ? "NotoSansJP-Bold" : "NotoSansJP-Medium", size: size)
+    }
+
+    /// Google Sans Flex だけで組んだときの行の高さ
+    static func flexLineHeight(size: CGFloat) -> CGFloat {
+        registerIfNeeded()
+        let font = CTFontCreateWithName("Google Sans Flex" as CFString, size, nil)
+        return CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)
+    }
+
+    /// 仮名・漢字・和文の約物と全角形。Google Sans Flex に字形が無い範囲
+    static func isJapanese(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x3000...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0xFF00...0xFFEF:
+            true
+        default:
+            false
+        }
     }
 
     /// 1 秒おきの点滅用。偶数の数字が塗りつぶし、奇数の数字が空（`BlinkBlock` 専用）
@@ -111,5 +138,40 @@ enum AppFonts {
     static func code(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         registerIfNeeded()
         return .custom("Google Sans Code", size: size).weight(weight)
+    }
+}
+
+extension Text {
+    /// 日本語を Noto Sans JP、それ以外を Google Sans Flex で描く（アプリの EEW カードと同じ組み合わせ）。
+    /// `Font.custom` はフォールバック先を指定できず、カスケードリスト付きの `CTFont` は Live Activity の描画で無視される。
+    /// Noto Sans JP は行が高く、そのままでは Lock Screen の上限を超えるため、行の高さを固定できる iOS 26 以降に限る
+    init(appFlex string: String, size: CGFloat, weight: Font.Weight = .regular) {
+        guard #available(iOS 26.0, *) else {
+            self = Text(string).font(AppFonts.flex(size: size, weight: weight))
+            return
+        }
+        var attributed = AttributedString()
+        var run = ""
+        var runIsJapanese = false
+        func flush() {
+            guard !run.isEmpty else { return }
+            var part = AttributedString(run)
+            part.font = runIsJapanese
+                ? AppFonts.notoSansJP(size: size, weight: weight)
+                : AppFonts.flex(size: size, weight: weight)
+            attributed.append(part)
+            run = ""
+        }
+        for character in string {
+            let isJapanese = character.unicodeScalars.contains { AppFonts.isJapanese($0) }
+            if isJapanese != runIsJapanese {
+                flush()
+                runIsJapanese = isJapanese
+            }
+            run.append(character)
+        }
+        flush()
+        attributed.lineHeight = .exact(points: AppFonts.flexLineHeight(size: size))
+        self.init(attributed)
     }
 }

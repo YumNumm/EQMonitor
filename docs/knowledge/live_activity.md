@@ -30,6 +30,8 @@
   震度欠落を弱い揺れとみなさない。
 - Compact/Minimalの現在地震度は塗りつぶしあり、全国最大震度は塗りつぶしなし＋`MAX`。
   未発表でも`MAX -`の枠を維持する。
+- Lock Screenのヘッダーの全国最大震度は、アプリのEEWカードと同じく`MAX`の下に震度色のバッジを置く
+  （`EewMaximumIntensityBadge`）。Dynamic Islandとスモール表示は塗りつぶしなしのまま（`EewMaximumIntensityView`）。
 - 取消では残存する震源・M・深さ・震度・到達予想を抑止する。種別は`緊急地震速報`、
   見出しは取消を伝え、`(取消)`や「予想は無効です」の説明を加えない。
 - Expanded取消は不可視・アクセシビリティ対象外の最大震度枠で配置を維持し、左上記号を出さない。
@@ -133,6 +135,13 @@
 - 各表示の根元に`liveActivityFixedTypeSize()`を付け、Dynamic Typeに追従させない。
   `Font.custom(_:size:)`は既定で追従し、最大設定ではLock Screenが843ptになり中身が切り取られる
   （xxxLargeでも189pt）。上限160ptに余裕がないため、標準の大きさに固定する。
+- 日本語はアプリのEEWカードと同じNoto Sans JPで描く（`Text(appFlex:size:weight:)`）。日本語とそれ以外で文字列を分け、
+  Noto Sans JPとGoogle Sans Flexを別々に指定する。`Font.custom`はフォールバック先を指定できず、
+  カスケードリストを付けた`CTFont`はLive Activityの描画で無視され、システムの日本語フォントのままになる。
+  Noto Sans JPのMedium・BoldはWidgetExtensionにだけ同梱している（拡張が約11MB増える）。
+- Noto Sans JPは行が高く、そのまま使うとLock Screenが約2pt伸びて上限160ptを超える。
+  `AttributedString.lineHeight`でGoogle Sans Flexの行の高さに固定する。この指定はiOS 26以降だけで使えるため、
+  iOS 18以前はシステムの日本語フォントのままにしている。
 - 地色は外観に依らず黒か暗い赤。文字や記号に外観で変わる色（`eqTextSecondary`など）を使うと
   ライトモードで暗く沈む。Live Activity内は固定色にする。
 - Lock Screenは`activityBackgroundTint`に不透明色を渡しているため、壁紙の明るさの影響を受けない想定
@@ -152,8 +161,8 @@
 - 内訳は上下余白24pt＋ヘッダー62pt＋間隔＋本文。現在地欄は68ptあり、間隔6ptでちょうど160pt。
   `ImageRenderer`に`fixedSize(horizontal: false, vertical: true)`を付けて実高さを測る。
   `frame(maxHeight: 160)`での目視だけでは数ptの超過を見落とす。
-- ヘッダーの最大震度は高さ40ptの枠に固定する。1桁の震度はMAXを上へ積むぶん約9pt高く、
-  固定しないとヘッダーが伸びて全体が160ptを超える。
+- ヘッダーの最大震度は高さ40ptの枠に固定する。`MAX`と32ptのバッジを積むと枠より数pt高く、
+  固定しないとヘッダーが伸びて全体が160ptを超える。はみ出した分はヘッダーの上下の余白に収まる。
 - M・深さは空きがあるとき28pt（32ptは実機で大きすぎた）。警戒文を挟むとき（3行）と深発注意文と並ぶときは既定の大きさ。
   警戒文を挟む左列は間隔2ptで68ptに収める。
 
