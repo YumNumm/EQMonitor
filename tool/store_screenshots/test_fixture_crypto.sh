@@ -47,8 +47,8 @@ expect_failure "no fixtures" env STORE_SCREENSHOT_FIXTURE_DIR="$WORK/empty" \
 expect_failure "missing recipients" env STORE_SCREENSHOT_FIXTURE_DIR="$WORK/empty" \
   "$SCRIPT_DIR/encrypt_fixture.sh" "$WORK/noto.eqrp"
 
-if ! command -v sops >/dev/null; then
-  echo "SKIP: sops is not installed; setup_fixture_key.sh was not tested"
+if ! command -v fnox >/dev/null; then
+  echo "SKIP: fnox is not installed; setup_fixture_key.sh was not tested"
   echo "OK"
   exit 0
 fi
@@ -59,19 +59,26 @@ git -C "$repo" init -q
 cp "$SCRIPT_DIR"/{setup_fixture_key,encrypt_fixture,decrypt_fixtures}.sh "$repo/tool/store_screenshots/"
 age-keygen -o "$repo/.config/age/age.txt" 2>/dev/null
 repo_recipient="$(age-keygen -y "$repo/.config/age/age.txt")"
-printf '{"EXISTING":"value"}\n' >"$repo/plain.json"
-sops encrypt --age "$repo_recipient" --input-type json --output-type json "$repo/plain.json" >"$repo/.env.json"
-export SOPS_AGE_KEY_FILE="$repo/.config/age/age.txt"
+cat >"$repo/fnox.toml" <<TOML
+root = true
+default_provider = "age"
+
+[providers.age]
+type = "age"
+recipients = ["$repo_recipient"]
+TOML
+export FNOX_AGE_KEY_FILE="$repo/.config/age/age.txt"
+(cd "$repo" && printf 'value' | fnox set EXISTING)
 
 (cd "$repo" && tool/store_screenshots/setup_fixture_key.sh >/dev/null)
-fixture_key="$(sops decrypt --extract '["STORE_SCREENSHOT_FIXTURE_AGE_KEY"]' "$repo/.env.json")"
-[[ "$(sops decrypt --extract '["EXISTING"]' "$repo/.env.json")" == value ]]
+fixture_key="$(cd "$repo" && fnox get STORE_SCREENSHOT_FIXTURE_AGE_KEY)"
+[[ "$(cd "$repo" && fnox get EXISTING)" == value ]]
 [[ "$(age-keygen -y <<<"$fixture_key")" == "$(cat "$repo/tool/store_screenshots/fixtures/recipients.txt")" ]]
 expect_failure "setup twice without --rotate" bash -c "cd '$repo' && tool/store_screenshots/setup_fixture_key.sh"
 
 (cd "$repo" && tool/store_screenshots/encrypt_fixture.sh "$WORK/noto.eqrp" >/dev/null)
 (cd "$repo" && tool/store_screenshots/setup_fixture_key.sh --rotate >/dev/null)
-rotated_key="$(sops decrypt --extract '["STORE_SCREENSHOT_FIXTURE_AGE_KEY"]' "$repo/.env.json")"
+rotated_key="$(cd "$repo" && fnox get STORE_SCREENSHOT_FIXTURE_AGE_KEY)"
 [[ "$rotated_key" != "$fixture_key" ]]
 STORE_SCREENSHOT_FIXTURE_DIR="$repo/tool/store_screenshots/fixtures" STORE_SCREENSHOT_FIXTURE_AGE_KEY="$rotated_key" \
   "$SCRIPT_DIR/decrypt_fixtures.sh" "$WORK/rotated" >/dev/null
