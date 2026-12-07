@@ -161,8 +161,7 @@ struct EewImminentArrivalText: View {
     var twoLines = false
 
     var body: some View {
-        Text(twoLines ? "すぐに\n到達" : EewDisplay.imminentArrivalTitle)
-            .font(AppFonts.flex(size: size, weight: .heavy))
+        Text(appFlex: twoLines ? "すぐに\n到達" : EewDisplay.imminentArrivalTitle, size: size, weight: .heavy)
             .foregroundStyle(.white)
             .multilineTextAlignment(.trailing)
             .fixedSize()
