@@ -16,16 +16,16 @@
 
 - ライセンス上リポジトリで公開できないファイル（Apple の端末フレーム、壁紙、強震モニタ画像を含む EQRP）は
   age で暗号化して `tool/store_screenshots/fixtures/*.age` に置く。平文は同ディレクトリの `.gitignore` で除外する。
-- 公開鍵は `fixtures/recipients.txt`、秘密鍵は SOPS の `.env.json` の `STORE_SCREENSHOT_FIXTURE_AGE_KEY`。
+- 公開鍵は `fixtures/recipients.txt`、秘密鍵は fnox の `fnox.toml` の `STORE_SCREENSHOT_FIXTURE_AGE_KEY`。
   暗号化は公開鍵だけで行えるため、秘密鍵を持たない人も fixture を追加できる。
-- CI は `AGE_KEY` → `.env.json` → `mise env` で秘密鍵を得て、`decrypt_fixtures.sh` が標準入力経由で age に渡す。鍵をファイルに書かない。
+- CI は `scripts/ci/export_fnox_secrets.sh`（Workload Identity → Cloud KMS → `fnox.toml`）で秘密鍵を得て、`decrypt_fixtures.sh` が標準入力経由で age に渡す。鍵をファイルに書かない。
 
 ```sh
-# 初回のみ。鍵を生成し .env.json と recipients.txt を更新する（--rotate で鍵交換と再暗号化）
+# 初回のみ。鍵を生成し fnox.toml と recipients.txt を更新する（--rotate で鍵交換と再暗号化）
 mise exec -- tool/store_screenshots/setup_fixture_key.sh
 # fixture 名は小文字英数と . _ - のみ
 mise exec -- tool/store_screenshots/encrypt_fixture.sh <path>/noto.eqrp noto_peninsula_2024.eqrp
-mise exec -- tool/store_screenshots/decrypt_fixtures.sh build/store_screenshots/fixtures
+mise exec -- fnox exec -- tool/store_screenshots/decrypt_fixtures.sh build/store_screenshots/fixtures
 ```
 
 | fixture 名 | 用途 |

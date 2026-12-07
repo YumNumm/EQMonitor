@@ -27,7 +27,7 @@ if [[ ${#encrypted[@]} -eq 0 ]]; then
   exit 1
 fi
 if [[ -z "${!KEY_NAME:-}" ]]; then
-  echo "error: $KEY_NAME is not set. Run through 'mise exec --' so .env.json is decrypted." >&2
+  echo "error: $KEY_NAME is not set. Run through 'mise exec -- fnox exec --' so fnox.toml is decrypted." >&2
   exit 1
 fi
 

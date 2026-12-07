@@ -31,7 +31,7 @@ ghalint = "1.5.6"
 "github:jdx/jactionlint" = "2.6.0"
 gitleaks = "latest"
 age = "latest"
-sops = "latest"
+fnox = "latest"
 flutter = "3.50.1-stable"
 "github:rorkai/App-Store-Connect-CLI" = { version = "latest", rename_exe = "asc" }
 
