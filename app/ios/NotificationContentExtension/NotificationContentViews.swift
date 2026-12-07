@@ -83,12 +83,20 @@ extension NotificationMapContent {
         if let coordinates = earthquake.hypocenter?.coordinates {
             hypocenter = GeoPoint(longitude: coordinates.longitude, latitude: coordinates.latitude)
         }
+        // 弱い揺れは遠くまで広がる。最大震度に近い区域と震源へ寄せる。
+        let cases = IntensityValue.allCases
+        if let strongest = fills.values.max(), let index = cases.firstIndex(of: strongest) {
+            let threshold = cases[max(0, index - NotificationMapStyle.focusIntensitySpan)]
+            focusCodes = Set(fills.filter { $0.value >= threshold }.keys)
+        }
     }
 }
 
 enum NotificationContentStyle {
     static let cornerRadius: CGFloat = 16
     static let mapAspectRatio: CGFloat = 1.5
+    static let eewPlaceholderHeight: CGFloat = 104
+    static let earthquakePlaceholderHeight: CGFloat = 84
 }
 
 struct NotificationContentView: View {
@@ -126,7 +134,14 @@ struct NotificationContentBody: View {
                 EarthquakeSummaryView(earthquake: earthquake)
                 map(NotificationMapContent(earthquake: earthquake))
             case .none:
-                EmptyView()
+                if let kind = payload?.kind, payload?.eventId != nil {
+                    shape
+                        .fill(kind == .eew ? Color.black : EarthquakeSummaryStyle.surface)
+                        .frame(height: kind == .eew
+                            ? NotificationContentStyle.eewPlaceholderHeight
+                            : NotificationContentStyle.earthquakePlaceholderHeight)
+                    map(NotificationMapContent())
+                }
             }
             if let payload {
                 NotificationTextView(payload: payload)

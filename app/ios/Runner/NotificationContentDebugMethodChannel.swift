@@ -30,6 +30,8 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
               let kind = arguments["kind"] as? String,
               Self.category(forKind: kind) != nil,
               let eventId = arguments["eventId"] as? String,
+              let title = arguments["title"] as? String,
+              let body = arguments["body"] as? String,
               let stepCount = arguments["stepCount"] as? Int, stepCount > 0,
               let firstDelay = arguments["firstDelaySeconds"] as? Double, firstDelay >= 1,
               let interval = arguments["intervalSeconds"] as? Double, interval >= 1
@@ -40,6 +42,8 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
         Self.schedule(
             kind: kind,
             eventId: eventId,
+            title: title,
+            body: body,
             stepCount: stepCount,
             firstDelay: firstDelay,
             interval: interval
@@ -61,6 +65,8 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
     static func schedule(
         kind: String,
         eventId: String,
+        title: String,
+        body: String,
         stepCount: Int,
         firstDelay: TimeInterval,
         interval: TimeInterval,
@@ -79,8 +85,8 @@ final class NotificationContentDebugMethodChannel: NSObject, FlutterPlugin {
                 return
             }
             let content = UNMutableNotificationContent()
-            content.title = "【デバッグ】\(kind == "EEW" ? "緊急地震速報" : "地震情報")"
-            content.body = "長押しで展開表示を確認できます（eventId: \(eventId)）"
+            content.title = title
+            content.body = body
             content.sound = .default
             content.categoryIdentifier = category
             content.threadIdentifier = "\(category):\(eventId)"

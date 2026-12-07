@@ -35,6 +35,9 @@ final class NotificationContentModel: ObservableObject {
             clockOffset = 0
         }
         self.payload = payload
+        if payload.kind == .eew {
+            DispatchQueue.global(qos: .userInitiated).async { _ = TravelTimeTable.bundled }
+        }
         refresh()
         startRealtimeIfNeeded()
     }

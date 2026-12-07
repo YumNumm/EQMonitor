@@ -1,5 +1,7 @@
 import 'package:eqmonitor/feature/settings/children/config/debug/notification_content/data/data_source/notification_content_debug_data_source.dart';
+import 'package:dio/dio.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/notification_content/data/model/debug_notification_content_kind.dart';
+import 'package:eqmonitor/feature/settings/children/config/debug/notification_content/data/repository/debug_notification_content_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,20 +32,21 @@ class const DebugNotificationContentAction() {
       return;
     }
     try {
-      await ref
-          .read(notificationContentDebugDataSourceProvider)
-          .schedule(
-            kind: kind,
-            eventId: trimmed,
-            firstDelay: firstDelay,
-            interval: interval,
-          );
+      final repository = await ref.read(
+        debugNotificationContentRepositoryProvider.future,
+      );
+      await repository.schedule(
+        kind: kind,
+        eventId: trimmed,
+        firstDelay: firstDelay,
+        interval: interval,
+      );
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            '${firstDelay.inSeconds}秒後に通知を届けます。ホーム画面へ戻って通知を長押ししてください',
-          ),
-        ),
+        SnackBar(content: Text('${firstDelay.inSeconds}秒後に通知を送信します。')),
+      );
+    } on DioException catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('地震の情報を取得できませんでした: ${e.message}')),
       );
     } on NotificationContentDebugException catch (e) {
       messenger.showSnackBar(
@@ -58,9 +61,10 @@ class const DebugNotificationContentAction() {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final count = await ref
-          .read(notificationContentDebugDataSourceProvider)
-          .cancel();
+      final repository = await ref.read(
+        debugNotificationContentRepositoryProvider.future,
+      );
+      final count = await repository.cancel();
       messenger.showSnackBar(
         SnackBar(content: Text('予約中の通知を$count件取り消しました')),
       );
