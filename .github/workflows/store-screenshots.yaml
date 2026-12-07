@@ -59,7 +59,7 @@ jobs:
         run: cp mise.local.toml.example mise.local.toml
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
@@ -176,7 +176,7 @@ jobs:
         run: cp mise.local.toml.example mise.local.toml
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
@@ -324,7 +324,7 @@ jobs:
         run: cp mise.local.toml.example mise.local.toml
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
