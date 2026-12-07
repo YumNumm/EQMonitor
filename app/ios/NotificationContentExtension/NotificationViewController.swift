@@ -23,12 +23,9 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
             hosting.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
         hosting.didMove(toParent: self)
-        // objectWillChange は値が変わる前に届く。SwiftUI が新しい内容を反映してから測り直す。
         cancellable = model.objectWillChange
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                DispatchQueue.main.async { self?.remeasure() }
-            }
+            .sink { [weak self] _ in self?.updateContentSize() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -43,12 +40,6 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
     func didReceive(_ notification: UNNotification) {
         model.receive(NotificationPayload(content: notification.request.content))
-    }
-
-    private func remeasure() {
-        hosting.view.setNeedsLayout()
-        hosting.view.layoutIfNeeded()
-        updateContentSize()
     }
 
     // 地図は固有の大きさを持たないため、幅を与えて高さを測る。
