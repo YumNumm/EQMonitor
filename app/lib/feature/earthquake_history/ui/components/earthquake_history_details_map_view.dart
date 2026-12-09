@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/core/component/error/error_card.dart';
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:eqmonitor/core/component/sheet/app_sheet_route.dart';
@@ -52,12 +53,10 @@ import 'package:eqmonitor/feature/map/data/notifier/map_configuration_notifier.d
 import 'package:eqmonitor/feature/map/data/provider/map_style_util.dart';
 import 'package:eqmonitor/feature/map/ui/map_operation_queue_scope.dart';
 import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
-import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/map/data/model/map_camera_bounds.dart';
 import 'package:eqmonitor/feature/map/data/model/map_camera_bounds_fit_result.dart';
 import 'package:eqmonitor/feature/map/data/provider/map_focus_bounds_debug_provider.dart';
 import 'package:eqmonitor/feature/map/ui/map_focus_bounds_debug_layer.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -108,14 +107,6 @@ class const EarthquakeHistoryDetailsMapView({
   }
 }
 
-/// 地震履歴地図画面でデバッグ操作を表示するか判定する。
-class const EarthquakeHistoryDebuggerVisibility() {
-  bool shouldShow({
-    required bool isDebugBuild,
-    required AsyncValue<bool> debugPreference,
-  }) => debugPreference.value ?? isDebugBuild;
-}
-
 class const _MapContent({
   required final String styleString,
   required final JmaMap_JmaMapData? regionMap,
@@ -150,10 +141,7 @@ class const _MapContent({
         (v) => v.value?.map ?? const HomeMapSettings(),
       ),
     );
-    final isDebugger = const EarthquakeHistoryDebuggerVisibility().shouldShow(
-      isDebugBuild: kDebugMode,
-      debugPreference: ref.watch(debugProvider),
-    );
+    final isDebugger = ref.watch(isDebugMenuAvailableProvider);
     final mapController = useState<MapController?>(null);
     final isFocusBoundsDebugEnabled = ref.watch(
       isMapFocusBoundsDebugEnabledProvider,

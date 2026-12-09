@@ -10,8 +10,7 @@ import 'package:eqmonitor/core/theme/model/app_theme.dart';
 import 'package:eqmonitor/feature/auth/ui/page/debug_auth_page.dart';
 import 'package:eqmonitor/feature/beta_testing/ui/page/beta_testing_warning_page.dart';
 import 'package:eqmonitor/feature/changelog/ui/page/changelog_page.dart';
-import 'package:eqmonitor/feature/debug/data/model/debug_access_level.dart';
-import 'package:eqmonitor/feature/debug/data/provider/debug_access_level_provider.dart';
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/devices/ui/page/debug_device_settings_page.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_activity_query.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_parameter.dart';
@@ -113,7 +112,7 @@ GoRouter goRouter(Ref ref) => GoRouter(
     final isOnboardingCompleted =
         ref.read(onboardingCompletedProvider).value ?? false;
     final debugRouteRedirect = DebugMenuRouteGuard.redirect(
-      accessLevel: ref.read(debugAccessLevelProvider),
+      isDebugMenuAvailable: ref.read(isDebugMenuAvailableProvider),
       matchedLocation: state.matchedLocation,
       isOnboardingCompleted: isOnboardingCompleted,
     );
@@ -541,41 +540,21 @@ class const DebugRoute()
 
 final class const DebugMenuRouteGuard() {
   static String? redirect({
-    required DebugAccessLevel accessLevel,
+    required bool isDebugMenuAvailable,
     required String matchedLocation,
     required bool isOnboardingCompleted,
   }) {
-    if (accessLevel == DebugAccessLevel.none &&
-        matchedLocation.startsWith(const DebugRoute().location)) {
-      return const HomeRoute().location;
-    }
-    if (accessLevel == DebugAccessLevel.full) {
+    if (isDebugMenuAvailable) {
       return null;
     }
-    final isAdminOnly =
+    final isDebugOnly =
         [
+          const DebugRoute().location,
           const TalkerRoute().location,
-          const HttpApiEndpointSelectorRoute().location,
-          const DebugAuthRoute().location,
-          const DebugAppGroupRoute().location,
-          const DebugSharedPreferencesRoute().location,
-          const DebugSecureStorageRoute().location,
-          const DebugHttpCacheRoute().location,
-          const DebugWebSocketRoute().location,
-          const DebugNavigationRoute().location,
-          const DebugDeviceSettingsRoute().location,
-          const DebugNotificationWebhookRoute().location,
-          const DebugDeviceAdminRoute().location,
-          const DebugEarthquakeArchiveListRoute().location,
         ].any(matchedLocation.startsWith) ||
         (isOnboardingCompleted &&
             matchedLocation.startsWith(const OnboardingRoute().location));
-    if (!isAdminOnly) {
-      return null;
-    }
-    return accessLevel == DebugAccessLevel.none
-        ? const HomeRoute().location
-        : const DebugRoute().location;
+    return isDebugOnly ? const HomeRoute().location : null;
   }
 }
 

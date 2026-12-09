@@ -1,6 +1,5 @@
 import 'package:eqmonitor/core/router/router.dart';
 import 'package:eqmonitor/feature/auth/ui/page/debug_auth_page.dart';
-import 'package:eqmonitor/feature/debug/data/model/debug_access_level.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +21,7 @@ void main() {
   test('Debugメニュー利用不可時はNative認証デバッグルートをHomeへ戻す', () {
     expect(
       DebugMenuRouteGuard.redirect(
-        accessLevel: DebugAccessLevel.none,
+        isDebugMenuAvailable: false,
         matchedLocation: '/settings/debug/auth',
         isOnboardingCompleted: true,
       ),
@@ -30,21 +29,21 @@ void main() {
     );
   });
 
-  test('制限付きの利用時はNative認証デバッグルートをDebugメニューへ戻す', () {
+  test('Debugメニュー利用不可時はログルートをHomeへ戻す', () {
     expect(
       DebugMenuRouteGuard.redirect(
-        accessLevel: DebugAccessLevel.restricted,
-        matchedLocation: '/settings/debug/auth',
+        isDebugMenuAvailable: false,
+        matchedLocation: '/talker',
         isOnboardingCompleted: true,
       ),
-      '/settings/debug',
+      '/',
     );
   });
 
   test('Admin の利用時はNative認証デバッグルートを許可する', () {
     expect(
       DebugMenuRouteGuard.redirect(
-        accessLevel: DebugAccessLevel.full,
+        isDebugMenuAvailable: true,
         matchedLocation: '/settings/debug/auth',
         isOnboardingCompleted: true,
       ),

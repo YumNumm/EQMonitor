@@ -2,8 +2,7 @@ import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/util/byte_size_formatter.dart';
 import 'package:eqmonitor/core/util/date_time_format.dart';
-import 'package:eqmonitor/feature/debug/data/model/debug_access_level.dart';
-import 'package:eqmonitor/feature/debug/data/provider/debug_access_level_provider.dart';
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/action/replay_library_action.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/logic/replay_library_browser.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/model/replay_library_folder.dart';
@@ -335,8 +334,7 @@ class const _FileTile({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final action = ref.watch(replayLibraryActionProvider);
-    final canExport =
-        ref.watch(debugAccessLevelProvider) == DebugAccessLevel.full;
+    final canExport = ref.watch(isDebugMenuAvailableProvider);
     return ListTile(
       leading: isSelecting
           ? Checkbox(value: isSelected, onChanged: (_) => onToggle())

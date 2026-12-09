@@ -51,4 +51,4 @@ final class IsDebugMenuAvailableProvider
 }
 
 String _$isDebugMenuAvailableHash() =>
-    r'fa6a340d9ef3294e2d35522c5df4cc3eedd6dbf3';
+    r'8cfac17a0b103010a2b4c0792f1f1fbf7a7ecb51';

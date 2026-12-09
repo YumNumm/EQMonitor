@@ -1,7 +1,6 @@
 import 'package:eqmonitor/core/router/router.dart';
 import 'package:eqmonitor/core/util/haptic.dart';
-import 'package:eqmonitor/feature/debug/data/model/debug_access_level.dart';
-import 'package:eqmonitor/feature/debug/data/provider/debug_access_level_provider.dart';
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/logic/replay_library_browser.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/model/replay_file_exception.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/model/replay_library_exception.dart';
@@ -247,7 +246,7 @@ class const ReplayLibraryAction() {
     BuildContext context, {
     required SavedReplayFile file,
   }) async {
-    if (ref.read(debugAccessLevelProvider) != DebugAccessLevel.full) {
+    if (!ref.read(isDebugMenuAvailableProvider)) {
       return;
     }
     final box = context.findRenderObject();

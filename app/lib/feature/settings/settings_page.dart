@@ -17,7 +17,6 @@ import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_pr
 import 'package:eqmonitor/feature/settings/component/settings_section_header.dart';
 import 'package:eqmonitor/feature/settings/data/action/settings_app_icon_action.dart';
 import 'package:eqmonitor/feature/settings/data/contact/contact_action.dart';
-import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/subscription/data/provider/is_pro_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -31,7 +30,6 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isPro = ref.watch(isProProvider);
-    final isDebugEnabled = ref.watch(debugProvider).value;
     final isDebugMenuAvailable = ref.watch(isDebugMenuAvailableProvider);
     final buildConfig = ref.watch(buildConfigProvider);
     final isDeveloperUiEnabled = buildConfig.isDeveloperUiEnabled;
@@ -236,16 +234,15 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
                   ),
                 ],
                 if (isDebugMenuAvailable) ...[
-                  if (isDebugEnabled ?? false)
-                    Center(
-                      child: Text(
-                        'Debug Mode✌️',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: context.designSystem.colorTheme.onSurface
-                              .withValues(alpha: 0.8),
-                        ),
+                  Center(
+                    child: Text(
+                      'Debug Mode✌️',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: context.designSystem.colorTheme.onSurface
+                            .withValues(alpha: 0.8),
                       ),
                     ),
+                  ),
                   const Divider(),
                   M3ESegmentedColumn(
                     padding: EdgeInsets.zero,

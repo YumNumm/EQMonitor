@@ -1,4 +1,5 @@
 import 'package:core/core.dart' show Date;
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/core/component/chip/datasource_filter_chip.dart';
 import 'package:eqmonitor/core/component/chip/date_range_filter_chip.dart';
 import 'package:eqmonitor/core/component/chip/depth_filter_chip.dart';
@@ -16,7 +17,6 @@ import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_parameter.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/earthquake_history_parameter_x.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/provider/region_name_resolver.dart';
-import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,7 +43,7 @@ class const _FilterChipBar({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spacing = context.designSystem.spacing;
-    final isDebugEnabled = ref.watch(debugProvider).value ?? false;
+    final isDebugEnabled = ref.watch(isDebugMenuAvailableProvider);
 
     // 地域絞り込み中かどうか
     final isRegionFiltered = parameter is! EarthquakeHistoryParameterAll;

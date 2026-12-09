@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:collection/collection.dart';
 import 'package:eqmonitor/core/component/error/error_card.dart';
@@ -36,7 +37,6 @@ import 'package:eqmonitor/feature/map/data/model/map_configuration.dart';
 import 'package:eqmonitor/feature/map/data/notifier/map_configuration_notifier.dart';
 import 'package:eqmonitor/feature/map/ui/map_operation_queue_scope.dart';
 import 'package:eqmonitor/feature/map/ui/maplibre_event_provider.dart';
-import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/shake_detection/data/provider/shake_detection_merge_provider.dart';
 import 'package:eqmonitor/feature/eew/data/logic/eew_region_forecast_resolver.dart';
 import 'package:eqmonitor/feature/home/data/model/home_map_selection.dart';
@@ -329,7 +329,7 @@ class const _MapHeader() extends ConsumerWidget {
       ],
     );
 
-    final isDebug = ref.watch(debugProvider).value ?? false;
+    final isDebug = ref.watch(isDebugMenuAvailableProvider);
     final isRealtimeFocusActive = ref.watch(
       homeMapCameraStateProvider.select((state) => state.isRealtimeFocusActive),
     );
