@@ -677,13 +677,24 @@ jobs:
             BUILD_ID=$(jq -er '.buildId' uploaded-build.json)
             asc builds info --build-id "$BUILD_ID" --output json > processed-build.json
             jq -e '.data.attributes.processingState == "VALID" and .data.attributes.expired == false' processed-build.json
-            for attempt in $(seq 1 60); do
+            asc builds update --build-id "$BUILD_ID" --uses-non-exempt-encryption=false
+            asc testflight groups list --app "$ASC_APP_ID" --internal --output json > app-internal-groups.json
+            INTERNAL_GROUP_IDS=$(jq -er '[.data[].id] | join(",")' app-internal-groups.json)
+            if [ -n "$INTERNAL_GROUP_IDS" ]; then
+              asc builds add-groups --build-id "$BUILD_ID" --group "$INTERNAL_GROUP_IDS" --output json
+            fi
+            for attempt in $(seq 1 120); do
               asc testflight distribution view --build-id "$BUILD_ID" --output json > internal-distribution.json
-              if jq -e 'any(.data[]; .attributes.internalBuildState == "IN_BETA_TESTING")' internal-distribution.json > /dev/null; then
+              if jq -e 'any(.data[]; .attributes.internalBuildState == "IN_BETA_TESTING" or .attributes.internalBuildState == "READY_FOR_BETA_TESTING")' internal-distribution.json > /dev/null; then
                 break
               fi
-              if [ "$attempt" -eq 60 ]; then
+              asc testflight groups list --build-id "$BUILD_ID" --internal --output json > internal-groups.json
+              if jq -e '.complete == true and .groupCount > 0' internal-groups.json > /dev/null; then
+                break
+              fi
+              if [ "$attempt" -eq 120 ]; then
                 cat internal-distribution.json
+                cat internal-groups.json
                 echo "Internal TestFlight distribution did not become available" >&2
                 exit 1
               fi
