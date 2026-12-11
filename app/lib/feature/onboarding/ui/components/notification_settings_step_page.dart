@@ -123,7 +123,9 @@ class const _NewUserNotificationSettingsStepPage({
       if (preset == NotificationPreset.custom) {
         await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
-            builder: (_) => const _OnboardingCustomSettingsWrapper(),
+            builder: (routeContext) => NotificationSettingsPage(
+              onComplete: () => Navigator.of(routeContext).pop(),
+            ),
           ),
         );
         if (context.mounted) {
@@ -188,12 +190,5 @@ class const _NewUserNotificationSettingsStepPage({
         ),
       ),
     );
-  }
-}
-
-class const _OnboardingCustomSettingsWrapper() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return const NotificationSettingsPage();
   }
 }
