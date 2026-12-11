@@ -128,25 +128,20 @@ GoRouter goRouter(Ref ref) => GoRouter(
       return const HomeRoute().location;
     }
 
-    if (!isOnboardingCompleted) {
-      final allowedDuringOnboarding =
-          [
-            const OnboardingRoute().location,
-            const TermOfServiceRoute().location,
-            const PrivacyPolicyRoute().location,
-            const LicenseRoute().location,
-          ].contains(state.matchedLocation) ||
-          state.matchedLocation == '/onboarding/web-view' ||
-          state.matchedLocation.startsWith(const DebugRoute().location);
-      if (allowedDuringOnboarding) {
-        return null;
-      } else {
-        return const OnboardingRoute().location;
-      }
+    if (!isOnboardingCompleted &&
+        !OnboardingRouteGuard.isAllowed(state.matchedLocation)) {
+      return const OnboardingRoute().location;
     }
 
     return null;
   },
+  // push を redirect で /onboarding へ送ると、初期状態のオンボーディングが積まれて
+  // 進捗が失われるため、オンボーディング中の遷移はその場で止める。
+  onEnter: (context, current, next, router) => OnboardingRouteGuard.onEnter(
+    isOnboardingCompleted: ref.read(onboardingCompletedProvider).value ?? false,
+    currentLocation: current.matchedLocation,
+    nextLocation: next.matchedLocation,
+  ),
   observers: [
     _NavigatorObserver(talker),
     FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
@@ -555,6 +550,35 @@ final class const DebugMenuRouteGuard() {
         (isOnboardingCompleted &&
             matchedLocation.startsWith(const OnboardingRoute().location));
     return isDebugOnly ? const HomeRoute().location : null;
+  }
+}
+
+final class const OnboardingRouteGuard() {
+  static bool isAllowed(String matchedLocation) =>
+      [
+        const OnboardingRoute().location,
+        '/onboarding/web-view',
+        const TermOfServiceRoute().location,
+        const PrivacyPolicyRoute().location,
+        const LicenseRoute().location,
+        const RegionSelectionRoute().location,
+        const NotificationHistoryRoute().location,
+        const TestNotificationRoute().location,
+        const PaywallRoute().location,
+      ].contains(matchedLocation) ||
+      matchedLocation.startsWith(const DebugRoute().location);
+
+  static OnEnterResult onEnter({
+    required bool isOnboardingCompleted,
+    required String currentLocation,
+    required String nextLocation,
+  }) {
+    if (isOnboardingCompleted ||
+        isAllowed(nextLocation) ||
+        !isAllowed(currentLocation)) {
+      return const Allow();
+    }
+    return const Block.stop();
   }
 }
 
