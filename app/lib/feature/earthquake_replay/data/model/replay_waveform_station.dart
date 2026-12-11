@@ -9,6 +9,6 @@ abstract class ReplayWaveformStation with _$ReplayWaveformStation {
     required String stationCode,
     required double latitude,
     required double longitude,
-    required RealtimeIntensitySeries intensities,
+    required RealtimeIntensitySeries? intensities,
   }) = _ReplayWaveformStation;
 }

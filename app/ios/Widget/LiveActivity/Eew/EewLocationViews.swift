@@ -44,6 +44,7 @@ struct EewAlertBlinkHighlight: ViewModifier {
 @available(iOS 16.1, *)
 struct EewLocationNoticeView: View {
     let notice: EewLocationNotice
+    let areaName: String
     let intensity: IntensityValue?
     /// 点滅を到達カウントダウンの秒にそろえるための時刻
     var blinkAnchor: Date?
@@ -59,8 +60,8 @@ struct EewLocationNoticeView: View {
         case .forecast: intensity?.textColor ?? .white
         case .weak: .black
         }
-        Text(notice.title)
-            .font(AppFonts.flex(size: 14, weight: .heavy))
+        let title = notice.title(areaName: areaName)
+        Text(appFlex: title, size: 14, weight: .heavy)
             .foregroundStyle(foreground)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -77,7 +78,7 @@ struct EewLocationNoticeView: View {
                     ContainerRelativeShape().fill(background)
                 }
             }
-            .accessibilityLabel(notice == .warning ? "現在地は緊急地震速報の警報対象地域です" : notice.title)
+            .accessibilityLabel(notice == .warning ? "現在地は緊急地震速報の警報対象地域です" : title)
     }
 }
 
@@ -89,8 +90,7 @@ struct EewArrivalView: View {
     var body: some View {
         if let remaining = ArrivalCountdown.remaining(until: arrivalDate) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("到達まで")
-                    .font(AppFonts.flex(size: 10, weight: .bold))
+                Text(appFlex: "到達まで", size: 10, weight: .bold)
                     .foregroundStyle(.white.opacity(0.8))
                 ArrivalCountdownText(remaining: remaining, size: size, color: .white, alignment: .leading)
             }
@@ -106,17 +106,16 @@ struct EewLockScreenLocationView: View {
         HStack(alignment: .bottom, spacing: 6) {
             if state.display.showsImminentArrival {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("現在地")
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: state.localAreaName, size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     EewImminentArrivalText(size: 16)
                 }
             } else if state.display.localIntensity != nil,
                       let remaining = ArrivalCountdown.remaining(until: state.display.countdownArrivalDate) {
-                // 予想震度と到達予想がそろうときは地名を省き、カウントダウンを大きく見せる
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("現在地\n揺れ到達まで")
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: "\(state.localAreaName)\n揺れ到達まで", size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize()
                     ArrivalCountdownText(
@@ -126,18 +125,11 @@ struct EewLockScreenLocationView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(state.display.locationNotice == .warning ? "現在地に警報" : "現在地")
-                            .font(AppFonts.flex(size: 10, weight: .bold))
-                            .foregroundStyle(.white.opacity(0.8))
-                        if let regionName = state.location?.displayRegionName, !regionName.isEmpty {
-                            Text(regionName)
-                                .font(AppFonts.flex(size: 10, weight: .heavy))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.8)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+                    Text(appFlex: state.localAreaName + (state.display.locationNotice == .warning ? "に警報" : ""), size: 10, weight: .bold)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let arrivalDate = state.display.countdownArrivalDate {
                         EewArrivalView(arrivalDate: arrivalDate, size: 18)
                     }

@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 FIXTURE_DIR="$ROOT/tool/store_screenshots/fixtures"
 RECIPIENTS="$FIXTURE_DIR/recipients.txt"
-ENV_FILE="$ROOT/.env.json"
+ENV_FILE="$ROOT/fnox.toml"
 KEY_NAME=STORE_SCREENSHOT_FIXTURE_AGE_KEY
 
 rotate=false
@@ -17,16 +17,12 @@ case "${1:-}" in
     ;;
 esac
 
-for command in age age-keygen sops; do
+for command in age age-keygen fnox; do
   if ! command -v "$command" >/dev/null; then
     echo "error: $command is required. Run through 'mise exec --'." >&2
     exit 1
   fi
 done
-if [[ -z "${SOPS_AGE_KEY_FILE:-}" || ! -s "$SOPS_AGE_KEY_FILE" ]]; then
-  echo "error: SOPS_AGE_KEY_FILE does not point to the repository age key. Run through 'mise exec --'." >&2
-  exit 1
-fi
 shopt -s nullglob
 encrypted=("$FIXTURE_DIR"/*.age)
 if [[ "$rotate" == false && (-s "$RECIPIENTS" || ${#encrypted[@]} -gt 0) ]]; then
@@ -39,14 +35,14 @@ trap 'rm -rf "$work_dir"' EXIT
 chmod 700 "$work_dir"
 
 if [[ ${#encrypted[@]} -gt 0 ]]; then
-  STORE_SCREENSHOT_FIXTURE_AGE_KEY="$(sops decrypt --extract "[\"$KEY_NAME\"]" "$ENV_FILE")" \
+  STORE_SCREENSHOT_FIXTURE_AGE_KEY="$(cd "$ROOT" && fnox get "$KEY_NAME")" \
     STORE_SCREENSHOT_FIXTURE_DIR="$FIXTURE_DIR" \
     "$ROOT/tool/store_screenshots/decrypt_fixtures.sh" "$work_dir/plain"
 fi
 
 secret="$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-')"
 public="$(age-keygen -y <<<"$secret")"
-printf '"%s"' "$secret" | sops set --value-stdin "$ENV_FILE" "[\"$KEY_NAME\"]"
+printf '%s' "$secret" | (cd "$ROOT" && fnox set "$KEY_NAME")
 mkdir -p "$FIXTURE_DIR"
 printf '%s\n' "$public" >"$RECIPIENTS"
 

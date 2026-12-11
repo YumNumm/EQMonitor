@@ -11,8 +11,6 @@ import 'package:eqmonitor/core/provider/environment/environment.dart';
 import 'package:eqmonitor/core/provider/estimated_intensity/provider/estimated_intensity_on_eew_replay_allowed_provider.dart';
 import 'package:eqmonitor/core/router/router.dart';
 import 'package:eqmonitor/feature/debug/data/action/debug_mode_action.dart';
-import 'package:eqmonitor/feature/debug/data/model/debug_access_level.dart';
-import 'package:eqmonitor/feature/debug/data/provider/debug_access_level_provider.dart';
 import 'package:eqmonitor/feature/devices/data/notifier/device_role_notifier.dart';
 import 'package:eqmonitor/feature/devices/data/provider/notification_token_stream.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/modal/earthquake_history_debug_modal.dart';
@@ -24,6 +22,7 @@ import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier
 import 'package:eqmonitor/feature/settings/children/config/debug/app_check/app_check_debug_provider.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/hypocenter_icon/hypocenter_icon_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/live_activity/ui/page/debug_live_activity_page.dart';
+import 'package:eqmonitor/feature/settings/children/config/debug/notification_content/ui/page/debug_notification_content_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/startup/debug_startup_timing_page.dart';
 import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/start/data/flow/forced_update_dialog_presenter.dart';
@@ -51,9 +50,6 @@ class const DebugPage({super.key}) extends ConsumerWidget {
 class const _DebugWidget() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAdmin =
-        ref.watch(debugAccessLevelProvider) == DebugAccessLevel.full;
-
     return Theme(
       data: Theme.of(context).copyWith(visualDensity: .compact),
       child: ListTileTheme(
@@ -71,13 +67,13 @@ class const _DebugWidget() extends ConsumerWidget {
               onTap: () async =>
                   ref.read(debugModeActionProvider).disable(ref, context),
             ),
-            _ReplaySection(isAdmin: isAdmin),
+            const _ReplaySection(),
             const _EewEarthquakeSection(),
             const _RealtimeMonitorSection(),
-            _NotificationDeviceSection(isAdmin: isAdmin),
-            _AppearanceSection(isAdmin: isAdmin),
-            if (isAdmin) const _NetworkSection(),
-            _StorageSection(isAdmin: isAdmin),
+            const _NotificationDeviceSection(),
+            const _AppearanceSection(),
+            const _NetworkSection(),
+            const _StorageSection(),
             const _BuildSection(),
           ],
         ),
@@ -131,8 +127,7 @@ class const _DebugTile({
   }
 }
 
-class const _ReplaySection({required final bool isAdmin})
-    extends ConsumerWidget {
+class const _ReplaySection() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final designSystem = context.designSystem;
@@ -199,15 +194,14 @@ class const _ReplaySection({required final bool isAdmin})
                     icon: const Icon(Icons.folder_open_rounded),
                     label: const Text('保存済みから再生・ファイルを追加'),
                   ),
-                  if (isAdmin)
-                    FilledButton.tonalIcon(
-                      onPressed: () async =>
-                          const DebugEarthquakeArchiveListRoute().push<void>(
-                            context,
-                          ),
-                      icon: const Icon(Icons.cloud_download_rounded),
-                      label: const Text('地震アーカイブから取得'),
-                    ),
+                  FilledButton.tonalIcon(
+                    onPressed: () async =>
+                        const DebugEarthquakeArchiveListRoute().push<void>(
+                          context,
+                        ),
+                    icon: const Icon(Icons.cloud_download_rounded),
+                    label: const Text('地震アーカイブから取得'),
+                  ),
                 ],
               ),
             ],
@@ -330,30 +324,26 @@ class const _RealtimeMonitorSection() extends ConsumerWidget {
   }
 }
 
-class const _NotificationDeviceSection({required final bool isAdmin})
-    extends ConsumerWidget {
+class const _NotificationDeviceSection() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
         const _DebugSectionHeader(title: '通知・デバイス'),
-        if (isAdmin)
-          _DebugTile(
-            title: 'デバイス・通知',
-            subtitle: '登録・トークン同期・設定・テスト通知・履歴',
-            icon: Icons.phonelink_setup,
-            onTap: () async =>
-                const DebugDeviceSettingsRoute().push<void>(context),
-          ),
-        if (isAdmin)
-          _DebugTile(
-            title: 'デバイス管理',
-            subtitle: '登録・再登録・削除・通知条件の設定',
-            icon: Icons.manage_accounts_outlined,
-            onTap: () async =>
-                const DebugDeviceAdminRoute().push<void>(context),
-          ),
+        _DebugTile(
+          title: 'デバイス・通知',
+          subtitle: '登録・トークン同期・設定・テスト通知・履歴',
+          icon: Icons.phonelink_setup,
+          onTap: () async =>
+              const DebugDeviceSettingsRoute().push<void>(context),
+        ),
+        _DebugTile(
+          title: 'デバイス管理',
+          subtitle: '登録・再登録・削除・通知条件の設定',
+          icon: Icons.manage_accounts_outlined,
+          onTap: () async => const DebugDeviceAdminRoute().push<void>(context),
+        ),
         _DebugTile(
           title: '通知配信ログ',
           subtitle: 'GET /v2/device/{id}/notification/history',
@@ -361,14 +351,13 @@ class const _NotificationDeviceSection({required final bool isAdmin})
           onTap: () async =>
               const DebugNotificationDeliveryLogRoute().push<void>(context),
         ),
-        if (isAdmin)
-          _DebugTile(
-            title: '通知Webhook',
-            subtitle: 'Webhookの発行・一覧表示',
-            icon: Icons.webhook,
-            onTap: () async =>
-                const DebugNotificationWebhookRoute().push<void>(context),
-          ),
+        _DebugTile(
+          title: '通知Webhook',
+          subtitle: 'Webhookの発行・一覧表示',
+          icon: Icons.webhook,
+          onTap: () async =>
+              const DebugNotificationWebhookRoute().push<void>(context),
+        ),
         if (Platform.isIOS)
           _DebugTile(
             title: 'Live Activity テスト',
@@ -376,6 +365,17 @@ class const _NotificationDeviceSection({required final bool isAdmin})
             icon: Icons.bolt_outlined,
             onTap: () async => Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => const DebugLiveActivityPage()),
+            ),
+          ),
+        if (Platform.isIOS)
+          _DebugTile(
+            title: '通知の展開表示テスト',
+            subtitle: '長押しで開く地図・カードを通知で確認',
+            icon: Icons.open_in_full,
+            onTap: () async => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => const DebugNotificationContentPage(),
+              ),
             ),
           ),
         const _NotificationTokenTiles(),
@@ -413,8 +413,7 @@ class const _NotificationTokenTiles() extends ConsumerWidget {
   }
 }
 
-class const _AppearanceSection({required final bool isAdmin})
-    extends ConsumerWidget {
+class const _AppearanceSection() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
@@ -453,30 +452,28 @@ class const _AppearanceSection({required final bool isAdmin})
           icon: Icons.science_outlined,
           onTap: () async => const PlaygroundRoute().push<void>(context),
         ),
-        if (isAdmin) ...[
-          _DebugTile(
-            title: 'ナビゲーション',
-            subtitle: 'ルート一覧から画面へ直接遷移',
-            icon: Icons.navigation,
-            onTap: () async => const DebugNavigationRoute().push<void>(context),
+        _DebugTile(
+          title: 'ナビゲーション',
+          subtitle: 'ルート一覧から画面へ直接遷移',
+          icon: Icons.navigation,
+          onTap: () async => const DebugNavigationRoute().push<void>(context),
+        ),
+        _DebugTile(
+          title: 'オンボーディング',
+          subtitle: 'オンボーディングフローをプレビュー',
+          icon: Icons.start,
+          onTap: () async => const OnboardingRoute().push<void>(context),
+        ),
+        ListTile(
+          title: const Text('オンボーディングリセット'),
+          subtitle: const Text('完了フラグを消去してオンボーディングを再表示'),
+          leading: const Icon(Icons.restart_alt),
+          onTap: () async => OnboardingCompleted.resetMutation.run(
+            ref,
+            (tsx) async =>
+                tsx.get(onboardingCompletedProvider.notifier).reset(),
           ),
-          _DebugTile(
-            title: 'オンボーディング',
-            subtitle: 'オンボーディングフローをプレビュー',
-            icon: Icons.start,
-            onTap: () async => const OnboardingRoute().push<void>(context),
-          ),
-          ListTile(
-            title: const Text('オンボーディングリセット'),
-            subtitle: const Text('完了フラグを消去してオンボーディングを再表示'),
-            leading: const Icon(Icons.restart_alt),
-            onTap: () async => OnboardingCompleted.resetMutation.run(
-              ref,
-              (tsx) async =>
-                  tsx.get(onboardingCompletedProvider.notifier).reset(),
-            ),
-          ),
-        ],
+        ),
       ],
     );
   }
@@ -545,8 +542,7 @@ class const _NetworkSection() extends ConsumerWidget {
   }
 }
 
-class const _StorageSection({required final bool isAdmin})
-    extends StatelessWidget {
+class const _StorageSection() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -559,29 +555,27 @@ class const _StorageSection({required final bool isAdmin})
           icon: Icons.inventory_2_outlined,
           onTap: () async => const AssetPackDebugRoute().push<void>(context),
         ),
-        if (isAdmin) ...[
+        _DebugTile(
+          title: 'SharedPreferences',
+          subtitle: '保存されている Key-Value の一覧・編集',
+          icon: Icons.data_object,
+          onTap: () async =>
+              const DebugSharedPreferencesRoute().push<void>(context),
+        ),
+        _DebugTile(
+          title: 'SecureStorage',
+          subtitle: '保存されている Key-Value の一覧・編集',
+          icon: Icons.lock_outline,
+          onTap: () async =>
+              const DebugSecureStorageRoute().push<void>(context),
+        ),
+        if (Platform.isIOS)
           _DebugTile(
-            title: 'SharedPreferences',
-            subtitle: '保存されている Key-Value の一覧・編集',
-            icon: Icons.data_object,
-            onTap: () async =>
-                const DebugSharedPreferencesRoute().push<void>(context),
+            title: 'App Groups UserDefaults',
+            subtitle: 'Widget が参照する UserDefaults を直接操作',
+            icon: Icons.widgets_outlined,
+            onTap: () async => const DebugAppGroupRoute().push<void>(context),
           ),
-          _DebugTile(
-            title: 'SecureStorage',
-            subtitle: '保存されている Key-Value の一覧・編集',
-            icon: Icons.lock_outline,
-            onTap: () async =>
-                const DebugSecureStorageRoute().push<void>(context),
-          ),
-          if (Platform.isIOS)
-            _DebugTile(
-              title: 'App Groups UserDefaults',
-              subtitle: 'Widget が参照する UserDefaults を直接操作',
-              icon: Icons.widgets_outlined,
-              onTap: () async => const DebugAppGroupRoute().push<void>(context),
-            ),
-        ],
         const _ParameterDebugSection(),
       ],
     );

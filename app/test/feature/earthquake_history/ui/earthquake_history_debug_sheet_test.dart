@@ -8,6 +8,7 @@ import 'package:eqmonitor/core/designsystem/extensions/design_system_theme_exten
 import 'package:eqmonitor/core/model/telegram/telegram_status.dart';
 import 'package:eqmonitor/core/realtime/model/realtime_event.dart';
 import 'package:eqmonitor/core/realtime/realtime_event_provider.dart';
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/coordinate.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/debug/earthquake_vxse_apply_mode.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/model/debug/earthquake_vxse_debug_draft_factory.dart';
@@ -25,7 +26,6 @@ import 'package:eqmonitor/feature/earthquake_history/data/notifier/earthquake_hi
 import 'package:eqmonitor/feature/earthquake_history/data/notifier/earthquake_history_map_layer_parameter_notifier.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/provider/nearby_earthquakes_provider.dart';
 import 'package:eqmonitor/feature/earthquake_history/data/repository/earthquake_history_repository.dart';
-import 'package:eqmonitor/feature/earthquake_history/ui/components/earthquake_history_details_map_view.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/modal/earthquake_history_debug_modal.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/components/modal/earthquake_history_debug_sheet.dart';
 import 'package:eqmonitor/feature/earthquake_history/ui/earthquake_history_details_page.dart';
@@ -420,44 +420,6 @@ void main() {
     expect(find.text('レイヤー設定を読み込めませんでした'), findsOneWidget);
     expect(find.textContaining('map failed'), findsNothing);
   });
-
-  test('release相当ではdebug設定が明示的にtrueの時だけ表示する', () {
-    expect(
-      const EarthquakeHistoryDebuggerVisibility().shouldShow(
-        isDebugBuild: false,
-        debugPreference: const AsyncData(false),
-      ),
-      isFalse,
-    );
-    expect(
-      const EarthquakeHistoryDebuggerVisibility().shouldShow(
-        isDebugBuild: false,
-        debugPreference: const AsyncLoading(),
-      ),
-      isFalse,
-    );
-    expect(
-      const EarthquakeHistoryDebuggerVisibility().shouldShow(
-        isDebugBuild: false,
-        debugPreference: AsyncError(StateError('failed'), StackTrace.empty),
-      ),
-      isFalse,
-    );
-    expect(
-      const EarthquakeHistoryDebuggerVisibility().shouldShow(
-        isDebugBuild: false,
-        debugPreference: const AsyncData(true),
-      ),
-      isTrue,
-    );
-    expect(
-      const EarthquakeHistoryDebuggerVisibility().shouldShow(
-        isDebugBuild: true,
-        debugPreference: const AsyncLoading(),
-      ),
-      isTrue,
-    );
-  });
 }
 
 Future<void> _scrollEditorTo(WidgetTester tester, Finder finder) async {
@@ -634,6 +596,7 @@ _ProductionFixture _productionFixture() {
       ),
       mapConfigurationProvider.overrideWith(_StubMapConfigurationNotifier.new),
       nearbyEarthquakesProvider.overrideWith((ref, query) async => const []),
+      isDebugMenuAvailableProvider.overrideWithValue(true),
     ],
   );
   return _ProductionFixture(

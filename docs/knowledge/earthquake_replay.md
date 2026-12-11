@@ -20,7 +20,7 @@ EQRP（`.eqrp`）または強震モニタが公開している過去画像を、
 - 波形は `packages/kyoshin_waveform` の `KyoshinWaveformRecord` で扱う。K-NET ASCII 形式の読み込みでは、データ先頭を `Record Time` の15秒前とし、
   記録全長の平均値を引いて gal に換算する。KiK-net の `Dir.` 1〜3 は地中（NS1・EW1・UD1）、4〜6 は地表（NS2・EW2・UD2）。
 - リアルタイム震度は `packages/realtime_seismic_intensity` で求める。直近60秒・0.3秒基準で、リプレイでは 0.1 秒ごとに確定させる（`ReplayWaveformStationCalculator.stepsPerSecond`）。`RealtimeIntensitySeries.valueAt` が再生時刻の値を返す。
-  フィルタは特許第5946067号の式によるため、配布の前にライセンスの扱いを確認する（同パッケージの README）。
+  フィルタは特許第5946067号の式による（同パッケージの README）。デバイスのロールが Admin の端末だけで計算し、それ以外は `ReplayWaveformStation.intensities` を null にする。このとき波形の画面と一覧は震度を出さず、地図にも波形の観測点を重ねない。
 - 観測点ごとの波形は `KyoshinWaveformChart` で描く。成分ごとに最大振幅で縦軸をそろえ、描画幅より多いサンプルは1ピクセルごとの最小値・最大値にまとめる。
 - EQRP の再生を始めると、`replayWaveformStationsProvider` が 1005 から観測点ごとの系列を `Isolate.run` で求める。KiK-net は強震モニタの地表と同じく地表（NS2・EW2・UD2）を使う。
   3成分がそろわない観測点は除く。観測点ごとに組み立てて捨て、全観測点の加速度を同時にメモリへ載せない。

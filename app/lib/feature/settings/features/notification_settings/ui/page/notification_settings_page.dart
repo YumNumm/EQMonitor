@@ -49,12 +49,26 @@ import 'package:m3e_core/m3e_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/experimental/mutation.dart';
 
-class const NotificationSettingsPage({super.key}) extends StatelessWidget {
+class const NotificationSettingsPage({
+  final VoidCallback? onComplete,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final onComplete = this.onComplete;
+    final spacing = context.designSystem.spacing;
     return Scaffold(
       appBar: AppBar(title: const Text('通知設定')),
       body: const _Body(),
+      bottomNavigationBar: onComplete == null
+          ? null
+          : SafeArea(
+              minimum: EdgeInsets.all(spacing.lg),
+              child: M3EFilledButton(
+                onPressed: () => HapticUtil.light(onComplete),
+                child: const Text('次へ'),
+              ),
+            ),
     );
   }
 }

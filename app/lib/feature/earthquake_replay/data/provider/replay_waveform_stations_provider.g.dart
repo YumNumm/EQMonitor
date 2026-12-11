@@ -51,4 +51,4 @@ final class ReplayWaveformStationsProvider
 }
 
 String _$replayWaveformStationsHash() =>
-    r'aa36bf9286f5e617432b2fd665e3319f9a5da46d';
+    r'9a9b2e2f89dfe80a0d25d5ebe567a15aa0021c64';

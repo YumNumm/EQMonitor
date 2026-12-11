@@ -1,5 +1,121 @@
 # Changelog
 
+## [3.1.1](https://github.com/YumNumm/EQMonitor/compare/v3.1.0...v3.1.1) (2026-12-01)
+
+
+### Features
+
+* 1005 の波形から観測点のリアルタイム震度を求め、強震モニタの観測点に重ねる ([7843a67](https://github.com/YumNumm/EQMonitor/commit/7843a6773429c4b4df4708be06a540bab57a0c70))
+* **app:** 震度DBと結合した地震の詳細を震度DB表示から開き、震度DB表示でも推計震度を選べるようにする ([48266ce](https://github.com/YumNumm/EQMonitor/commit/48266ce35f06d7d75df2609615bc5fa8ab983385))
+* **app:** 震度DBと結合した地震の詳細を震度DB表示で開き、推計震度も表示できるようにする ([2e59209](https://github.com/YumNumm/EQMonitor/commit/2e592095416f2f3d395aa24ce4305eb48321ca4c))
+* EEW の報を eventId・serialNo・isCanceled の組で区別し、取消報を同じ番号の報より後に扱う ([a43e310](https://github.com/YumNumm/EQMonitor/commit/a43e3104a33694385f8d2574b3c5b83962e9e32e))
+* EEW・地震履歴・電文・通知地域の地名を半角にそろえる ([24a2a29](https://github.com/YumNumm/EQMonitor/commit/24a2a297ff5e1b922660f6647d3552442a76ccc8))
+* EEWカードのヘッダーに番号バッジを表示 ([20dcbb1](https://github.com/YumNumm/EQMonitor/commit/20dcbb1b47dd2f1e8b0365da299b161107021be5))
+* EEWの震央マークに番号バッジを表示 ([b105475](https://github.com/YumNumm/EQMonitor/commit/b1054754a4ebffc8dc311bf7e85a25127ac42503))
+* EQRP の K-NET/KiK-net 波形（Union 1005）を読み込む ([7ad6575](https://github.com/YumNumm/EQMonitor/commit/7ad657546f862f0b03dd8b12ad30e4b81269b3f1))
+* iOS の地震情報の通知に震度分布図の画像を添付する ([5615419](https://github.com/YumNumm/EQMonitor/commit/5615419bd900152228e0c48b7ec241150dc82f9c))
+* iOS の地震情報の通知に震度分布図の画像を添付する ([5b81cd4](https://github.com/YumNumm/EQMonitor/commit/5b81cd4d5c8a0855837670e5231f4470ee0082da)), closes [#2140](https://github.com/YumNumm/EQMonitor/issues/2140)
+* K-NET ASCII 形式の強震記録を読み込むパッケージを追加する ([66c749d](https://github.com/YumNumm/EQMonitor/commit/66c749dbf30beeaba291dba8e40dad3e4d085334))
+* K-NET/KiK-net の観測点ごとの波形を描くコンポーネントを追加する ([55a5776](https://github.com/YumNumm/EQMonitor/commit/55a577635992a1a41eb32a353abbb8da9356ec17))
+* Live Activity・ウィジェット・App Intents の地名を半角で表示する ([e787575](https://github.com/YumNumm/EQMonitor/commit/e787575ae97a7394b0aa05cc05f415654e01bd2e))
+* デバッグメニューから地震アーカイブを一覧・取得・再生する ([9026452](https://github.com/YumNumm/EQMonitor/commit/902645266faf6a4e702f956fdf9b7d6dfdd52b02))
+* デバッグメニューから地震アーカイブを一覧・取得・再生する ([324e851](https://github.com/YumNumm/EQMonitor/commit/324e851c73a0973cb403beabe2a92815310db85b))
+* パラメータの地名を読み込み時に半角にそろえる ([42f8853](https://github.com/YumNumm/EQMonitor/commit/42f88539aee663524f1f914545f61a19fc14f849))
+* プロダクトページの画像に 4 台の iPhone を並べ、Duo と iPad の見出しのずれを直す ([9537578](https://github.com/YumNumm/EQMonitor/commit/95375788e083dc85fb51f2fc24511606951a5bfc))
+* ヘッダと検索結果にロック画面と地震詳細を加え、見出しの抜き出しのずれを直す ([20663c5](https://github.com/YumNumm/EQMonitor/commit/20663c51d4dd6aa6e4e4597b345a2ab5aa7a8cae))
+* ホーム地図の区域名・市区町村名ラベルを半角で表示する ([c7a09ee](https://github.com/YumNumm/EQMonitor/commit/c7a09eeb916f8976f357020e0bc0fe2878ed01a4))
+* ホーム地図の区域名をズーム7から表示する ([22084c4](https://github.com/YumNumm/EQMonitor/commit/22084c47b4ad2efa94a5061ffe2776149f2bcf41))
+* ホーム地図の区域名をラベル点の rank でズームごとに出し分ける ([16f9eaa](https://github.com/YumNumm/EQMonitor/commit/16f9eaaf42b611c7c62699c5a58cc288b3bffe3c))
+* ホーム地図の地名ラベルを観測点・P/S波・震央の下に置く ([c471097](https://github.com/YumNumm/EQMonitor/commit/c471097f2e03e2ce2c5be11d435f370655a42d09))
+* リアルタイム震度の一括計算で計算周期を1秒より短くできるようにする ([3a9b89f](https://github.com/YumNumm/EQMonitor/commit/3a9b89f8144b6047d6e30498391449667c72219b))
+* リプレイで EQRP の気象庁 XML 緊急地震速報を再生する ([a23d3ee](https://github.com/YumNumm/EQMonitor/commit/a23d3eef3b957011ab3223aac7f4d12ec55fd6bf))
+* ログイン中のユーザーとしてバイナリを取得できるようにする ([c2182ba](https://github.com/YumNumm/EQMonitor/commit/c2182bae40e461b6a5197d46724f93b01c1bbe16))
+* 再生中に観測点ごとの波形を開く画面を追加する ([cc04140](https://github.com/YumNumm/EQMonitor/commit/cc04140d1870918f788b10b13b7d61d375c4a6ed))
+* 加速度波形からリアルタイム震度を計算するパッケージを追加する ([34cd750](https://github.com/YumNumm/EQMonitor/commit/34cd75081ee3758bbc0b4eab427ceda7183f08bf))
+* 区域・強震モニタ観測点のタップを吹き出し表示にする ([519be74](https://github.com/YumNumm/EQMonitor/commit/519be74f89d3fa73bd6d8c9705da75f8e89ce73f))
+* 区域・強震モニタ観測点のタップを吹き出し表示にする ([3ec8a9b](https://github.com/YumNumm/EQMonitor/commit/3ec8a9bd7dfea5551bdc8ff37a82dd1a6f77a7cb))
+* 区域の吹き出しの到達カウントダウン、地名の半角表示、区域名ラベルの出し分け ([a206ecb](https://github.com/YumNumm/EQMonitor/commit/a206ecb677767b6cf6ea4298634a90e12d9d25e4))
+* 区域の吹き出しの到達までの時間を Live Activity と同じ N.N秒 で表示する ([0707d29](https://github.com/YumNumm/EQMonitor/commit/0707d298047a51cfeafa13d7fcfed3324ce74d52))
+* 取得したリプレイファイルを検証して保存できるようにする ([c8abb46](https://github.com/YumNumm/EQMonitor/commit/c8abb4627cb7f247fb8c804ac6839670d306b316))
+* 地図データの地名を読み込み時に半角にそろえる ([79702d5](https://github.com/YumNumm/EQMonitor/commit/79702d57bf1ac0375aebd40e201f1d81904d9be2))
+* 地図の吹き出しの表示内容を見直し、震央と EEW 予想震度にも対応する ([6f97cb8](https://github.com/YumNumm/EQMonitor/commit/6f97cb8328b41355e96a55697acfbb6e15a37676))
+* 地震アーカイブの admin API をクライアントに生成する ([15d642d](https://github.com/YumNumm/EQMonitor/commit/15d642d7ed4c1e7b578124e0483a5c871e4de42c))
+* 地震アーカイブを admin デバイスから、デバイスのトークンで使う ([e826b2e](https://github.com/YumNumm/EQMonitor/commit/e826b2eb0aa64aa2f57a7ccc9b08b9b3c3bd8afc))
+* 地震アーカイブを admin デバイスから、デバイスのトークンで使う ([1d33e5e](https://github.com/YumNumm/EQMonitor/commit/1d33e5e6bed8157f291fc1ed49a06dba60a91043))
+* 地震履歴詳細の観測点タップをツールチップ表示にする ([68c43c2](https://github.com/YumNumm/EQMonitor/commit/68c43c2ea59a151f50b4fd2b2393749700e95057))
+* 地震履歴詳細の観測点タップをツールチップ表示にする ([341813e](https://github.com/YumNumm/EQMonitor/commit/341813ebb1ada67b84d103edd6fd4451c732fc48))
+* 地震情報の複数震源の番号をバッジで表示 ([d36834c](https://github.com/YumNumm/EQMonitor/commit/d36834c81ee64e6218fc6d7aefa8460383d69596))
+* 地震詳細の区域アイコンを間引かず重ね、区域名ラベルを表示 ([38cbfbe](https://github.com/YumNumm/EQMonitor/commit/38cbfbe036120c14bae5721f7ee2fdad06b80bcd))
+* 市区町村の詳細を地図操作を妨げないシートで表示する ([f8ee0a0](https://github.com/YumNumm/EQMonitor/commit/f8ee0a05989e11c07a51f053e8bd1cbf81969414))
+* 市区町村別最大震度に震度アイコンと非ブロッキングの詳細シートを追加 ([bd499c9](https://github.com/YumNumm/EQMonitor/commit/bd499c95a9a53dcba170eda009bb7f4dd3a0f197))
+* 市区町村別最大震度のアイコンを間引かず重ね、市区町村名ラベルを表示 ([116d318](https://github.com/YumNumm/EQMonitor/commit/116d31834d77283fb7f3b565e6ac2db93d131d68))
+* 市区町村別最大震度の凡例を地震詳細と同じ折りたためるデザインにする ([7bdb425](https://github.com/YumNumm/EQMonitor/commit/7bdb4255c099846215754a7bc0cd9e1f0716799e))
+* 市区町村別最大震度マップに震度アイコンを表示する ([4062ee9](https://github.com/YumNumm/EQMonitor/commit/4062ee985ef1a26b2f76d3ccfe44e4eeb6991aae))
+* 強震記録の加速度から速度・変位を求める処理を追加する ([d9a612e](https://github.com/YumNumm/EQMonitor/commit/d9a612efd0cccd81345344abd3eee3603b19ff3a))
+* 気象庁 XML の緊急地震速報をアプリ用 EEW モデルへ変換する ([41013dd](https://github.com/YumNumm/EQMonitor/commit/41013dd55297f9139d65f3d70ecff9ffcc8d8940))
+* 気象庁 XML の緊急地震速報を読む jma_eew_xml パッケージを追加 ([e295914](https://github.com/YumNumm/EQMonitor/commit/e2959143b8f7c10570924f97b13385bf906bd01a))
+* 気象庁 XML の緊急地震速報を読むパッケージを追加し、EEW をアプリ用モデルで取り込む ([24054cd](https://github.com/YumNumm/EQMonitor/commit/24054cdb18cb1c63720cb934d99b7958fa631555))
+* 波形から求めたリアルタイム震度を 0.1 秒ごとに表示し、値の無い時刻は灰色の枠線で描く ([21f520b](https://github.com/YumNumm/EQMonitor/commit/21f520b2bb720d31a19de08050bacf28b7e6de1e))
+* 波形リプレイ中に観測点を震度アイコンで表示できるようにする ([ca98d6e](https://github.com/YumNumm/EQMonitor/commit/ca98d6e5356bdb96fa45da6dcaee2eb6db0f1d75))
+* 複数のEEWに受信順の番号を付ける ([d88ea24](https://github.com/YumNumm/EQMonitor/commit/d88ea248d0624a0e5e7ddf04ddac90f3ba994fe7))
+* 観測点の波形に速度・変位、成分の絞り込み、リアルタイム震度の推移を表示する ([04cfcdb](https://github.com/YumNumm/EQMonitor/commit/04cfcdb420dd6e52f7b2cd2c6d10148f1366dac8))
+* 近い震源の番号バッジを重ならない位置へずらす ([0b1b4a1](https://github.com/YumNumm/EQMonitor/commit/0b1b4a15c5beff4d435172ac9ba06ca3a8317169))
+* 震源の番号を示す共通バッジを追加 ([439a70b](https://github.com/YumNumm/EQMonitor/commit/439a70b649ba628bf8504b489976ff44ccde2f5d))
+
+
+### Bug Fixes
+
+* Deploy App で dev プラグイン（patrol）を release から除外する ([5e32c17](https://github.com/YumNumm/EQMonitor/commit/5e32c172080a7efd9b84acab86dd5be2449b6bd0))
+* Deploy App の pub get と Android release ビルドを修正 ([b2e3dc7](https://github.com/YumNumm/EQMonitor/commit/b2e3dc732cf930f695a2d55fe2d393d3fe16a3c2))
+* Deploy App の pub get と Android release ビルドを修正 ([4cd2485](https://github.com/YumNumm/EQMonitor/commit/4cd24851d7ba2ab8ef8a4b9cea8a06cdf3f2e9ee))
+* Deploy App の依存解決で dev プラグインを除外する ([86eecc2](https://github.com/YumNumm/EQMonitor/commit/86eecc26e21a218c8df42bcc0f3ed9e8436e6dbd))
+* EEW の細分区域選択を最新の状態で確定し、PLUM 法を到達が早いものとして比べる ([c290152](https://github.com/YumNumm/EQMonitor/commit/c290152354cac516b7ba718ab1d4d4cbf7c42dfd))
+* EQRP の未知のフレーム種別を読み飛ばす ([b970b11](https://github.com/YumNumm/EQMonitor/commit/b970b119bba60ce30973386bd14bb5994f4ad663))
+* EQRP の未知のフレーム種別を読み飛ばす ([74cf679](https://github.com/YumNumm/EQMonitor/commit/74cf6790c7fd86b3639e6d76007c71d20c97556b))
+* EQRP の波形のリアルタイム震度を Admin の端末だけで計算する ([2fbab6f](https://github.com/YumNumm/EQMonitor/commit/2fbab6f1d58fc49f2323c82898329c5f95b76103))
+* EQRP の波形のリアルタイム震度を Admin の端末だけで計算する ([2b00d32](https://github.com/YumNumm/EQMonitor/commit/2b00d32c73a345de70844377a8c398819d3a67dd))
+* FCM 標準の fcm_options.image も画像 URL として扱う ([b945a48](https://github.com/YumNumm/EQMonitor/commit/b945a4812964072c954b6edc13d76887c7a11296))
+* flutter_hooks_lint_plugin を 0.8.0 に固定して CI の解析を通す ([ebc28e5](https://github.com/YumNumm/EQMonitor/commit/ebc28e5f244d66ad6bc60ea1c9584d9a808a6713))
+* iOS export で Apple 一時障害を再試行対象に含める ([120bb1f](https://github.com/YumNumm/EQMonitor/commit/120bb1fb2fbc739f4c198ea81e27bfcc2a0d8c81))
+* iOS exportでApple一時障害を再試行対象に含める ([a6aed24](https://github.com/YumNumm/EQMonitor/commit/a6aed24051e8ede1f34025b3ffe9dae9d0f2a7b3))
+* iOS で重大な通知の許可を要求できない問題を直す ([de4aca6](https://github.com/YumNumm/EQMonitor/commit/de4aca60c1f07fafad80bd0942bc19c688405861))
+* iOS で重大な通知の許可を要求できない問題を直す ([4d7ab82](https://github.com/YumNumm/EQMonitor/commit/4d7ab820fd8f8956e00155151330cda0b74c1558))
+* iOS提出バージョンを3.1.1へ進める ([694fe9b](https://github.com/YumNumm/EQMonitor/commit/694fe9b258118231ee5ec3d0d6205875a08f60df))
+* K-NET/KiK-net の波形を含む EQRP はヘッダの終了時刻まで再生する ([b566cb4](https://github.com/YumNumm/EQMonitor/commit/b566cb4111079786a2b72e32f53f5e00e775b161))
+* K-NET/KiK-net の波形を含む EQRP はヘッダの終了時刻まで再生する ([8addea1](https://github.com/YumNumm/EQMonitor/commit/8addea126b7fd1f14d166d140604d9535f0ff76c))
+* PLUM 法の予想は到達時刻があってもすぐに到達として扱う ([6d30786](https://github.com/YumNumm/EQMonitor/commit/6d307866e32a1a386349bd0c24ac6888be30c9b2))
+* PowerVR GPU で地図が止まる・推計震度が出ない問題を fork の修正で直す ([0cd9e18](https://github.com/YumNumm/EQMonitor/commit/0cd9e184aa98666682c9f12ef9d56213e9d6c032))
+* SheetFitTarget を HookWidget にして StatefulWidget の禁止に従う ([0b0e0fa](https://github.com/YumNumm/EQMonitor/commit/0b0e0fae79f2c8d9afe79bcf6282c5b0ee734770))
+* お知らせ詳細の本文末尾がナビゲーションバーに隠れる問題を修正 ([18e8350](https://github.com/YumNumm/EQMonitor/commit/18e835081423a5cffbee7cc5d5ba357ec054d290))
+* お知らせ詳細の本文末尾がナビゲーションバーに隠れる問題を修正 ([8633a11](https://github.com/YumNumm/EQMonitor/commit/8633a115cb875b3bd5abf8354fdf4aed80400d7a))
+* ホームの現在地ボタンで地図の吹き出しを閉じる ([e387d51](https://github.com/YumNumm/EQMonitor/commit/e387d51f4804723a36299fdcb6073846fac9b2a7))
+* 吹き出しの上下の向きを実際の高さから決める ([bf3c640](https://github.com/YumNumm/EQMonitor/commit/bf3c64009914f2a03a8aa7a3d91400983c5be57a))
+* 吹き出しの古い選択を残さず、マーカーの重なり順でタップを判定する ([72c0b9f](https://github.com/YumNumm/EQMonitor/commit/72c0b9f46232e16e59cb9b030bdfb757fc2a185b))
+* 市区町村タップ時に地図を拡大して寄せる処理をやめる ([c0d58c7](https://github.com/YumNumm/EQMonitor/commit/c0d58c7771f16fad55665e16c5c3085c28519205))
+* 市区町村へのカメラ寄せに拡大の上限を設ける ([cc32ffb](https://github.com/YumNumm/EQMonitor/commit/cc32ffbc9581aa91afd2e37b9098a1fb55540aef))
+* 市区町村別最大震度の上部パネルを選択に依らず全国の見出しのままにする ([4fc2a2a](https://github.com/YumNumm/EQMonitor/commit/4fc2a2abe14c867bfaeb46619533f44614393a58))
+* 市区町村詳細シートの見出しを縦中央に揃える ([9e6c81f](https://github.com/YumNumm/EQMonitor/commit/9e6c81fa49f934be376286e2475f9be4e87d7264))
+* 強震モニタの吹き出しで細分区域名の都道府県名を重ねない ([a1eb868](https://github.com/YumNumm/EQMonitor/commit/a1eb8688b5e40e323f7ccad5796c24b11c717789))
+* 未知のフレームを除いた後に空なら EQRP を不正とする ([3a9d747](https://github.com/YumNumm/EQMonitor/commit/3a9d74762caa65c287a51bbaad500b688bc16936))
+* 縮尺変更後に区域アイコンが出ない問題へ layer id の世代番号で対処 ([9abea22](https://github.com/YumNumm/EQMonitor/commit/9abea22b91b2b90d146c7dd5e8805b086eaefc82))
+* 観測点 layer も作り直すたびに id を変える ([392893e](https://github.com/YumNumm/EQMonitor/commit/392893ec3ebf2a2036309f4df917172734b0e69c))
+* 観測点ツールチップの上下反転にステータスバーの高さを含める ([e93feec](https://github.com/YumNumm/EQMonitor/commit/e93feec0ca156e7567e718aaab4f5d4cf2df8bec))
+
+
+### Performance Improvements
+
+* toHalfWidth は変換する文字が無ければ同じ文字列を返す ([ba19a60](https://github.com/YumNumm/EQMonitor/commit/ba19a601791f934661477ad0475ac04a51d20371))
+
+
+### Reverts
+
+* 地震アーカイブ用に足したユーザーとしてのバイナリ取得を外す ([b6a52de](https://github.com/YumNumm/EQMonitor/commit/b6a52de9442c2eb1412847337d49e7587499e8a6))
+
+
+### Documentation
+
+* v3.1.1 のリリース作業と v2 更新誘導の TODO を整理 ([f6738cb](https://github.com/YumNumm/EQMonitor/commit/f6738cb96f7edc71798f3cb655646abc238fc29d))
+
 ## [3.1.0](https://github.com/YumNumm/EQMonitor/compare/v3.0.6...v3.1.0) (2026-11-24)
 
 
@@ -76,10 +192,7 @@
 * 区域アイコン用のアンカーレイヤーをベースマップに追加する ([c1a76f1](https://github.com/YumNumm/EQMonitor/commit/c1a76f1ae4c46b0406e3fe73f858e915fcb7b4bf))
 * 地図に重ねるデバッグ表示とマップレイヤー設定のデバッグ項目を追加 ([369293e](https://github.com/YumNumm/EQMonitor/commit/369293eef5a3f3ee266977dabea71e6e2243acd0))
 * 地震履歴 Widget の表示と取得を作り直す ([b3a4bdf](https://github.com/YumNumm/EQMonitor/commit/b3a4bdfac2bb55db9898098abe04e157f807ae47))
-* 地震履歴とEEW履歴からリプレイファイルの作成へ進めるようにする ([ce34954](https://github.com/YumNumm/EQMonitor/commit/ce349541209765b51c03dea994d3caf8fe5113a9))
 * 地震履歴のトグル・操作ボタンにハプティックを追加 ([b69be7f](https://github.com/YumNumm/EQMonitor/commit/b69be7f5fb49d45a6c935c592cceb34dac520537))
-* 地震履歴の詳細から強震モニタの過去画像を再生 ([55db57d](https://github.com/YumNumm/EQMonitor/commit/55db57d1adffd49434401cc6bed54482e83495c6))
-* 地震履歴の詳細から強震モニタを再生する導線と展開式の操作パネルを追加 ([e9e1068](https://github.com/YumNumm/EQMonitor/commit/e9e10688453d116387a78b0640000244261cce98))
 * 地震履歴詳細の細分区域・市区町村に震度アイコンを表示する ([0a5560d](https://github.com/YumNumm/EQMonitor/commit/0a5560d8e180b03893fe704346585ed67437faeb))
 * 地震履歴詳細の観測点に観測点名ラベルを表示する ([59ff013](https://github.com/YumNumm/EQMonitor/commit/59ff013d7a89a4c3333fb560635db1ee4b69d203))
 * 強震モニタの観測点に観測点名ラベルを表示する設定を追加する ([67fb58c](https://github.com/YumNumm/EQMonitor/commit/67fb58c9d131bc5c32d599331ac3ce2b9d6ee12b))

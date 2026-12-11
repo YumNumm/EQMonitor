@@ -119,7 +119,7 @@
   揺れ検知だけを理由とする位置情報監視を停止し、iOS Live Activity も揺れ検知を表示しない。
   Android の OS 通知設定でも揺れ検知チャネルを作成せず、更新前の同チャネルは削除する。
 - Proの購入・復元・設定導線は `isSubscriptionAvailable` が true のビルドで有効。有料権限はバックエンド確認値で判定する。
-- RevenueCatの公開SDKキーは、GitHub secret `AGE_KEY` → SOPS `.env.json` →
+- RevenueCatの公開SDKキーは、Workload Identity → Cloud KMS → fnox の `fnox.toml` →
   `DART_DEFINE_PRODUCTION` → `environment/.env.prod` → `--dart-define-from-file` で供給する。
   iOS/Androidとも同じproduction defineを使う。ローカルの環境ファイルとは別管理。
   2026-09-29に暗号化設定の両SDKキーがRevenueCat登録値と一致することを確認済み。
@@ -169,7 +169,7 @@ gh workflow run create-beta-release.yaml --repo YumNumm/EQMonitor \
   `repos/YumNumm/EQMonitor/deployments?ref=<tag>` と各IDの `/statuses` の最新statusを読む。
   `EQMonitor-iOS` / `EQMonitor-Android` はストアとFirebaseで同名のdeploymentが複数存在しうる。
 - ASCで処理完了と外部グループ割当、Firebaseの両OS release、Playの対象track/version codeを確認する。
-- ASC認証はSOPS暗号化 `.env.json` とローカル `.config/age/age.txt` を使う。
+- ASC認証は Cloud KMS で暗号化した `fnox.toml` を使う。ローカルは `gcloud auth application-default login` 済みの状態で `mise exec -- fnox exec -- <command>` を通す。
   復号は子プロセス出力をメモリ内で読み、秘密鍵・平文JSONをログやGitへ出さない。
 - 子プロセスへ `ASC_BYPASS_KEYCHAIN=1` と次の環境変数を渡す:
 

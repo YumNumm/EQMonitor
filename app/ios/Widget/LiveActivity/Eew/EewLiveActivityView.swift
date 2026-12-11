@@ -29,8 +29,7 @@ struct HeaderContainer: View {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     // 「緊急地震速報(警報|予報|取消) 第N報」または「… 最終 第N報」
-                    Text((isTest ? "【テスト】" : "") + display.headerLabel)
-                        .font(AppFonts.flex(size: 11, weight: .semibold))
+                    Text(appFlex: (isTest ? "【テスト】" : "") + display.headerLabel, size: 11, weight: .semibold)
                         .foregroundColor(eewHeaderSecondaryTextColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -39,8 +38,7 @@ struct HeaderContainer: View {
 
                     // headline: "XXXで地震" / 警報時 "XX YYで強い揺れ" / 取消時 "取り消されました"
                     if let headline = display.headerHeadline(from: headline) {
-                        Text(headline)
-                            .font(AppFonts.flex(size: 15, weight: .heavy))
+                        Text(appFlex: headline, size: 15, weight: .heavy)
                             .foregroundColor(eewHeaderPrimaryTextColor)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -50,9 +48,9 @@ struct HeaderContainer: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 if !display.isCanceled {
-                    // 1桁の震度はMAXを上に積むぶん背が高い。ヘッダーの高さを変えないよう枠を固定し、
+                    // MAXとバッジを積むと枠より数pt高い。ヘッダーの高さを変えないよう枠を固定し、
                     // はみ出す数ptは上下の余白に逃がす（Lock Screenの上限160ptを守るため）
-                    EewMaximumIntensityView(intensity: display.maxIntensity, size: 32)
+                    EewMaximumIntensityBadge(intensity: display.maxIntensity, size: 32)
                         .fixedSize()
                         .frame(height: 40)
                 }
@@ -142,8 +140,7 @@ struct EewLockScreenView: View {
                             EewEventTimeView(label: state.timeLabel, date: date)
                         }
                         if let notice = state.display.locationNotice, isLocalWarning {
-                            Text(notice.title)
-                                .font(AppFonts.flex(size: 12, weight: .heavy))
+                            Text(appFlex: notice.title(areaName: state.localAreaName), size: 12, weight: .heavy)
                                 .lineLimit(1)
                                 .fixedSize()
                                 .modifier(EewAlertBlinkHighlight(
@@ -166,8 +163,7 @@ struct EewLockScreenView: View {
                             .layoutPriority(1)
                     } else if state.display.showsDeepHypocenterIntensityNotice {
                         // 行を足すと Lock Screen の上限160ptを超えるため、震源要素の右へ置く。
-                        Text(EewDisplay.deepHypocenterIntensityNotice.replacingOccurrences(of: "、", with: "、\n"))
-                            .font(AppFonts.flex(size: 11, weight: .medium))
+                        Text(appFlex: EewDisplay.deepHypocenterIntensityNotice.replacingOccurrences(of: "、", with: "、\n"), size: 11, weight: .medium)
                             .foregroundStyle(.white.opacity(0.75))
                             .lineLimit(2)
                             .fixedSize()
@@ -178,125 +174,5 @@ struct EewLockScreenView: View {
         .padding(12)
         .foregroundStyle(.white)
         .background(EewAlertStyle.surfaceColor(for: state.display))
-    }
-}
-
-
-// MARK: - Preview
-
-struct EewLiveActivityWidget_Previews: PreviewProvider {
-    static let attributes = EewLiveActivityAttributes(eventId: "20240101123456")
-
-    static var previews: some View {
-        // Lock Screen
-        attributes
-            .previewContext(.noto32, viewKind: .content)
-            .previewDisplayName("Lock Screen - 警報")
-
-        attributes
-            .previewContext(.ibarakiForecast, viewKind: .content)
-            .previewDisplayName("Lock Screen - 予報")
-
-        attributes
-            .previewContext(.notoFinal, viewKind: .content)
-            .previewDisplayName("Lock Screen - 最終報")
-
-        attributes
-            .previewContext(.deepHypocenter, viewKind: .content)
-            .previewDisplayName("Lock Screen - 深発(予想震度なし)")
-
-        attributes
-            .previewContext(.deepHypocenter, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 深発(予想震度なし)")
-
-        attributes
-            .previewContext(.deepHypocenter, viewKind: .dynamicIsland(.compact))
-            .previewDisplayName("Compact - 深発(予想震度なし)")
-
-        attributes
-            .previewContext(.plum, viewKind: .content)
-            .previewDisplayName("Lock Screen - PLUM法")
-
-        attributes
-            .previewContext(.levelMethod, viewKind: .content)
-            .previewDisplayName("Lock Screen - レベル法")
-
-        attributes
-            .previewContext(.onePoint, viewKind: .content)
-            .previewDisplayName("Lock Screen - 1点検知")
-
-        attributes
-            .previewContext(.canceled, viewKind: .content)
-            .previewDisplayName("Lock Screen - 取消")
-
-        attributes
-            .previewContext(.canceledWithStaleValues, viewKind: .content)
-            .previewDisplayName("Lock Screen - 取消(値が残存)")
-
-        attributes
-            .previewContext(.canceledWithStaleValues, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 取消(値が残存)")
-
-        attributes
-            .previewContext(.countingDown(), viewKind: .content)
-            .previewDisplayName("Lock Screen - 到達カウントダウン")
-
-        attributes
-            .previewContext(
-                .countingDown(secondsUntilArrival: -5),
-                viewKind: .content
-            )
-            .previewDisplayName("Lock Screen - 到達済み")
-
-        // Dynamic Island - Compact
-        attributes
-            .previewContext(.countingDown(), viewKind: .dynamicIsland(.compact))
-            .previewDisplayName("Compact - 到達カウントダウン")
-
-        attributes
-            .previewContext(.noto32, viewKind: .dynamicIsland(.compact))
-            .previewDisplayName("Compact - 警報")
-
-        attributes
-            .previewContext(.ibarakiForecast, viewKind: .dynamicIsland(.compact))
-            .previewDisplayName("Compact - 予報")
-
-        attributes
-            .previewContext(.canceled, viewKind: .dynamicIsland(.compact))
-            .previewDisplayName("Compact - 取消")
-
-        // Dynamic Island - Expanded
-        attributes
-            .previewContext(.countingDown(), viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 到達カウントダウン")
-
-        attributes
-            .previewContext(.noto32, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 警報")
-
-        attributes
-            .previewContext(.ibarakiForecast, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 予報")
-
-        attributes
-            .previewContext(.notoFinal, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 最終報(到達予想なし)")
-
-        attributes
-            .previewContext(.plum, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - PLUM法")
-
-        attributes
-            .previewContext(.canceled, viewKind: .dynamicIsland(.expanded))
-            .previewDisplayName("Expanded - 取消")
-
-        // Dynamic Island - Minimal
-        attributes
-            .previewContext(.noto32, viewKind: .dynamicIsland(.minimal))
-            .previewDisplayName("Minimal - 警報")
-
-        attributes
-            .previewContext(.ibarakiForecast, viewKind: .dynamicIsland(.minimal))
-            .previewDisplayName("Minimal - 予報")
     }
 }

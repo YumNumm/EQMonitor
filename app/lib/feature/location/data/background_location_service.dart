@@ -5,6 +5,8 @@ import 'package:eqmonitor/core/provider/app_group_preferences.dart';
 import 'package:eqmonitor/core/provider/app_group_settings_writer.dart';
 import 'package:eqmonitor/core/provider/log/talker.dart';
 import 'package:eqmonitor/core/provider/widget_timeline_reloader.dart';
+import 'package:eqmonitor/feature/debug/data/logic/debug_menu_availability_resolver.dart';
+import 'package:eqmonitor/feature/devices/data/notifier/device_role_notifier.dart';
 import 'package:eqmonitor/feature/location/data/background_location_debug_settings_provider.dart';
 import 'package:eqmonitor/feature/location/data/background_location_monitoring_lifecycle.dart';
 import 'package:eqmonitor/feature/location/data/jma_region_resolver.dart';
@@ -13,6 +15,7 @@ import 'package:eqmonitor/feature/location/data/repository/device_location_sync_
 import 'package:eqmonitor/feature/settings/features/notification_settings/data/model/notification_slot.dart';
 import 'package:eqmonitor/feature/settings/features/notification_settings/data/notifier/notification_slots_notifier.dart';
 import 'package:eqmonitor/feature/settings/features/notification_settings/data/notifier/shake_detection_settings_notifier.dart';
+import 'package:eqmonitor/feature/settings/features/debug/debug_provider.dart';
 import 'package:eqmonitor/feature/settings/features/notification_settings/data/provider/shake_detection_notification_availability_provider.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -301,6 +304,15 @@ class const BackgroundLocationSyncCoordinator() {
               !debugSettings.notifyRegion &&
               !debugSettings.notifyPrefecture &&
               !debugSettings.notifyApiUpdate)) {
+        return;
+      }
+      final isDebugMenuAvailable = ref
+          .read(debugMenuAvailabilityResolverProvider)
+          .resolve(
+            isDebugEnabled: await ref.read(debugProvider.future),
+            role: await ref.read(deviceRoleProvider.future),
+          );
+      if (!isDebugMenuAvailable) {
         return;
       }
 

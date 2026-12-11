@@ -168,7 +168,7 @@ class StoreScreenshotScenes({
       await $(EewCard).waitUntilVisible(timeout: const Duration(minutes: 1));
     }
     if (location != null) {
-      await $('現在地\n揺れ到達まで').waitUntilVisible(
+      await $(find.textContaining('揺れ到達まで')).waitUntilVisible(
         timeout: const Duration(minutes: 1),
       );
     }

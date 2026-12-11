@@ -32,15 +32,13 @@ struct EewSmallActivityView: View {
             }
 
             VStack(alignment: .leading, spacing: 1) {
-                Text((state.isLocalTest ? "【テスト】" : "") + display.typeLabel)
-                    .font(AppFonts.flex(size: 10, weight: .semibold))
+                Text(appFlex: (state.isLocalTest ? "【テスト】" : "") + display.typeLabel, size: 10, weight: .semibold)
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
                 // 取消の主文は長いため、小さめにして2行へ収める
-                Text(title(display))
-                    .font(AppFonts.flex(size: display.isCanceled ? 12 : 14, weight: .heavy))
+                Text(appFlex: title(display), size: display.isCanceled ? 12 : 14, weight: .heavy)
                     // 塗りを敷く警戒文は折り返さず、縮めて1行に収める
                     .lineLimit(display.locationNotice == .warning ? 1 : 2)
                     .minimumScaleFactor(0.7)
@@ -67,7 +65,7 @@ struct EewSmallActivityView: View {
             return EewDisplay.canceledTitle
         }
         if let notice = display.locationNotice {
-            return notice.title
+            return notice.title(areaName: state.localAreaName)
         }
         return display.headline(from: state.headline) ?? state.displayHypocenterName ?? ""
     }
@@ -77,16 +75,14 @@ struct EewSmallActivityView: View {
         if display.locationNotice != nil {
             if let remaining = ArrivalCountdown.remaining(until: display.countdownArrivalDate) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("到達まで")
-                        .font(AppFonts.flex(size: 10, weight: .bold))
+                    Text(appFlex: "到達まで", size: 10, weight: .bold)
                         .foregroundStyle(.white.opacity(0.8))
                     ArrivalCountdownText(remaining: remaining, size: 16, color: .white, alignment: .leading)
                 }
             } else if display.showsImminentArrival {
                 EewImminentArrivalText(size: 12)
             } else if let hypocenterName = state.displayHypocenterName, !hypocenterName.isEmpty {
-                Text(hypocenterName)
-                    .font(AppFonts.flex(size: 11, weight: .medium))
+                Text(appFlex: hypocenterName, size: 11, weight: .medium)
                     .foregroundStyle(.white.opacity(0.8))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
