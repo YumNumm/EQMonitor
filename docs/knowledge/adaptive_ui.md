@@ -53,6 +53,14 @@
   HeroController等の残件は[UI・画面遷移](../todo/800_ui_and_navigation.md)。
 - 外部packageのTheme.ofやexact SDK型検出でも同種の不整合が起こり得る。
 
+## オンボーディング中の遷移
+
+- 完了前に開けるルートは `OnboardingRouteGuard.isAllowed`（`app/lib/core/router/router.dart`）で決める。
+  オンボーディングから開ける画面（通知設定のカスタム設定から開く地域選択・通知履歴・テスト通知・Paywall など）で go_router のルートを使うときは、ここへ追加する。
+- 許可外への遷移は `onEnter` の `Block.stop()` でその場に止める。redirect だけで `/onboarding` へ送ると、push では新しいページキーの `/onboarding` が積まれ、初期状態の「ようこそ」から始まって進捗が失われる（go_router 18 の parser は redirect 後の一致を `ImperativeRouteMatch` として push する）。
+  通知タップ・アプリリンクの push も同じく止まる。スプラッシュからの `go` はスプラッシュが許可外なので通し、redirect でオンボーディングへ送る。
+- 止めた push の Future は完了しない。オンボーディングから開く画面の遷移結果を await する場合は、許可リストへ入れる。
+
 ## M3E の選択状態とアクセシビリティ
 
 - 地震詳細の凡例は選択中の地図モードに合わせる。観測震度は観測点・地域の階級と発表済みの最大震度から未確定の「5弱以上」を除外する。長周期地震動は0以外の発表済み階級、推計震度は4〜7の6階級を表示する。推計震度のアイコンにも地図と同じ `ThemeColorSet.estimatedIntensity` の配色を使う。
