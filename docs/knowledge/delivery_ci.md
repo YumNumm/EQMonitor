@@ -150,6 +150,7 @@
   merge commit の本文を空にする（`merge_commit_message: BLANK`）。タイトルを PR タイトルにする
   設定（`merge_commit_title: PR_TITLE`）では、タイトル側が同じく二重に数えられる。
 - iOS内部配布は `asc builds upload --wait --test-notes` でApple側の処理完了を待ち、返却された `buildId` で処理状態と内部グループを確認する。アップロード成功だけでは配布成功とみなさず、ノートの更新に `--latest` を使わない。
+- 新しいマーケティング版の初回ビルドでは `buildBetaDetails` が空のままになることがある。`Deploy iOS (App Store Connect)` は処理完了後に `asc builds update --uses-non-exempt-encryption=false` と内部グループへの `asc builds add-groups` を行い、`testflight distribution view` または `testflight groups list --internal` で内部配信を確認する（2026-12-11）。
 - `truncate_release_note.py` は `rev:` を残して、TestFlight 4,000 / Firebase 2,000 /
   Google Play 500文字へ制限する。deploy jobの切り詰めは runner の `python3` を使う。
 - `/beta` コメントは廃止。緊急タグ作成・既存本文修復だけ `create-beta-release.yaml` を手動実行する。
