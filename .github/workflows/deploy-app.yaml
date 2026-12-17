@@ -679,7 +679,7 @@ jobs:
             jq -e '.data.attributes.processingState == "VALID" and .data.attributes.expired == false' processed-build.json
             asc builds update --build-id "$BUILD_ID" --uses-non-exempt-encryption=false
             asc testflight groups list --app "$ASC_APP_ID" --internal --output json > app-internal-groups.json
-            INTERNAL_GROUP_IDS=$(jq -er '[.data[].id] | join(",")' app-internal-groups.json)
+            INTERNAL_GROUP_IDS=$(jq -r '[.data[] | select(.attributes.hasAccessToAllBuilds != true) | .id] | join(",")' app-internal-groups.json)
             if [ -n "$INTERNAL_GROUP_IDS" ]; then
               asc builds add-groups --build-id "$BUILD_ID" --group "$INTERNAL_GROUP_IDS" --output json
             fi
