@@ -26,7 +26,10 @@ extension FeedItemDataDisplay on FeedItemData {
     FeedItemDataEarthquakeNotice() => '地震情報',
     FeedItemDataEarthquakeExplanation() => '地震解説',
     FeedItemDataEarthquakeCounts() => '地震回数',
-    FeedItemDataEarthquakeNankai() => '南海トラフ',
+    FeedItemDataEarthquakeNankai(:final telegramType) => switch (telegramType) {
+      .nankaiTroughExtra || .nankaiTroughExplanation => '南海トラフ',
+      .hokkaidoSanrikuSubsequentAdvisory => '後発地震注意情報',
+    },
     FeedItemDataAppUpdate() => 'アップデート',
     FeedItemDataIncident() => '障害情報',
     FeedItemDataDeveloperMessage() => 'お知らせ',
