@@ -23,6 +23,12 @@ enum FeedTelegramType {
   earthquakeCount,
 }
 
+enum FeedNankaiTelegramType {
+  nankaiTroughExtra,
+  nankaiTroughExplanation,
+  hokkaidoSanrikuSubsequentAdvisory,
+}
+
 @freezed
 abstract class FeedListResponse with _$FeedListResponse {
   const factory({
@@ -84,6 +90,7 @@ sealed class FeedItemData with _$FeedItemData {
 
   const factory earthquakeNankai({
     required FeedInfoType infoType,
+    required FeedNankaiTelegramType telegramType,
     FeedNankaiEarthquakeInfo? earthquakeInfo,
     String? nextAdvisory,
     String? text,
@@ -233,6 +240,17 @@ extension FeedTelegramTypeApiExtension on api.FeedTelegramType {
   };
 }
 
+extension FeedNankaiTelegramTypeApiExtension on api.NankaiTelegramType {
+  FeedNankaiTelegramType toFeedNankaiTelegramType() => switch (this) {
+    api.NankaiTelegramType.undefined0 =>
+      FeedNankaiTelegramType.nankaiTroughExtra,
+    api.NankaiTelegramType.undefined1 =>
+      FeedNankaiTelegramType.nankaiTroughExplanation,
+    api.NankaiTelegramType.undefined2 =>
+      FeedNankaiTelegramType.hokkaidoSanrikuSubsequentAdvisory,
+  };
+}
+
 extension FeedItemDataUnionApiExtension on api.FeedItemDataUnion {
   FeedItemData toFeedItemData() => switch (this) {
     api.FeedItemDataUnionFeedEarthquakeNoticeData(:final text) =>
@@ -267,12 +285,14 @@ extension FeedItemDataUnionApiExtension on api.FeedItemDataUnion {
       ),
     api.FeedItemDataUnionFeedEarthquakeNankaiData(
       :final infoType,
+      :final telegramType,
       :final earthquakeInfo,
       :final nextAdvisory,
       :final text,
     ) =>
       FeedItemData.earthquakeNankai(
         infoType: infoType.toFeedInfoType(),
+        telegramType: telegramType.toFeedNankaiTelegramType(),
         earthquakeInfo: earthquakeInfo?.toFeedNankaiEarthquakeInfo(),
         nextAdvisory: nextAdvisory,
         text: text,
