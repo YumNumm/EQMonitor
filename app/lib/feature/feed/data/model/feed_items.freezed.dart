@@ -1002,13 +1002,13 @@ return developerMessage(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  earthquakeNotice,TResult Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)?  earthquakeExplanation,TResult Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)?  earthquakeCounts,TResult Function( FeedInfoType infoType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)?  earthquakeNankai,TResult Function( String? version,  String? url)?  appUpdate,TResult Function( String? url)?  incident,TResult Function( String? url)?  developerMessage,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  earthquakeNotice,TResult Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)?  earthquakeExplanation,TResult Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)?  earthquakeCounts,TResult Function( FeedInfoType infoType,  FeedNankaiTelegramType telegramType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)?  earthquakeNankai,TResult Function( String? version,  String? url)?  appUpdate,TResult Function( String? url)?  incident,TResult Function( String? url)?  developerMessage,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FeedItemDataEarthquakeNotice() when earthquakeNotice != null:
 return earthquakeNotice(_that.text);case FeedItemDataEarthquakeExplanation() when earthquakeExplanation != null:
 return earthquakeExplanation(_that.infoType,_that.text,_that.naming,_that.comments);case FeedItemDataEarthquakeCounts() when earthquakeCounts != null:
 return earthquakeCounts(_that.infoType,_that.earthquakeCounts,_that.nextAdvisory,_that.text,_that.comments);case FeedItemDataEarthquakeNankai() when earthquakeNankai != null:
-return earthquakeNankai(_that.infoType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate() when appUpdate != null:
+return earthquakeNankai(_that.infoType,_that.telegramType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate() when appUpdate != null:
 return appUpdate(_that.version,_that.url);case FeedItemDataIncident() when incident != null:
 return incident(_that.url);case FeedItemDataDeveloperMessage() when developerMessage != null:
 return developerMessage(_that.url);case _:
@@ -1029,13 +1029,13 @@ return developerMessage(_that.url);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  earthquakeNotice,required TResult Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)  earthquakeExplanation,required TResult Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)  earthquakeCounts,required TResult Function( FeedInfoType infoType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)  earthquakeNankai,required TResult Function( String? version,  String? url)  appUpdate,required TResult Function( String? url)  incident,required TResult Function( String? url)  developerMessage,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  earthquakeNotice,required TResult Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)  earthquakeExplanation,required TResult Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)  earthquakeCounts,required TResult Function( FeedInfoType infoType,  FeedNankaiTelegramType telegramType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)  earthquakeNankai,required TResult Function( String? version,  String? url)  appUpdate,required TResult Function( String? url)  incident,required TResult Function( String? url)  developerMessage,}) {final _that = this;
 switch (_that) {
 case FeedItemDataEarthquakeNotice():
 return earthquakeNotice(_that.text);case FeedItemDataEarthquakeExplanation():
 return earthquakeExplanation(_that.infoType,_that.text,_that.naming,_that.comments);case FeedItemDataEarthquakeCounts():
 return earthquakeCounts(_that.infoType,_that.earthquakeCounts,_that.nextAdvisory,_that.text,_that.comments);case FeedItemDataEarthquakeNankai():
-return earthquakeNankai(_that.infoType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate():
+return earthquakeNankai(_that.infoType,_that.telegramType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate():
 return appUpdate(_that.version,_that.url);case FeedItemDataIncident():
 return incident(_that.url);case FeedItemDataDeveloperMessage():
 return developerMessage(_that.url);}
@@ -1052,13 +1052,13 @@ return developerMessage(_that.url);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  earthquakeNotice,TResult? Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)?  earthquakeExplanation,TResult? Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)?  earthquakeCounts,TResult? Function( FeedInfoType infoType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)?  earthquakeNankai,TResult? Function( String? version,  String? url)?  appUpdate,TResult? Function( String? url)?  incident,TResult? Function( String? url)?  developerMessage,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  earthquakeNotice,TResult? Function( FeedInfoType infoType,  String text,  FeedNaming? naming,  FeedComments? comments)?  earthquakeExplanation,TResult? Function( FeedInfoType infoType,  List<FeedEarthquakeCount>? earthquakeCounts,  String? nextAdvisory,  String? text,  FeedComments? comments)?  earthquakeCounts,TResult? Function( FeedInfoType infoType,  FeedNankaiTelegramType telegramType,  FeedNankaiEarthquakeInfo? earthquakeInfo,  String? nextAdvisory,  String? text)?  earthquakeNankai,TResult? Function( String? version,  String? url)?  appUpdate,TResult? Function( String? url)?  incident,TResult? Function( String? url)?  developerMessage,}) {final _that = this;
 switch (_that) {
 case FeedItemDataEarthquakeNotice() when earthquakeNotice != null:
 return earthquakeNotice(_that.text);case FeedItemDataEarthquakeExplanation() when earthquakeExplanation != null:
 return earthquakeExplanation(_that.infoType,_that.text,_that.naming,_that.comments);case FeedItemDataEarthquakeCounts() when earthquakeCounts != null:
 return earthquakeCounts(_that.infoType,_that.earthquakeCounts,_that.nextAdvisory,_that.text,_that.comments);case FeedItemDataEarthquakeNankai() when earthquakeNankai != null:
-return earthquakeNankai(_that.infoType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate() when appUpdate != null:
+return earthquakeNankai(_that.infoType,_that.telegramType,_that.earthquakeInfo,_that.nextAdvisory,_that.text);case FeedItemDataAppUpdate() when appUpdate != null:
 return appUpdate(_that.version,_that.url);case FeedItemDataIncident() when incident != null:
 return incident(_that.url);case FeedItemDataDeveloperMessage() when developerMessage != null:
 return developerMessage(_that.url);case _:
@@ -1329,10 +1329,11 @@ $FeedCommentsCopyWith<$Res>? get comments {
 
 
 class FeedItemDataEarthquakeNankai implements FeedItemData {
-  const FeedItemDataEarthquakeNankai({required this.infoType, this.earthquakeInfo, this.nextAdvisory, this.text});
+  const FeedItemDataEarthquakeNankai({required this.infoType, required this.telegramType, this.earthquakeInfo, this.nextAdvisory, this.text});
   
 
  final  FeedInfoType infoType;
+ final  FeedNankaiTelegramType telegramType;
  final  FeedNankaiEarthquakeInfo? earthquakeInfo;
  final  String? nextAdvisory;
  final  String? text;
@@ -1347,16 +1348,16 @@ $FeedItemDataEarthquakeNankaiCopyWith<FeedItemDataEarthquakeNankai> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedItemDataEarthquakeNankai&&(identical(other.infoType, infoType) || other.infoType == infoType)&&(identical(other.earthquakeInfo, earthquakeInfo) || other.earthquakeInfo == earthquakeInfo)&&(identical(other.nextAdvisory, nextAdvisory) || other.nextAdvisory == nextAdvisory)&&(identical(other.text, text) || other.text == text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedItemDataEarthquakeNankai&&(identical(other.infoType, infoType) || other.infoType == infoType)&&(identical(other.telegramType, telegramType) || other.telegramType == telegramType)&&(identical(other.earthquakeInfo, earthquakeInfo) || other.earthquakeInfo == earthquakeInfo)&&(identical(other.nextAdvisory, nextAdvisory) || other.nextAdvisory == nextAdvisory)&&(identical(other.text, text) || other.text == text));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,infoType,earthquakeInfo,nextAdvisory,text);
+int get hashCode => Object.hash(runtimeType,infoType,telegramType,earthquakeInfo,nextAdvisory,text);
 
 @override
 String toString() {
-  return 'FeedItemData.earthquakeNankai(infoType: $infoType, earthquakeInfo: $earthquakeInfo, nextAdvisory: $nextAdvisory, text: $text)';
+  return 'FeedItemData.earthquakeNankai(infoType: $infoType, telegramType: $telegramType, earthquakeInfo: $earthquakeInfo, nextAdvisory: $nextAdvisory, text: $text)';
 }
 
 
@@ -1367,7 +1368,7 @@ abstract mixin class $FeedItemDataEarthquakeNankaiCopyWith<$Res> implements $Fee
   factory $FeedItemDataEarthquakeNankaiCopyWith(FeedItemDataEarthquakeNankai value, $Res Function(FeedItemDataEarthquakeNankai) _then) = _$FeedItemDataEarthquakeNankaiCopyWithImpl;
 @useResult
 $Res call({
- FeedInfoType infoType, FeedNankaiEarthquakeInfo? earthquakeInfo, String? nextAdvisory, String? text
+ FeedInfoType infoType, FeedNankaiTelegramType telegramType, FeedNankaiEarthquakeInfo? earthquakeInfo, String? nextAdvisory, String? text
 });
 
 
@@ -1384,10 +1385,11 @@ class _$FeedItemDataEarthquakeNankaiCopyWithImpl<$Res>
 
 /// Create a copy of FeedItemData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? infoType = null,Object? earthquakeInfo = freezed,Object? nextAdvisory = freezed,Object? text = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? infoType = null,Object? telegramType = null,Object? earthquakeInfo = freezed,Object? nextAdvisory = freezed,Object? text = freezed,}) {
   return _then(FeedItemDataEarthquakeNankai(
 infoType: null == infoType ? _self.infoType : infoType // ignore: cast_nullable_to_non_nullable
-as FeedInfoType,earthquakeInfo: freezed == earthquakeInfo ? _self.earthquakeInfo : earthquakeInfo // ignore: cast_nullable_to_non_nullable
+as FeedInfoType,telegramType: null == telegramType ? _self.telegramType : telegramType // ignore: cast_nullable_to_non_nullable
+as FeedNankaiTelegramType,earthquakeInfo: freezed == earthquakeInfo ? _self.earthquakeInfo : earthquakeInfo // ignore: cast_nullable_to_non_nullable
 as FeedNankaiEarthquakeInfo?,nextAdvisory: freezed == nextAdvisory ? _self.nextAdvisory : nextAdvisory // ignore: cast_nullable_to_non_nullable
 as String?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,
