@@ -128,21 +128,25 @@ class const _ThemedMarkdownBody({required final String data})
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return MarkdownBody(
-      data: data,
-      styleSheet: MarkdownStyleSheet(
-        p: textTheme.bodyMedium,
-        h1: textTheme.headlineSmall,
-        h2: textTheme.titleLarge,
-        h3: textTheme.titleMedium,
-        h4: textTheme.titleSmall,
-        h5: textTheme.titleSmall,
-        h6: textTheme.titleSmall,
-        listBullet: textTheme.bodyMedium,
-        strong: textTheme.bodyMedium?.copyWith(fontWeight: .bold),
-        em: textTheme.bodyMedium?.copyWith(fontStyle: .italic),
-        a: textTheme.bodyMedium?.copyWith(decoration: TextDecoration.underline),
-        code: textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+    return SelectionArea(
+      child: MarkdownBody(
+        data: data,
+        styleSheet: MarkdownStyleSheet(
+          p: textTheme.bodyMedium,
+          h1: textTheme.headlineSmall,
+          h2: textTheme.titleLarge,
+          h3: textTheme.titleMedium,
+          h4: textTheme.titleSmall,
+          h5: textTheme.titleSmall,
+          h6: textTheme.titleSmall,
+          listBullet: textTheme.bodyMedium,
+          strong: textTheme.bodyMedium?.copyWith(fontWeight: .bold),
+          em: textTheme.bodyMedium?.copyWith(fontStyle: .italic),
+          a: textTheme.bodyMedium?.copyWith(
+            decoration: TextDecoration.underline,
+          ),
+          code: textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+        ),
       ),
     );
   }
