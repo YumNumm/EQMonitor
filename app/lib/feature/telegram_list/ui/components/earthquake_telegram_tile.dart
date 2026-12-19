@@ -74,77 +74,79 @@ class const EarthquakeTelegramTile({
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: .start,
-          spacing: 4,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    telegram.title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: .bold,
-                    ),
-                  ),
-                ),
-                if (sequenceNumber > 1) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: designSystem.colorTheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+      child: SelectionArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 4,
+            children: [
+              Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      '#$sequenceNumber',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: designSystem.colorTheme.onPrimaryContainer,
+                      telegram.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: .bold,
                       ),
                     ),
                   ),
+                  if (sequenceNumber > 1) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: designSystem.colorTheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '#$sequenceNumber',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: designSystem.colorTheme.onPrimaryContainer,
+                          fontWeight: .bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-            Text(telegram.headline?.toHalfWidth ?? ''),
-            Text(
-              '発表: ${telegram.pressAt.formatWithTz(DateTimeFormat.yearMonthDayHourMinuteSecond)}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: designSystem.colorTheme.onSurfaceVariant,
               ),
-            ),
-            _EarthquakeTelegramTileContent(
-              telegramType: telegram.type,
-              body: body,
-              previousBody: previousBody,
-              regionDiff: regionDiff,
-              hypocenterDiff: hypocenterDiff,
-              prefectureMap: prefectureMap,
-            ),
-            Text(
-              {
-                    'text': comments?.text,
-                    'free': comments?.free,
-                    'warning': comments?.warning,
-                    'forecast': comments?.forecast,
-                    'additional': comments?.additional,
-                  }.entries
-                  .where((entry) => entry.value != null)
-                  .map((entry) => '${entry.key}: ${entry.value}')
-                  .join('\n')
-                  .toHalfWidth,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: designSystem.colorTheme.onSurfaceVariant,
-                fontSize: 12,
+              Text(telegram.headline?.toHalfWidth ?? ''),
+              Text(
+                '発表: ${telegram.pressAt.formatWithTz(DateTimeFormat.yearMonthDayHourMinuteSecond)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: designSystem.colorTheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+              _EarthquakeTelegramTileContent(
+                telegramType: telegram.type,
+                body: body,
+                previousBody: previousBody,
+                regionDiff: regionDiff,
+                hypocenterDiff: hypocenterDiff,
+                prefectureMap: prefectureMap,
+              ),
+              Text(
+                {
+                      'text': comments?.text,
+                      'free': comments?.free,
+                      'warning': comments?.warning,
+                      'forecast': comments?.forecast,
+                      'additional': comments?.additional,
+                    }.entries
+                    .where((entry) => entry.value != null)
+                    .map((entry) => '${entry.key}: ${entry.value}')
+                    .join('\n')
+                    .toHalfWidth,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: designSystem.colorTheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

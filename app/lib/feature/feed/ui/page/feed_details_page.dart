@@ -61,51 +61,56 @@ class const FeedDetailsBody({required final FeedDetail item, super.key})
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
-      child: Column(
-        spacing: 8,
-        crossAxisAlignment: .start,
-        children: [
-          if (item.title case final title?)
-            Text(
-              title,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: .bold,
+      child: SelectionArea(
+        child: Column(
+          spacing: 8,
+          crossAxisAlignment: .start,
+          children: [
+            if (item.title case final title?)
+              Text(
+                title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: .bold,
+                ),
               ),
-            ),
-          Row(
-            mainAxisAlignment: .spaceBetween,
-            crossAxisAlignment: .start,
-            children: [
-              FeedTypeBadge(data: item.data),
-              const Spacer(),
-              Flexible(
-                child: Text(
-                  dateStr,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontFamily: FontFamily.googleSansCode,
-                    fontFamilyFallback: const [FontFamily.notoSansJP],
-                    letterSpacing: -0.2,
-                    color: theme.colorScheme.onSurfaceVariant,
+            Row(
+              mainAxisAlignment: .spaceBetween,
+              crossAxisAlignment: .start,
+              children: [
+                FeedTypeBadge(data: item.data),
+                const Spacer(),
+                Flexible(
+                  child: Text(
+                    dateStr,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontFamily: FontFamily.googleSansCode,
+                      fontFamilyFallback: const [FontFamily.notoSansJP],
+                      letterSpacing: -0.2,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
+                ),
+              ],
+            ),
+            const Divider(),
+            Text(
+              _removeContactInfo(
+                _bodyText(item),
+              ).toHalfWidth,
+            ),
+            if (url != null) ...[
+              const SizedBox(height: 24),
+              SelectionContainer.disabled(
+                child: M3EFilledButton.icon(
+                  onPressed: () async =>
+                      launchUrl(url, mode: .externalApplication),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('詳細を開く'),
                 ),
               ),
             ],
-          ),
-          const Divider(),
-          Text(
-            _removeContactInfo(
-              _bodyText(item),
-            ).toHalfWidth,
-          ),
-          if (url != null) ...[
-            const SizedBox(height: 24),
-            M3EFilledButton.icon(
-              onPressed: () async => launchUrl(url, mode: .externalApplication),
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('詳細を開く'),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

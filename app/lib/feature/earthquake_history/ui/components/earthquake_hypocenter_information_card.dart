@@ -30,7 +30,7 @@ class const EarthquakeHypocenterInformationCard({
       color: cardColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: EarthquakeSummaryHeader(item: item),
+        child: SelectionArea(child: EarthquakeSummaryHeader(item: item)),
       ),
     );
   }

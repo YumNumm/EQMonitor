@@ -42,53 +42,57 @@ class const _ArchiveDetail({required final EarthquakeArchive archive})
   Widget build(BuildContext context) {
     const bytes = ByteSizeFormatter();
     const timeFormat = DateTimeFormat.yearMonthDayHourMinuteSecond;
-    return ListView(
-      children: [
-        _DownloadButtons(archive: archive),
-        const Divider(),
-        ListTile(
-          title: const Text('震源・M'),
-          subtitle: Text(
-            '${archive.hypocenterName ?? '震源不明'}'
-            '　M${archive.magnitude?.toStringAsFixed(1) ?? '-'}',
+    return SelectionArea(
+      child: ListView(
+        children: [
+          SelectionContainer.disabled(
+            child: _DownloadButtons(archive: archive),
           ),
-        ),
-        ListTile(
-          title: const Text('発生時刻'),
-          subtitle: Text(archive.originTime.formatWithTz(timeFormat)),
-        ),
-        ListTile(
-          title: const Text('区間'),
-          subtitle: Text(
-            '${archive.startTime.formatWithTz(timeFormat)}'
-            ' 〜 ${archive.endTime.formatWithTz(timeFormat)}',
-          ),
-        ),
-        ListTile(
-          title: const Text('種別・波形'),
-          subtitle: Text(
-            '${archive.type.label}・${archive.waveformStatus.label}',
-          ),
-        ),
-        ListTile(
-          title: const Text('ファイル'),
-          subtitle: Text(
-            '${archive.fileName}\n${bytes.format(archive.fileSizeBytes)}',
-          ),
-          isThreeLine: true,
-        ),
-        const Divider(),
-        for (final frame in archive.frames)
+          const Divider(),
           ListTile(
-            title: Text('${frame.kind.label}（${frame.frameType}）'),
+            title: const Text('震源・M'),
             subtitle: Text(
-              '${frame.frameCount} フレーム・${bytes.format(frame.totalBytes)}\n'
-              '${frame.firstTime.formatWithTz(timeFormat)}'
-              ' 〜 ${frame.lastTime.formatWithTz(timeFormat)}',
+              '${archive.hypocenterName ?? '震源不明'}'
+              '　M${archive.magnitude?.toStringAsFixed(1) ?? '-'}',
+            ),
+          ),
+          ListTile(
+            title: const Text('発生時刻'),
+            subtitle: Text(archive.originTime.formatWithTz(timeFormat)),
+          ),
+          ListTile(
+            title: const Text('区間'),
+            subtitle: Text(
+              '${archive.startTime.formatWithTz(timeFormat)}'
+              ' 〜 ${archive.endTime.formatWithTz(timeFormat)}',
+            ),
+          ),
+          ListTile(
+            title: const Text('種別・波形'),
+            subtitle: Text(
+              '${archive.type.label}・${archive.waveformStatus.label}',
+            ),
+          ),
+          ListTile(
+            title: const Text('ファイル'),
+            subtitle: Text(
+              '${archive.fileName}\n${bytes.format(archive.fileSizeBytes)}',
             ),
             isThreeLine: true,
           ),
-      ],
+          const Divider(),
+          for (final frame in archive.frames)
+            ListTile(
+              title: Text('${frame.kind.label}（${frame.frameType}）'),
+              subtitle: Text(
+                '${frame.frameCount} フレーム・${bytes.format(frame.totalBytes)}\n'
+                '${frame.firstTime.formatWithTz(timeFormat)}'
+                ' 〜 ${frame.lastTime.formatWithTz(timeFormat)}',
+              ),
+              isThreeLine: true,
+            ),
+        ],
+      ),
     );
   }
 }
