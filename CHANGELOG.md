@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.2.0](https://github.com/YumNumm/EQMonitor/compare/v3.1.1...v3.2.0) (2026-12-19)
+
+
+### Features
+
+* OpenTofu に fnox 用 KMS 鍵と GCS backend を追加 ([0bcdf9a](https://github.com/YumNumm/EQMonitor/commit/0bcdf9aeb48a5808b450a0914a5abd84424a4cb2))
+* OpenTofu に fnox 用 KMS 鍵と GCS backend を追加 ([799d5ba](https://github.com/YumNumm/EQMonitor/commit/799d5babe802789e8fa5d9d54ca6103e428356e3))
+* オンボーディングのカスタム通知設定に「次へ」ボタンを置く ([5f4219e](https://github.com/YumNumm/EQMonitor/commit/5f4219e8de825c5a95365f5868cc6d901d9cefa5))
+* 秘密管理を sops + age から fnox + Cloud KMS に移行 ([7af409a](https://github.com/YumNumm/EQMonitor/commit/7af409ad489dfcb02428431e44c9733ebfce0e7a))
+* 秘密管理を sops + age から fnox + Cloud KMS に移行 ([5eb3f50](https://github.com/YumNumm/EQMonitor/commit/5eb3f50aaa1e3294e5ab37db0c07e9fd0455a233))
+* 電文や震源情報などのテキストを選択可能にする ([724a9b1](https://github.com/YumNumm/EQMonitor/commit/724a9b132b96d018d9c2ad0352a83f37db0b8d7c))
+
+
+### Bug Fixes
+
+* 3.1.2 初回ビルドの TestFlight 内部配信確認を強化 ([cafb5fd](https://github.com/YumNumm/EQMonitor/commit/cafb5fdecf32a7b02db111fb80dbb0533be5cc77))
+* 3.1.2 初回ビルドの TestFlight 内部配信確認を強化 ([737dd05](https://github.com/YumNumm/EQMonitor/commit/737dd05616e3d8d9b191c7f2cc7c2fa31135e99b))
+* develop 配布のマーケティング版を 3.1.2 に上げる ([416db3c](https://github.com/YumNumm/EQMonitor/commit/416db3c210f08e28a08ae9828c102c20d94cc539))
+* develop 配布のマーケティング版を 3.1.2 に上げる ([8ed1095](https://github.com/YumNumm/EQMonitor/commit/8ed10955e4e479a5ed622c38579db3a4439dbc0b))
+* オンボーディング中に地域を追加すると「ようこそ」へ戻る不具合を直す ([b6e6107](https://github.com/YumNumm/EQMonitor/commit/b6e61073c8956b667caaf6e6203f139e892662d1))
+* オンボーディング中の遷移で「ようこそ」へ戻されないようにする ([d84b443](https://github.com/YumNumm/EQMonitor/commit/d84b4432e76cfc31ff6e580bbc96cae28f9aac3b))
+* 後発地震注意情報のお知らせ種別ラベルが「南海トラフ」になる問題を修正 ([0174668](https://github.com/YumNumm/EQMonitor/commit/0174668ec9fc05847990713a0ef077b855535733))
+
+
+### Performance Improvements
+
+* 通知の展開表示の最初の描画を早め、デバッグ通知の文面を実際の通知に合わせる ([e5dbe90](https://github.com/YumNumm/EQMonitor/commit/e5dbe905e08c66d9aceb2a2c5478f7e9174a2c78))
+
 ## [3.1.1](https://github.com/YumNumm/EQMonitor/compare/v3.1.0...v3.1.1) (2026-12-01)
 
 
