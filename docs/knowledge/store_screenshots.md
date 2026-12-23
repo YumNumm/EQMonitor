@@ -9,7 +9,7 @@
    Patrol テストがシーンを順に表示し、host 側が `simctl io` / `adb screencap` で画面全体を撮る。
 2. 合成（`compose.py`）: Figma から抽出した背景（グラデーション＋ロゴ＋見出し）に、角丸のスクリーンショットと端末フレームを重ねる。
 3. `Store Screenshots` workflow: 本番タグ（`v*`、`v*-beta.*` は除外）の push と手動実行で起動する。
-   成果物は artifact `store-screenshots-ios`（合成済み）と `store-screenshots-{ios,android}-raw`（撮影のみ）。
+   成果物は artifact `store-screenshots-ios`（合成済み。5.5 インチ用は `iphone-55/`）と `store-screenshots-{ios,android}-raw`（撮影のみ）。
    ストアへのアップロードは行わない。
 
 ## Fixture の暗号化
@@ -89,6 +89,23 @@ mise exec -- python3 tool/store_screenshots/capture.py --platform ios --device <
   <iOS と同じ引数> --dart-define=STORE_SCREENSHOT_FOLD_POSTURE=open
 mise exec -- uv run tool/store_screenshots/compose.py --layout tool/store_screenshots/layout_duo_inner.json \
   --screenshots build/store_screenshots/duo-open --fixtures <復号先> --output build/store_screenshots/composed-duo-inner
+```
+
+### iPhone 5.5 インチ
+
+- 1242×2208。撮影は共通で、`layout.json` を 2208/2796 倍して左右中央に置いた `layout_iphone_55.json` と `backgrounds/iphone_55/` で合成する。
+  `layout.json` の配置を変えたら `layout_iphone_55.json` も同じ比率で変える（`test_compose.py` がずれを検出する）。
+- 完成画像を引き伸ばしたり、端を複製したりして余白を埋めない。端末や見出しが端に写り込む。余白は背景だけから作る。
+  2026-12-08 に作成し App Store で配信されている画像は、完成画像を 1242×2208 へ横に引き伸ばした上に、縦横比を保って縮めた 1019×2208 を x=111 に重ねたものだった。
+  この手順を再現すると、配信中の 4 枚との平均差は 0.13/255 以下。端末が左右の端に近い 02・03 で、帯状の写り込みが見えていた。
+- 確認は、左右の x < 111 と x ≥ 1131 を `backgrounds/iphone_55/` と比べる。正しい画像は差が 0、上記の 02・03 は最大 218/255。
+
+```sh
+# 背景を作り直すとき（01〜04 それぞれ）
+mise exec -- uv run tool/store_screenshots/derive_background.py --source tool/store_screenshots/backgrounds/01_eew.png \
+  --size 1242x2208 --text-scale 0.8202 --output tool/store_screenshots/backgrounds/iphone_55/01_eew.png
+mise exec -- uv run tool/store_screenshots/compose.py --layout tool/store_screenshots/layout_iphone_55.json \
+  --screenshots <iOS の撮影> --fixtures <復号先> --output build/store_screenshots/composed-iphone-55
 ```
 
 ### iPad（13 インチ）

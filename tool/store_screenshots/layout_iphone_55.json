@@ -1,0 +1,132 @@
+{
+  "canvas": {
+    "width": 1242,
+    "height": 2208
+  },
+  "pages": [
+    {
+      "id": "01_eew",
+      "scene": "eew_warning",
+      "background": "backgrounds/iphone_55/01_eew.png",
+      "device": {
+        "bezel": "bezel_iphone_18_pro_black_portrait.png",
+        "bezelRect": {
+          "x": 210.39,
+          "y": 499.65,
+          "width": 822.11,
+          "height": 1680.76
+        },
+        "screenRect": {
+          "x": 253.79,
+          "y": 541.73,
+          "width": 734.42,
+          "height": 1596.73
+        },
+        "screenCornerRadius": 102.66
+      }
+    },
+    {
+      "id": "02_notification",
+      "scene": "lock_screen_live_activity",
+      "background": "backgrounds/iphone_55/03_notification.png",
+      "devices": [
+        {
+          "scene": "lock_screen_live_activity",
+          "bezel": "bezel_iphone_18_pro_black_portrait.png",
+          "bezelRect": {
+            "x": 143.23,
+            "y": 505.41,
+            "width": 707.01,
+            "height": 1445.46
+          },
+          "screenRect": {
+            "x": 180.56,
+            "y": 541.6,
+            "width": 631.6,
+            "height": 1373.18
+          },
+          "screenCornerRadius": 88.29
+        },
+        {
+          "scene": "watch_live_activity",
+          "bezel": "bezel_apple_watch_ultra_4_black_ocean_band_translucent_black.png",
+          "bezelRect": {
+            "x": 673.91,
+            "y": 1508.33,
+            "width": 440.65,
+            "height": 668.09
+          },
+          "screenRect": {
+            "x": 744.27,
+            "y": 1659.71,
+            "width": 299.93,
+            "height": 365.32
+          },
+          "screenCornerRadius": 71.07
+        }
+      ]
+    },
+    {
+      "id": "03_earthquake_detail",
+      "scene": "earthquake_detail",
+      "background": "backgrounds/iphone_55/02_earthquake_detail.png",
+      "devices": [
+        {
+          "scene": "earthquake_history_list",
+          "bezel": "bezel_iphone_18_pro_black_portrait.png",
+          "bezelRect": {
+            "x": 159.03,
+            "y": 505.41,
+            "width": 608.36,
+            "height": 1243.77
+          },
+          "screenRect": {
+            "x": 191.14,
+            "y": 536.55,
+            "width": 543.47,
+            "height": 1181.58
+          },
+          "screenCornerRadius": 75.97
+        },
+        {
+          "scene": "earthquake_detail",
+          "bezel": "bezel_iphone_18_pro_black_portrait.png",
+          "bezelRect": {
+            "x": 474.61,
+            "y": 916.85,
+            "width": 608.36,
+            "height": 1243.77
+          },
+          "screenRect": {
+            "x": 506.73,
+            "y": 947.99,
+            "width": 543.47,
+            "height": 1181.58
+          },
+          "screenCornerRadius": 75.97
+        }
+      ]
+    },
+    {
+      "id": "04_kyoshin_monitor",
+      "scene": "kyoshin_monitor",
+      "background": "backgrounds/iphone_55/04_kyoshin_monitor.png",
+      "device": {
+        "bezel": "bezel_iphone_18_pro_black_portrait.png",
+        "bezelRect": {
+          "x": 210.39,
+          "y": 499.65,
+          "width": 822.11,
+          "height": 1680.76
+        },
+        "screenRect": {
+          "x": 253.79,
+          "y": 541.73,
+          "width": 734.42,
+          "height": 1596.73
+        },
+        "screenCornerRadius": 102.66
+      }
+    }
+  ]
+}

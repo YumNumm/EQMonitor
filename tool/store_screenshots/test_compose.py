@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from tool.store_screenshots.compose import ComposeError, compose_all
+from tool.store_screenshots.compose import TOOL_DIR, ComposeError, compose_all, page_devices
 
 BACKGROUND = (10, 20, 30)
 SCREEN = (200, 100, 50)
@@ -115,6 +115,26 @@ class ComposeTest(unittest.TestCase):
     def test_rejects_unknown_page_id(self) -> None:
         with self.assertRaisesRegex(ComposeError, "unknown page ids: 99_missing"):
             self.compose({"99_missing"})
+
+
+class Iphone55LayoutTest(unittest.TestCase):
+    def test_matches_scaled_iphone_layout(self) -> None:
+        base = json.loads((TOOL_DIR / "layout.json").read_text())
+        layout = json.loads((TOOL_DIR / "layout_iphone_55.json").read_text())
+        width, height = layout["canvas"]["width"], layout["canvas"]["height"]
+        scale = height / base["canvas"]["height"]
+        offset = (width - base["canvas"]["width"] * scale) / 2
+        self.assertEqual([page["id"] for page in layout["pages"]], [page["id"] for page in base["pages"]])
+        for page, base_page in zip(layout["pages"], base["pages"]):
+            with Image.open(TOOL_DIR / page["background"]) as background:
+                self.assertEqual(background.size, (width, height))
+            for device, base_device in zip(page_devices(page), page_devices(base_page), strict=True):
+                self.assertEqual((device["scene"], device["bezel"]), (base_device["scene"], base_device["bezel"]))
+                self.assertAlmostEqual(device["screenCornerRadius"], base_device["screenCornerRadius"] * scale, delta=0.01)
+                for key in ("bezelRect", "screenRect"):
+                    for axis, value in base_device[key].items():
+                        expected = value * scale + (offset if axis == "x" else 0)
+                        self.assertAlmostEqual(device[key][axis], expected, delta=0.01)
 
 
 if __name__ == "__main__":
