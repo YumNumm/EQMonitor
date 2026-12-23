@@ -3,7 +3,12 @@
 # into the app-bundled platform directory and/or the slim native JMA table.
 set -euo pipefail
 
-BASE_URL="${ASSET_PACK_BASE_URL:-https://assets.eqmonitor.app/v1/assets}"
+DEFAULT_BASE_URL='https://assets.eqmonitor.app/v1/assets'
+if [[ -n "${ASSET_PACK_BASE_URL:-}" ]]; then
+  BASE_URL="$ASSET_PACK_BASE_URL"
+else
+  BASE_URL="$DEFAULT_BASE_URL"
+fi
 BUNDLED_DIR="${BUNDLED_ASSET_PACK_DIR:-app/assets/platform}"
 IOS_NATIVE_JMA_CODE_TABLE="${IOS_NATIVE_JMA_CODE_TABLE:-app/assets/parameters/jma_code_table.json}"
 KEY_ID="${ASSET_PACK_SIGNING_KEY_ID:-asset-pack-2026-08-16}"
@@ -55,17 +60,51 @@ fi
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
+curl_access_args=()
+if [[ -n "${CF_ACCESS_CLIENT_ID:-}" && -n "${CF_ACCESS_CLIENT_SECRET:-}" ]]; then
+  curl_access_args+=(
+    -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}"
+    -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}"
+  )
+fi
+
 download() {
   local url=$1
   local output=$2
   curl --fail --location --retry 5 --retry-all-errors \
+    "${curl_access_args[@]}" \
     --output "$output" "$url"
   test -s "$output"
 }
 
+manifest_is_json() {
+  jq -e . "$work_dir/manifest.json" >/dev/null 2>&1
+}
+
+fetch_manifest_pair() {
+  download "$BASE_URL/manifest.json" "$work_dir/manifest.json"
+  download "$BASE_URL/manifest.sig" "$work_dir/manifest.sig"
+}
+
 echo '==> Downloading signed R2 distribution manifest'
-download "$BASE_URL/manifest.json" "$work_dir/manifest.json"
-download "$BASE_URL/manifest.sig" "$work_dir/manifest.sig"
+fetch_manifest_pair
+if ! manifest_is_json; then
+  if [[ "$BASE_URL" == *"/assets-preview"* ]]; then
+    if [[ ${#curl_access_args[@]} -gt 0 ]]; then
+      echo 'stage_from_r2.sh: preview manifest is not valid JSON with CF Access credentials' >&2
+      exit 1
+    fi
+    echo '==> Preview distribution is not readable; falling back to production' >&2
+    BASE_URL="$DEFAULT_BASE_URL"
+    fetch_manifest_pair
+  fi
+fi
+if ! manifest_is_json; then
+  echo 'stage_from_r2.sh: manifest.json is not valid JSON' >&2
+  head -c 120 "$work_dir/manifest.json" >&2 || true
+  echo >&2
+  exit 1
+fi
 
 if [[ -z "$pack_version" ]]; then
   pack_version=$(jq -er '.latest_version' "$work_dir/manifest.json")
