@@ -375,6 +375,12 @@ jobs:
             --fixtures "$RUNNER_TEMP/store-screenshot-fixtures" \
             --output "$RUNNER_TEMP/store-screenshots-ios" \
             "${args[@]}"
+          uv run tool/store_screenshots/compose.py \
+            --layout tool/store_screenshots/layout_iphone_55.json \
+            --screenshots "$RUNNER_TEMP/store-screenshots-ios-raw" \
+            --fixtures "$RUNNER_TEMP/store-screenshot-fixtures" \
+            --output "$RUNNER_TEMP/store-screenshots-ios/iphone-55" \
+            "${args[@]}"
 
       - name: Upload composed screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
