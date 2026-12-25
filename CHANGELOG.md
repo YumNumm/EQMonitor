@@ -1,5 +1,41 @@
 # Changelog
 
+## [3.2.0](https://github.com/YumNumm/EQMonitor/compare/v3.1.1...v3.2.0) (2026-12-25)
+
+
+### Features
+
+* App Intentsに条件検索・Spotlight登録・コントロールを追加 ([d5e51f4](https://github.com/YumNumm/EQMonitor/commit/d5e51f4cff9de799630e8279ab6524144aafe843))
+* OpenTofu に fnox 用 KMS 鍵と GCS backend を追加 ([0bcdf9a](https://github.com/YumNumm/EQMonitor/commit/0bcdf9aeb48a5808b450a0914a5abd84424a4cb2))
+* OpenTofu に fnox 用 KMS 鍵と GCS backend を追加 ([799d5ba](https://github.com/YumNumm/EQMonitor/commit/799d5babe802789e8fa5d9d54ca6103e428356e3))
+* オンボーディングのカスタム通知設定に「次へ」ボタンを置く ([5f4219e](https://github.com/YumNumm/EQMonitor/commit/5f4219e8de825c5a95365f5868cc6d901d9cefa5))
+* 強震モニタと地震検索を開くコントロールを追加 ([9f7da28](https://github.com/YumNumm/EQMonitor/commit/9f7da28a9816a3bbcb5f7c7443e93f67795c8f30))
+* 条件を指定する地震検索IntentとSpotlight登録を追加 ([0abd6be](https://github.com/YumNumm/EQMonitor/commit/0abd6bed64209e7b9a5e6430058a5910aeb1221f))
+* 秘密管理を sops + age から fnox + Cloud KMS に移行 ([7af409a](https://github.com/YumNumm/EQMonitor/commit/7af409ad489dfcb02428431e44c9733ebfce0e7a))
+* 秘密管理を sops + age から fnox + Cloud KMS に移行 ([5eb3f50](https://github.com/YumNumm/EQMonitor/commit/5eb3f50aaa1e3294e5ab37db0c07e9fd0455a233))
+* 電文や震源情報などのテキストを選択可能にする ([724a9b1](https://github.com/YumNumm/EQMonitor/commit/724a9b132b96d018d9c2ad0352a83f37db0b8d7c))
+
+
+### Bug Fixes
+
+* 3.1.2 初回ビルドの TestFlight 内部配信確認を強化 ([cafb5fd](https://github.com/YumNumm/EQMonitor/commit/cafb5fdecf32a7b02db111fb80dbb0533be5cc77))
+* 3.1.2 初回ビルドの TestFlight 内部配信確認を強化 ([737dd05](https://github.com/YumNumm/EQMonitor/commit/737dd05616e3d8d9b191c7f2cc7c2fa31135e99b))
+* 5.5 インチ用ストア画像の左右の写り込みをなくす ([6c0394a](https://github.com/YumNumm/EQMonitor/commit/6c0394a2e377407a70e495c496d1280021f7ea7c))
+* 5.5 インチ用ストア画像の左右の写り込みをなくす ([bf02bdc](https://github.com/YumNumm/EQMonitor/commit/bf02bdc53b82749e163e9a4c273eeead44e0191d))
+* develop 配布のマーケティング版を 3.1.2 に上げる ([416db3c](https://github.com/YumNumm/EQMonitor/commit/416db3c210f08e28a08ae9828c102c20d94cc539))
+* develop 配布のマーケティング版を 3.1.2 に上げる ([8ed1095](https://github.com/YumNumm/EQMonitor/commit/8ed10955e4e479a5ed622c38579db3a4439dbc0b))
+* オンボーディング中に地域を追加すると「ようこそ」へ戻る不具合を直す ([b6e6107](https://github.com/YumNumm/EQMonitor/commit/b6e61073c8956b667caaf6e6203f139e892662d1))
+* オンボーディング中の遷移で「ようこそ」へ戻されないようにする ([d84b443](https://github.com/YumNumm/EQMonitor/commit/d84b4432e76cfc31ff6e580bbc96cae28f9aac3b))
+* プレビュー Asset Pack manifest 無効時に本番 R2 へフォールバック ([c2582e6](https://github.com/YumNumm/EQMonitor/commit/c2582e6319444a45318b25f7fb24a7414d30a687))
+* プレビューmanifest無効時は本番R2へフォールバック ([e5d6db1](https://github.com/YumNumm/EQMonitor/commit/e5d6db1f42fe187e7b65f0d1d1e2f6a17c27c5fe))
+* ホームを開くリンクをapp_links経由に限定し、未対応のOpenIntentを外す ([991540c](https://github.com/YumNumm/EQMonitor/commit/991540c7f79be2513454bff377e6f0ffad6bafc6))
+* 後発地震注意情報のお知らせ種別ラベルが「南海トラフ」になる問題を修正 ([0174668](https://github.com/YumNumm/EQMonitor/commit/0174668ec9fc05847990713a0ef077b855535733))
+
+
+### Performance Improvements
+
+* 通知の展開表示の最初の描画を早め、デバッグ通知の文面を実際の通知に合わせる ([e5dbe90](https://github.com/YumNumm/EQMonitor/commit/e5dbe905e08c66d9aceb2a2c5478f7e9174a2c78))
+
 ## [3.1.1](https://github.com/YumNumm/EQMonitor/compare/v3.1.0...v3.1.1) (2026-12-01)
 
 
