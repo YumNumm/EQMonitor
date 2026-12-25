@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:eqmonitor/core/fcm/notification_deep_link.dart';
 import 'package:eqmonitor/core/provider/app_links_interaction.dart';
@@ -48,17 +50,30 @@ class const SplashPage({super.key}) extends HookConsumerWidget {
         if (!context.mounted) {
           return;
         }
-        const HomeRoute().go(context);
         final pending =
             ref
                 .read(pendingNotificationDeepLinkGateProvider)
                 .consumePending() ??
             ref.read(appLinksColdStartGateProvider).consumePending();
+        // onEnter 設定時は go の反映が非同期になり、直後の push が
+        // /splash を土台にしてしまうため、反映を待ってから push する。
+        final router = GoRouter.of(context);
+        final routeApplied = Completer<void>();
+        void onRouteApplied() {
+          if (!routeApplied.isCompleted) {
+            routeApplied.complete();
+          }
+        }
+
+        router.routerDelegate.addListener(onRouteApplied);
+        router.go(const HomeRoute().location);
+        await routeApplied.future;
+        router.routerDelegate.removeListener(onRouteApplied);
         switch (pending) {
           case NotificationRouteLink(location: '/'):
             break;
           case NotificationRouteLink(:final location):
-            await GoRouter.of(context).push<void>(location);
+            await router.push<void>(location);
           case NotificationUrlLink(:final uri):
             await launchUrl(uri, mode: LaunchMode.externalApplication);
           case null:
