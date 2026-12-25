@@ -3,7 +3,8 @@
 # into the app-bundled platform directory and/or the slim native JMA table.
 set -euo pipefail
 
-BASE_URL="${ASSET_PACK_BASE_URL:-https://assets.eqmonitor.app/v1/assets}"
+DEFAULT_BASE_URL="https://assets.eqmonitor.app/v1/assets"
+BASE_URL="${ASSET_PACK_BASE_URL:-$DEFAULT_BASE_URL}"
 BUNDLED_DIR="${BUNDLED_ASSET_PACK_DIR:-app/assets/platform}"
 IOS_NATIVE_JMA_CODE_TABLE="${IOS_NATIVE_JMA_CODE_TABLE:-app/assets/parameters/jma_code_table.json}"
 KEY_ID="${ASSET_PACK_SIGNING_KEY_ID:-asset-pack-2026-08-16}"
@@ -55,17 +56,50 @@ fi
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
+curl_base_args=(
+  --fail
+  --location
+  --retry
+  5
+  --retry-all-errors
+)
+if [[ -n "${ASSET_PACK_CF_ACCESS_CLIENT_ID:-}" && -n "${ASSET_PACK_CF_ACCESS_CLIENT_SECRET:-}" ]]; then
+  curl_base_args+=(
+    -H "CF-Access-Client-Id: ${ASSET_PACK_CF_ACCESS_CLIENT_ID}"
+    -H "CF-Access-Client-Secret: ${ASSET_PACK_CF_ACCESS_CLIENT_SECRET}"
+  )
+fi
+
 download() {
   local url=$1
   local output=$2
-  curl --fail --location --retry 5 --retry-all-errors \
-    --output "$output" "$url"
+  curl "${curl_base_args[@]}" --output "$output" "$url"
   test -s "$output"
 }
 
+manifest_is_json() {
+  jq -e . "$1" >/dev/null 2>&1
+}
+
+fetch_distribution_manifest() {
+  local base_url=$1
+  download "$base_url/manifest.json" "$work_dir/manifest.json"
+  download "$base_url/manifest.sig" "$work_dir/manifest.sig"
+}
+
 echo '==> Downloading signed R2 distribution manifest'
-download "$BASE_URL/manifest.json" "$work_dir/manifest.json"
-download "$BASE_URL/manifest.sig" "$work_dir/manifest.sig"
+fetch_distribution_manifest "$BASE_URL"
+if ! manifest_is_json "$work_dir/manifest.json"; then
+  if [[ "$BASE_URL" == */assets-preview ]]; then
+    echo 'stage_from_r2.sh: preview manifest is not JSON (Cloudflare Access?). Falling back to production distribution.' >&2
+    BASE_URL="$DEFAULT_BASE_URL"
+    fetch_distribution_manifest "$BASE_URL"
+  fi
+  if ! manifest_is_json "$work_dir/manifest.json"; then
+    echo 'stage_from_r2.sh: manifest.json is not valid JSON' >&2
+    exit 1
+  fi
+fi
 
 if [[ -z "$pack_version" ]]; then
   pack_version=$(jq -er '.latest_version' "$work_dir/manifest.json")
