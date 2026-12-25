@@ -47,6 +47,8 @@ Stream<Uri> appLinksInteraction(Ref ref) async* {
     try {
       final link = NotificationDeepLink.fromAppLinkUri(uri);
       switch (link) {
+        case NotificationRouteLink(location: '/'):
+          ref.read(goRouterProvider).go(const HomeRoute().location);
         case NotificationRouteLink(:final location):
           // push completes when the page is popped; keep receiving new app links.
           unawaited(ref.read(goRouterProvider).push<void>(location));

@@ -16,6 +16,8 @@ struct EQMonitorWidgetBundle: WidgetBundle {
         #if !IS_PRODUCTION
         if #available(iOS 18.0, *) {
             OpenEarthquakeHistoryControl()
+            OpenKyoshinMonitorControl()
+            SearchEarthquakesControl()
         }
         // Interactive Snippet を出すコントロールは iOS 26 以降
         if #available(iOS 26.0, *) {

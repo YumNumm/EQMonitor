@@ -8,6 +8,7 @@ sealed class const NotificationDeepLink() {
     '/feed/source/',
   ];
   static const _allowedExactPaths = [
+    '/',
     '/earthquake-history',
     '/earthquake-history/search',
     '/settings/notification/test',
