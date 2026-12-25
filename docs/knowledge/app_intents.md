@@ -25,6 +25,30 @@
 - 任意の都道府県/市区町村は同梱コード表で検証し、主Intent・カード・更新の各入口でProを確認する。
   Freeのregion指定は現在保存コードと一致するものだけ。壊れた指定を全国へフォールバックしない。
 
+## 条件検索と課金
+
+- `SearchEarthquakeHistoryIntent` は震度・マグニチュード・深さ・期間・地震種別を型付きパラメータで受ける。
+  自然文を独自に解析しない。値の解釈は Siri / ショートカットに任せる。
+- アプリ本体の履歴絞り込みに課金判定はない。Intent でも上記の条件は無料とし、
+  地域指定だけ Pro を維持する（ウィジェットの任意地域と同じ扱い）。
+- 条件は取得結果と一緒に session cache へ保存し、カード更新は保存した条件で再取得する。
+  条件はカードに表示する。範囲外・大小逆転は取得前にエラーとし、補正しない。
+- 期間は端末のカレンダー上の日付を `yyyy-MM-dd` で API へ渡す。
+
+## Siri AI・Spotlight・ロック中の実行
+
+- `EarthquakeEntity` は `IndexedEntity`。主 Intent の取得結果のうち通常の情報だけを
+  Spotlight へ登録し、通常以外（取消・訓練など）は同じ ID の登録を削除する。
+  登録は `perform()` からだけ行い、テスト用の `execute` は既定で登録しない。
+- `OpenEarthquakeIntent`（iOS 27、`.system.open`）は対象の Entity を受け、
+  共有の `OpenEarthquakeDetailsIntent` へ引き継いで詳細を開く。
+- `suggestedEntities` は全国の最新 10 件（通常の情報のみ）を返す。
+- 取得だけの Intent（最新の地震・条件検索）は `authenticationPolicy = .alwaysAllowed`。
+  保存地域の Intent は地域名を読み上げるため `.requiresAuthentication`。
+  画面を開く Intent は性質上ロック解除が必要。
+- Xcode 27.2 の SDK に `ToolIntent` / `@AppIntent(.tool)` はない。地震に合う App Schema ドメインもない。
+  Siri AI が独自 Intent を直接呼ぶ対応は、SDK が対応してから追加する。
+
 ## Entityと読み上げ
 
 - 全体最大震度と地域震度を別propertyへ保持し、日時・数値・分類・訓練/試験状態も公開する。
@@ -45,6 +69,10 @@
   同名市区町村は所属地域とともに利用者へ選択させる。読込失敗は再読込を案内する。
 - OpenURLIntentのUniversal Link契約へカスタムスキームを渡さない。
   RunnerのUIApplication.openから既存app_linksへ渡す。未確認のUniversal Linkへ置き換えない。
+- `OpenEarthquakeHistoryIntent` の `target` で地震履歴・地震の検索・強震モニタを開く。
+  強震モニタは `eqmonitor:///`。Flutter は `/` を `push` せず `HomeRoute` へ `go` する。
+- コントロールは地震履歴・最新の地震・強震モニタ・地震を検索の 4 種。Control Center、ロック画面、
+  アクションボタンへ配置できる。
 - Control CenterはSnippetを表示できない。画面を開くOpenIntentをRunner/WidgetExtension両方へ含め、kindを保つ。
 - UIKitアクセスはRunnerでAppDependencyManagerへ登録し、共有Intentへ直接持ち込まない。
 - Snippetの詳細ボタンはRunnerと拡張で共有する`OpenEarthquakeDetailsIntent`を使い、
@@ -90,8 +118,9 @@ mise exec -- flutter test test/feature/earthquake_history/earthquake_region_sear
 
 ## 将来候補
 
-- IndexedEntity/Core Spotlight、NSUserActivity、View annotation、Transferableは候補であって実装済みではない。
-  更新/取消/訓練状態を考慮し、Flutter画面とnativeの接続を設計する。
+- NSUserActivity、View annotation、Transferable、`IndexedEntityQuery` は候補であって実装済みではない。
+  画面上の地震を Siri へ伝えるには Runner に `EarthquakeEntity` が要る（現在は拡張だけが持つ）。
+  Flutter画面とnativeの接続を設計する。
 - App Schemaは機能の意味に合うものを選ぶ。検索Intent追加だけで自由な自然言語操作を保証しない。
 - AppIntentsTestingは同一Development Teamの署名と実行対象アプリを伴う統合試験。
   署名なし拡張buildで代替しない。Siri AIの言語/機種/提供時期は導入時に公式情報を再確認する。
