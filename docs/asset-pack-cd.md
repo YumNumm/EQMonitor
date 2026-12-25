@@ -58,6 +58,7 @@ EQMonitor の repository variable `ASSET_PACK_BASE_URL` にこの URL を設定�
 変数を削除すると本番の配布元に戻る。
 
 - 変数を設定している間は、`develop` への push とベータ用 tag を含むすべての Deploy App のビルドが対象になる。
+- プレビュー URL から有効な manifest を取得できない場合、`stage_from_r2.sh` は本番の `v1/assets` へフォールバックする（CI が壊れないようにするため。プレビュー同梱の意図は満たせない）。
 - PR の analyze / test は変数を参照せず、常に本番の Pack を使う。
 - インストール済みのアプリは本番の manifest だけを見るため、プレビューの Pack が更新として案内されることはない。
 - プレビューを同梱したアプリは、同じ版番号の Pack が後から正式に公開されても更新を案内しない。
