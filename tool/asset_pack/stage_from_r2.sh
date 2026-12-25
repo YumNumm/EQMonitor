@@ -3,7 +3,8 @@
 # into the app-bundled platform directory and/or the slim native JMA table.
 set -euo pipefail
 
-BASE_URL="${ASSET_PACK_BASE_URL:-https://assets.eqmonitor.app/v1/assets}"
+DEFAULT_ASSET_PACK_BASE_URL='https://assets.eqmonitor.app/v1/assets'
+BASE_URL="${ASSET_PACK_BASE_URL:-$DEFAULT_ASSET_PACK_BASE_URL}"
 BUNDLED_DIR="${BUNDLED_ASSET_PACK_DIR:-app/assets/platform}"
 IOS_NATIVE_JMA_CODE_TABLE="${IOS_NATIVE_JMA_CODE_TABLE:-app/assets/parameters/jma_code_table.json}"
 KEY_ID="${ASSET_PACK_SIGNING_KEY_ID:-asset-pack-2026-08-16}"
@@ -63,9 +64,32 @@ download() {
   test -s "$output"
 }
 
-echo '==> Downloading signed R2 distribution manifest'
-download "$BASE_URL/manifest.json" "$work_dir/manifest.json"
-download "$BASE_URL/manifest.sig" "$work_dir/manifest.sig"
+download_distribution_manifest() {
+  local base_url=$1
+  echo "==> Downloading signed R2 distribution manifest from $base_url"
+  download "$base_url/manifest.json" "$work_dir/manifest.json"
+  download "$base_url/manifest.sig" "$work_dir/manifest.sig"
+}
+
+distribution_manifest_is_valid() {
+  jq -e '.latest_version and (.packs | type) == "array"' \
+    "$work_dir/manifest.json" >/dev/null 2>&1
+}
+
+download_distribution_manifest "$BASE_URL"
+if ! distribution_manifest_is_valid; then
+  if [[ "$BASE_URL" == "$DEFAULT_ASSET_PACK_BASE_URL" ]]; then
+    echo "stage_from_r2.sh: distribution manifest is missing or not valid JSON: $BASE_URL" >&2
+    exit 1
+  fi
+  echo "stage_from_r2.sh: invalid distribution manifest at $BASE_URL; falling back to $DEFAULT_ASSET_PACK_BASE_URL" >&2
+  BASE_URL="$DEFAULT_ASSET_PACK_BASE_URL"
+  download_distribution_manifest "$BASE_URL"
+  if ! distribution_manifest_is_valid; then
+    echo "stage_from_r2.sh: distribution manifest is missing or not valid JSON: $BASE_URL" >&2
+    exit 1
+  fi
+fi
 
 if [[ -z "$pack_version" ]]; then
   pack_version=$(jq -er '.latest_version' "$work_dir/manifest.json")
