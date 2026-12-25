@@ -57,6 +57,11 @@ EQMonitor の repository variable `ASSET_PACK_BASE_URL` にこの URL を設定�
 `deploy-app.yaml` の iOS / Android のステージングがプレビューの Pack を取得する。
 変数を削除すると本番の配布元に戻る。
 
+プレビュー prefix を Cloudflare Access で保護している場合は、repository secrets
+`ASSET_PACK_CF_ACCESS_CLIENT_ID` と `ASSET_PACK_CF_ACCESS_CLIENT_SECRET` に
+Service Token を設定する。`stage_from_r2.sh` はこれらを `CF-Access-Client-*`
+ヘッダーとして送信する。
+
 - 変数を設定している間は、`develop` への push とベータ用 tag を含むすべての Deploy App のビルドが対象になる。
 - プレビュー URL から有効な manifest を取得できない場合、`stage_from_r2.sh` は本番の `v1/assets` へフォールバックする（CI が壊れないようにするため。プレビュー同梱の意図は満たせない）。
 - PR の analyze / test は変数を参照せず、常に本番の Pack を使う。

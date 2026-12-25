@@ -56,10 +56,19 @@ fi
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
+curl_access_args=()
+if [[ -n "${CF_ACCESS_CLIENT_ID:-}" && -n "${CF_ACCESS_CLIENT_SECRET:-}" ]]; then
+  curl_access_args+=(
+    -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}"
+    -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}"
+  )
+fi
+
 download() {
   local url=$1
   local output=$2
   curl --fail --location --retry 5 --retry-all-errors \
+    "${curl_access_args[@]}" \
     --output "$output" "$url"
   test -s "$output"
 }
@@ -78,17 +87,23 @@ distribution_manifest_is_valid() {
 
 download_distribution_manifest "$BASE_URL"
 if ! distribution_manifest_is_valid; then
-  if [[ "$BASE_URL" == "$DEFAULT_ASSET_PACK_BASE_URL" ]]; then
-    echo "stage_from_r2.sh: distribution manifest is missing or not valid JSON: $BASE_URL" >&2
+  if [[ "$BASE_URL" == *'/assets-preview'* && ${#curl_access_args[@]} -gt 0 ]]; then
+    echo 'stage_from_r2.sh: preview distribution manifest is invalid with Cloudflare Access credentials' >&2
     exit 1
   fi
-  echo "stage_from_r2.sh: invalid distribution manifest at $BASE_URL; falling back to $DEFAULT_ASSET_PACK_BASE_URL" >&2
-  BASE_URL="$DEFAULT_ASSET_PACK_BASE_URL"
-  download_distribution_manifest "$BASE_URL"
-  if ! distribution_manifest_is_valid; then
-    echo "stage_from_r2.sh: distribution manifest is missing or not valid JSON: $BASE_URL" >&2
-    exit 1
+  if [[ "$BASE_URL" != "$DEFAULT_ASSET_PACK_BASE_URL" ]]; then
+    echo "stage_from_r2.sh: invalid distribution manifest at $BASE_URL; falling back to $DEFAULT_ASSET_PACK_BASE_URL" >&2
+    BASE_URL="$DEFAULT_ASSET_PACK_BASE_URL"
+    download_distribution_manifest "$BASE_URL"
   fi
+fi
+if ! distribution_manifest_is_valid; then
+  echo "stage_from_r2.sh: distribution manifest is missing or not valid JSON: $BASE_URL" >&2
+  if head -c 64 "$work_dir/manifest.json" 2>/dev/null | grep -qi 'cloudflare access'; then
+    echo 'stage_from_r2.sh: received a Cloudflare Access login page instead of manifest.json' >&2
+    echo 'stage_from_r2.sh: configure ASSET_PACK_CF_ACCESS_CLIENT_ID and ASSET_PACK_CF_ACCESS_CLIENT_SECRET for CI' >&2
+  fi
+  exit 1
 fi
 
 if [[ -z "$pack_version" ]]; then
