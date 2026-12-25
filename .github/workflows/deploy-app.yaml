@@ -373,6 +373,8 @@ jobs:
           # Unset in normal operation; set to the preview prefix to bundle an
           # unreleased pack. See docs/asset-pack-cd.md.
           ASSET_PACK_BASE_URL: ${{ vars.ASSET_PACK_BASE_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.ASSET_PACK_CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.ASSET_PACK_CF_ACCESS_CLIENT_SECRET }}
         run: tool/asset_pack/stage_from_r2.sh --target all
 
       - name: Extract environment variables
@@ -881,6 +883,8 @@ jobs:
           # Unset in normal operation; set to the preview prefix to bundle an
           # unreleased pack. See docs/asset-pack-cd.md.
           ASSET_PACK_BASE_URL: ${{ vars.ASSET_PACK_BASE_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.ASSET_PACK_CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.ASSET_PACK_CF_ACCESS_CLIENT_SECRET }}
         run: tool/asset_pack/stage_from_r2.sh --target bundled
 
       - name: Extract keystore
