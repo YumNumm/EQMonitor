@@ -14,6 +14,7 @@ import AppIntents
 @available(iOS 26.0, *)
 struct EarthquakeSnippetView: View {
     let title: String
+    var conditionSummary: String = ""
     let items: [EarthquakeDisplayItem]
     let fetchedAt: Date
     let notice: String
@@ -50,6 +51,9 @@ struct EarthquakeSnippetView: View {
 
             Text("情報取得: \(fetchedAt.formatted(date: .numeric, time: .standard))")
                 .font(.caption)
+            if !conditionSummary.isEmpty {
+                Text("条件: \(conditionSummary)").font(.caption)
+            }
             if !notice.isEmpty {
                 Text(notice).font(.caption)
             }

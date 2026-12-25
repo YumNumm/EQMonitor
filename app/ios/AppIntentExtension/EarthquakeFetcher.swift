@@ -22,10 +22,12 @@ enum EarthquakeFetcher {
         plan: WidgetFetchPlan,
         limit: Int,
         minIntensity: Components.Schemas.JmaIntensity?,
+        filter: EarthquakeSearchFilter = .none,
         service: EarthquakeAPIService = .shared
     ) async throws -> [EarthquakeDisplayItem] {
         do {
-            return try await fetchItems(plan: plan, limit: limit, minIntensity: minIntensity, service: service)
+            return try await fetchItems(
+                plan: plan, limit: limit, minIntensity: minIntensity, filter: filter, service: service)
         } catch {
             throw normalizedError(error)
         }
@@ -40,21 +42,22 @@ enum EarthquakeFetcher {
 
     static func fetchItems(
         plan: WidgetFetchPlan, limit: Int, minIntensity: Components.Schemas.JmaIntensity?,
+        filter: EarthquakeSearchFilter = .none,
         service: EarthquakeAPIService
     ) async throws -> [EarthquakeDisplayItem] {
         switch plan {
         case .nationwide:
             return try await service.fetchEarthquakes(
-                limit: limit, minIntensity: minIntensity)
+                limit: limit, minIntensity: minIntensity, filter: filter)
         case .region(let code):
             return try await service.fetchEarthquakesByRegion(
-                regionCode: code, limit: limit, minIntensity: minIntensity)
+                regionCode: code, limit: limit, minIntensity: minIntensity, filter: filter)
         case .prefecture(let code):
             return try await service.fetchEarthquakesByPrefecture(
-                prefectureCode: code, limit: limit, minIntensity: minIntensity)
+                prefectureCode: code, limit: limit, minIntensity: minIntensity, filter: filter)
         case .city(let code):
             return try await service.fetchEarthquakesByCity(
-                cityCode: code, limit: limit, minIntensity: minIntensity)
+                cityCode: code, limit: limit, minIntensity: minIntensity, filter: filter)
         }
     }
 }

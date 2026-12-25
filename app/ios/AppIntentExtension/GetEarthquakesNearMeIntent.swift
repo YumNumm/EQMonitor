@@ -26,11 +26,12 @@ struct GetEarthquakesNearMeIntent: AppIntent {
 
     func perform() async throws
         -> some IntentResult & ReturnsValue<[EarthquakeEntity]> & ProvidesDialog & ShowsSnippetIntent {
-        try await execute(service: .shared)
+        try await execute(service: .shared, index: EarthquakeSpotlightIndexer.index)
     }
 
     func execute(
-        service: EarthquakeAPIService, snapshotID: String = UUID().uuidString
+        service: EarthquakeAPIService, snapshotID: String = UUID().uuidString,
+        index: ([EarthquakeDisplayItem]) async -> Void = { _ in }
     ) async throws -> some IntentResult & ReturnsValue<[EarthquakeEntity]> & ProvidesDialog & ShowsSnippetIntent {
         // 現在地未設定時の全国フォールバックは「現在地の情報」としては誤りに
         // なるため、明示エラーで案内する
@@ -49,6 +50,7 @@ struct GetEarthquakesNearMeIntent: AppIntent {
         )
         let savedSnapshotID = await EarthquakeSnippetStore.shared.save(.init(
             request: request, items: items, fetchedAt: Date(), wasRefreshed: false, minIntensity: minIntensity), id: snapshotID)
+        await index(items)
         return .result(
             value: items.map(EarthquakeEntity.init),
             dialog: IntentDialog(full: "\(request.locationNotice)\(summary)", supporting: "保存された地域の地震情報を\(items.count)件取得しました。"),

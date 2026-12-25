@@ -41,6 +41,9 @@ sealed class const NotificationDeepLink() {
         queryParameters: {'source': uri.toString()},
       ).toString(),
     ),
+    'eqmonitor' when uri.path == '/' => const NotificationRouteLink(
+      location: '/',
+    ),
     _ => fromUri(uri),
   };
 
