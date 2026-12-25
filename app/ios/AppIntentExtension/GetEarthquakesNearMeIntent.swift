@@ -18,8 +18,6 @@ struct GetEarthquakesNearMeIntent: AppIntent {
         "アプリに保存された地域の地震情報を表示します。GPS は取得しません。保存位置の取得時刻は不明で、現在地とは限りません。"
     )
 
-    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-
     @Parameter(title: "最小震度")
     var minIntensity: MinIntensityOption?
 

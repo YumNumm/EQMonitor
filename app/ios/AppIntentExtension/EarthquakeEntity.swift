@@ -133,19 +133,6 @@ enum EarthquakeSpotlightIndexer {
     }
 }
 
-@available(iOS 27.0, macOS 27.0, *)
-@AppIntent(schema: .system.open)
-struct OpenEarthquakeIntent {
-    static let title: LocalizedStringResource = "地震の詳細を開く"
-    static let description = IntentDescription("選んだ地震の詳細を EQMonitor で開きます。")
-
-    var target: EarthquakeEntity
-
-    func perform() async throws -> some IntentResult & OpensIntent {
-        .result(opensIntent: OpenEarthquakeDetailsIntent(eventID: target.id))
-    }
-}
-
 /// 過去の震度5・6と現在の弱/強、未入電や非数値分類を区別する。
 enum EarthquakeIntensity: String, AppEnum {
     case zero = "0", one = "1", two = "2", three = "3", four = "4"

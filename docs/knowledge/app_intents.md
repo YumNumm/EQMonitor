@@ -40,12 +40,11 @@
 - `EarthquakeEntity` は `IndexedEntity`。主 Intent の取得結果のうち通常の情報だけを
   Spotlight へ登録し、通常以外（取消・訓練など）は同じ ID の登録を削除する。
   登録は `perform()` からだけ行い、テスト用の `execute` は既定で登録しない。
-- `OpenEarthquakeIntent`（iOS 27、`.system.open`）は対象の Entity を受け、
-  共有の `OpenEarthquakeDetailsIntent` へ引き継いで詳細を開く。
+- Entity を対象にした `.system.open` の Intent は未実装。画面を開く OpenIntent は Runner にも必要で、
+  Runner は `EarthquakeEntity` を持たない。
 - `suggestedEntities` は全国の最新 10 件（通常の情報のみ）を返す。
-- 取得だけの Intent（最新の地震・条件検索）は `authenticationPolicy = .alwaysAllowed`。
-  保存地域の Intent は地域名を読み上げるため `.requiresAuthentication`。
-  画面を開く Intent は性質上ロック解除が必要。
+- 取得だけの Intent（最新の地震・条件検索）は `authenticationPolicy = .alwaysAllowed` を明示する。
+  保存地域の Intent は既定値のまま。画面を開く Intent とコントロールは性質上ロック解除が必要。
 - Xcode 27.2 の SDK に `ToolIntent` / `@AppIntent(.tool)` はない。地震に合う App Schema ドメインもない。
   Siri AI が独自 Intent を直接呼ぶ対応は、SDK が対応してから追加する。
 
@@ -70,7 +69,8 @@
 - OpenURLIntentのUniversal Link契約へカスタムスキームを渡さない。
   RunnerのUIApplication.openから既存app_linksへ渡す。未確認のUniversal Linkへ置き換えない。
 - `OpenEarthquakeHistoryIntent` の `target` で地震履歴・地震の検索・強震モニタを開く。
-  強震モニタは `eqmonitor:///`。Flutter は `/` を `push` せず `HomeRoute` へ `go` する。
+  強震モニタは `eqmonitor:///`。Flutter は app_links 経由のこの URL だけを受け、`push` せず `HomeRoute` へ `go` する。
+  通知の link では受けない（`eventId` による遷移を変えないため）。
 - コントロールは地震履歴・最新の地震・強震モニタ・地震を検索の 4 種。Control Center、ロック画面、
   アクションボタンへ配置できる。
 - Control CenterはSnippetを表示できない。画面を開くOpenIntentをRunner/WidgetExtension両方へ含め、kindを保つ。

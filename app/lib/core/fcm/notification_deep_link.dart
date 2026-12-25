@@ -8,7 +8,6 @@ sealed class const NotificationDeepLink() {
     '/feed/source/',
   ];
   static const _allowedExactPaths = [
-    '/',
     '/earthquake-history',
     '/earthquake-history/search',
     '/settings/notification/test',
@@ -41,6 +40,9 @@ sealed class const NotificationDeepLink() {
         path: '/replay/open',
         queryParameters: {'source': uri.toString()},
       ).toString(),
+    ),
+    'eqmonitor' when uri.path == '/' => const NotificationRouteLink(
+      location: '/',
     ),
     _ => fromUri(uri),
   };
