@@ -42,6 +42,7 @@ struct EarthquakeSnippetIntent: SnippetIntent {
         return .result(view: EarthquakeSnippetView(
             title: snapshot.request.area + "の地震情報"
                 + (minIntensity.map { "（\(MinIntensityOption.caseDisplayRepresentations[$0]?.title ?? "")）" } ?? ""),
+            conditionSummary: snapshot.conditionSummary,
             items: snapshot.items,
             fetchedAt: snapshot.fetchedAt,
             notice: snapshot.request.locationNotice,
@@ -80,9 +81,11 @@ struct RefreshEarthquakeSnippetIntent: AppIntent {
         guard previous.request.plan == request.plan, previous.request.limit == limit,
               previous.minIntensity == minIntensity else { throw EQIntentError.invalidRegion }
         let items = try await EarthquakeFetcher.fetch(
-            plan: request.plan, limit: limit, minIntensity: minIntensity?.apiValue, service: service)
+            plan: request.plan, limit: limit, minIntensity: minIntensity?.apiValue,
+            filter: previous.filter, service: service)
         _ = await EarthquakeSnippetStore.shared.save(.init(
-            request: request, items: items, fetchedAt: Date(), wasRefreshed: true, minIntensity: minIntensity), id: snapshotID)
+            request: request, items: items, fetchedAt: Date(), wasRefreshed: true, minIntensity: minIntensity,
+            filter: previous.filter, conditionSummary: previous.conditionSummary), id: snapshotID)
         return .result(snippetIntent: EarthquakeSnippetIntent(
             regionID: regionID, minIntensity: minIntensity, limit: limit, snapshotID: snapshotID))
     }

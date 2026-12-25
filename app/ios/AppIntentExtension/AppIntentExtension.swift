@@ -28,6 +28,15 @@ struct EQMonitorShortcuts: AppShortcutsProvider {
             shortTitle: "保存地域の地震",
             systemImageName: "location"
         )
+        AppShortcut(
+            intent: SearchEarthquakeHistoryIntent(),
+            phrases: [
+                "\(.applicationName)で地震を検索",
+                "\(.applicationName)で過去の地震を調べる",
+            ],
+            shortTitle: "地震を検索",
+            systemImageName: "magnifyingglass"
+        )
     }
 }
 

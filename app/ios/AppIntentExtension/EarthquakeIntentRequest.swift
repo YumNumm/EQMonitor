@@ -59,6 +59,8 @@ actor EarthquakeSnippetStore {
         let fetchedAt: Date
         let wasRefreshed: Bool
         var minIntensity: MinIntensityOption? = nil
+        var filter: EarthquakeSearchFilter = .none
+        var conditionSummary: String = ""
     }
     private var snapshots: [String: Snapshot] = [:]
 

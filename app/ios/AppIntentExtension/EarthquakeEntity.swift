@@ -8,6 +8,7 @@
 //
 
 import AppIntents
+import CoreSpotlight
 import Foundation
 import EQMonitorAPI
 
@@ -93,7 +94,56 @@ struct EarthquakeEntityQuery: EntityQuery {
         }
         return entities
     }
-    func suggestedEntities() async throws -> [EarthquakeEntity] { [] }
+    func suggestedEntities() async throws -> [EarthquakeEntity] {
+        try await suggested(fetch: {
+            try await EarthquakeFetcher.fetch(plan: .nationwide, limit: 10, minIntensity: nil)
+        })
+    }
+
+    func suggested(fetch: () async throws -> [EarthquakeDisplayItem]) async throws -> [EarthquakeEntity] {
+        try await fetch().filter { $0.status.isNormal }.map(EarthquakeEntity.init)
+    }
+}
+
+@available(iOS 18.0, macOS 15.0, *)
+extension EarthquakeEntity: IndexedEntity {
+    var attributeSet: CSSearchableItemAttributeSet {
+        let attributes = defaultAttributeSet
+        attributes.title = hypocenterName
+        attributes.contentDescription = "最大震度\(maxIntensity) \(magnitude) 深さ\(depth) \(occurredAt)"
+        attributes.keywords = ["地震", hypocenterName, "震度\(maxIntensity)"]
+        attributes.namedLocation = hypocenterName
+        attributes.contentCreationDate = originTime ?? arrivalTime
+        return attributes
+    }
+}
+
+enum EarthquakeSpotlightIndexer {
+    static func index(_ items: [EarthquakeDisplayItem]) async {
+        guard #available(iOS 18.0, macOS 15.0, *) else { return }
+        let normal = items.filter { $0.status.isNormal }
+        let withdrawn = items.filter { !$0.status.isNormal }.map(\.id)
+        let index = CSSearchableIndex.default()
+        if !normal.isEmpty {
+            try? await index.indexAppEntities(normal.map(EarthquakeEntity.init))
+        }
+        if !withdrawn.isEmpty {
+            try? await index.deleteAppEntities(identifiedBy: withdrawn, ofType: EarthquakeEntity.self)
+        }
+    }
+}
+
+@available(iOS 27.0, macOS 27.0, *)
+@AppIntent(schema: .system.open)
+struct OpenEarthquakeIntent {
+    static let title: LocalizedStringResource = "地震の詳細を開く"
+    static let description = IntentDescription("選んだ地震の詳細を EQMonitor で開きます。")
+
+    var target: EarthquakeEntity
+
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenEarthquakeDetailsIntent(eventID: target.id))
+    }
 }
 
 /// 過去の震度5・6と現在の弱/強、未入電や非数値分類を区別する。

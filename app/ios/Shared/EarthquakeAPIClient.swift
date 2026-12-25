@@ -103,6 +103,22 @@ enum APIUserAgent {
     }
 }
 
+struct EarthquakeSearchFilter: Equatable, Sendable {
+    var magnitudeGte: Double?
+    var magnitudeLte: Double?
+    var depthGte: Int?
+    var depthLte: Int?
+    var originDateGte: String?
+    var originDateLte: String?
+    var earthquakeType: Components.Schemas.EarthquakeType?
+
+    static let none = Self()
+
+    static func magnitudeText(_ value: Double) -> String {
+        String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
+    }
+}
+
 // MARK: - API Service
 
 class EarthquakeAPIService {
@@ -151,13 +167,21 @@ class EarthquakeAPIService {
     func fetchEarthquakes(
         limit: Int = 10,
         minIntensity: Components.Schemas.JmaIntensity? = nil,
+        filter: EarthquakeSearchFilter = .none,
         normalOnly: Bool = false
     ) async throws -> [EarthquakeDisplayItem] {
         let response = try await client.getV2Earthquake(
             query: .init(
                 limit: String(limit),
+                magnitudeLte: filter.magnitudeLte.map(EarthquakeSearchFilter.magnitudeText),
+                magnitudeGte: filter.magnitudeGte.map(EarthquakeSearchFilter.magnitudeText),
+                depthLte: filter.depthLte.map(String.init),
+                depthGte: filter.depthGte.map(String.init),
                 intensityGte: minIntensity,
-                statuses: normalOnly ? .init(value2: .NORMAL) : nil
+                originTimeGte: filter.originDateGte,
+                originTimeLte: filter.originDateLte,
+                statuses: normalOnly ? .init(value2: .NORMAL) : nil,
+                earthquakeType: filter.earthquakeType
             )
         )
         switch response {
@@ -185,14 +209,22 @@ class EarthquakeAPIService {
         regionCode: String,
         limit: Int = 10,
         minIntensity: Components.Schemas.JmaIntensity? = nil,
+        filter: EarthquakeSearchFilter = .none,
         normalOnly: Bool = false
     ) async throws -> [EarthquakeDisplayItem] {
         let response = try await client.getV2EarthquakeIntensityRegionByCode(
             path: .init(code: regionCode),
             query: .init(
                 limit: String(limit),
+                magnitudeLte: filter.magnitudeLte.map(EarthquakeSearchFilter.magnitudeText),
+                magnitudeGte: filter.magnitudeGte.map(EarthquakeSearchFilter.magnitudeText),
+                depthLte: filter.depthLte.map(String.init),
+                depthGte: filter.depthGte.map(String.init),
                 intensityGte: minIntensity,
-                statuses: normalOnly ? .init(value2: .NORMAL) : nil
+                originTimeGte: filter.originDateGte,
+                originTimeLte: filter.originDateLte,
+                statuses: normalOnly ? .init(value2: .NORMAL) : nil,
+                earthquakeType: filter.earthquakeType
             )
         )
         switch response {
@@ -215,14 +247,22 @@ class EarthquakeAPIService {
         prefectureCode: String,
         limit: Int = 10,
         minIntensity: Components.Schemas.JmaIntensity? = nil,
+        filter: EarthquakeSearchFilter = .none,
         normalOnly: Bool = false
     ) async throws -> [EarthquakeDisplayItem] {
         let response = try await client.getV2EarthquakeIntensityPrefectureByCode(
             path: .init(code: prefectureCode),
             query: .init(
                 limit: String(limit),
+                magnitudeLte: filter.magnitudeLte.map(EarthquakeSearchFilter.magnitudeText),
+                magnitudeGte: filter.magnitudeGte.map(EarthquakeSearchFilter.magnitudeText),
+                depthLte: filter.depthLte.map(String.init),
+                depthGte: filter.depthGte.map(String.init),
                 intensityGte: minIntensity,
-                statuses: normalOnly ? .init(value2: .NORMAL) : nil
+                originTimeGte: filter.originDateGte,
+                originTimeLte: filter.originDateLte,
+                statuses: normalOnly ? .init(value2: .NORMAL) : nil,
+                earthquakeType: filter.earthquakeType
             )
         )
         switch response {
@@ -243,14 +283,22 @@ class EarthquakeAPIService {
         cityCode: String,
         limit: Int = 10,
         minIntensity: Components.Schemas.JmaIntensity? = nil,
+        filter: EarthquakeSearchFilter = .none,
         normalOnly: Bool = false
     ) async throws -> [EarthquakeDisplayItem] {
         let response = try await client.getV2EarthquakeIntensityCityByCode(
             path: .init(code: cityCode),
             query: .init(
                 limit: String(limit),
+                magnitudeLte: filter.magnitudeLte.map(EarthquakeSearchFilter.magnitudeText),
+                magnitudeGte: filter.magnitudeGte.map(EarthquakeSearchFilter.magnitudeText),
+                depthLte: filter.depthLte.map(String.init),
+                depthGte: filter.depthGte.map(String.init),
                 intensityGte: minIntensity,
-                statuses: normalOnly ? .init(value2: .NORMAL) : nil
+                originTimeGte: filter.originDateGte,
+                originTimeLte: filter.originDateLte,
+                statuses: normalOnly ? .init(value2: .NORMAL) : nil,
+                earthquakeType: filter.earthquakeType
             )
         )
         switch response {

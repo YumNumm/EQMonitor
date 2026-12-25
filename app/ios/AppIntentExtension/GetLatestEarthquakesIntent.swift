@@ -18,6 +18,8 @@ struct GetLatestEarthquakesIntent: AppIntent {
         "最新の地震情報をカードで表示します。地域指定は EQMonitor Pro の機能です。"
     )
 
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+
     @Parameter(title: "対象地域", description: "未指定の場合は全国")
     var region: RegionEntity?
 
@@ -29,11 +31,12 @@ struct GetLatestEarthquakesIntent: AppIntent {
 
     func perform() async throws
         -> some IntentResult & ReturnsValue<[EarthquakeEntity]> & ProvidesDialog & ShowsSnippetIntent {
-        try await execute(service: .shared)
+        try await execute(service: .shared, index: EarthquakeSpotlightIndexer.index)
     }
 
     func execute(
-        service: EarthquakeAPIService, snapshotID: String = UUID().uuidString
+        service: EarthquakeAPIService, snapshotID: String = UUID().uuidString,
+        index: ([EarthquakeDisplayItem]) async -> Void = { _ in }
     ) async throws -> some IntentResult & ReturnsValue<[EarthquakeEntity]> & ProvidesDialog & ShowsSnippetIntent {
         let request = try EarthquakeIntentRequest.current(regionID: region?.id, limit: limit)
         let items = try await EarthquakeFetcher.fetch(
@@ -46,6 +49,7 @@ struct GetLatestEarthquakesIntent: AppIntent {
         )
         let savedSnapshotID = await EarthquakeSnippetStore.shared.save(.init(
             request: request, items: items, fetchedAt: Date(), wasRefreshed: false, minIntensity: minIntensity), id: snapshotID)
+        await index(items)
         return .result(
             value: items.map(EarthquakeEntity.init),
             dialog: IntentDialog(full: "\(summary)", supporting: "\(items.count)件の地震情報を取得しました。"),
@@ -66,6 +70,7 @@ enum EQIntentError: Error, CustomLocalizedStringResourceConvertible, Equatable {
     case invalidRegion
     case invalidLimit
     case snapshotUnavailable
+    case invalidCondition(String)
     case fetchFailed(String)
 
     var localizedStringResource: LocalizedStringResource {
@@ -80,6 +85,8 @@ enum EQIntentError: Error, CustomLocalizedStringResourceConvertible, Equatable {
             return "表示件数は1件から10件で指定してください。"
         case .snapshotUnavailable:
             return "取得結果の表示期限が切れました。地震情報の確認をもう一度実行してください。"
+        case .invalidCondition(let message):
+            return "\(message)条件を見直して、もう一度実行してください。"
         case .fetchFailed(let message):
             return "\(message)。時間をおいてもう一度お試しください。"
         }
