@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_not_ready_exception.dart';
+import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_file_hasher.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_storage_repository.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -54,6 +54,7 @@ class AssetPackRepository({
   Future<String> Function()? resolvePackRoot,
   ResolveAssetPackSource? resolvePackSource,
   DeactivateDownloadedAssetPackSource? deactivateDownloadedSource,
+  AssetPackFileHasher fileHasher = const AssetPackFileHasher(),
 }) {
   this
     : assert(
@@ -76,11 +77,13 @@ class AssetPackRepository({
   final DeactivateDownloadedAssetPackSource? _deactivateDownloadedSource =
       deactivateDownloadedSource;
 
+  final AssetPackFileHasher _fileHasher = fileHasher;
+
   /// Ids whose SHA-256 has already been verified against the manifest during
   /// this repository instance's lifetime, keyed by
   /// `'<packVersion>:<assetId>'`.
   ///
-  /// SHA-256 hashing streams the entire file (33-100MB for the base map
+  /// SHA-256 hashing streams the entire file (over 10MB for the base map
   /// pmtiles), so it runs at most **once per (packVersion, asset) per
   /// repository instance** — this is a deliberate once-per-session semantic.
   /// The cheap length check still runs on *every* [resolveAsset] call.
@@ -125,6 +128,7 @@ class AssetPackRepository({
               id: id,
               rootDirectory: source.rootDirectory,
               verifiedSha256Keys: _verifiedSha256Keys,
+              isContentVerified: source.isContentVerified,
             ),
           ),
         ),
@@ -169,6 +173,7 @@ class AssetPackRepository({
           id: id,
           rootDirectory: source.rootDirectory,
           verifiedSha256Keys: _verifiedSha256Keys,
+          isContentVerified: source.isContentVerified,
         ),
       );
     }
@@ -221,6 +226,7 @@ class AssetPackRepository({
     required AssetPackAssetId id,
     required Directory rootDirectory,
     required Set<String> verifiedSha256Keys,
+    required bool isContentVerified,
   }) async {
     final manifest = await readAssetPackManifestFile(
       File(p.join(rootDirectory.path, 'manifest.json')),
@@ -236,6 +242,7 @@ class AssetPackRepository({
       item: item,
       manifest: manifest,
       verifiedSha256Keys: verifiedSha256Keys,
+      isContentVerified: isContentVerified,
     );
   }
 
@@ -273,6 +280,7 @@ class AssetPackRepository({
     required AssetPackManifestItem item,
     required AssetPackManifest manifest,
     required Set<String> verifiedSha256Keys,
+    bool isContentVerified = false,
   }) async {
     final id = item.id;
     if (!file.existsSync()) {
@@ -289,9 +297,8 @@ class AssetPackRepository({
       );
     }
     final sha256Key = '${manifest.packVersion}:${id.name}';
-    if (!verifiedSha256Keys.contains(sha256Key)) {
-      final digest = await sha256.bind(file.openRead()).first;
-      final actual = digest.toString();
+    if (!isContentVerified && !verifiedSha256Keys.contains(sha256Key)) {
+      final actual = await _fileHasher.sha256Hex(file);
       if (actual != item.sha256) {
         throw AssetPackNotReadyException(
           'Asset sha256 mismatch for $id (${file.path}): '
