@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
+import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_file_hasher.dart';
 import 'package:path/path.dart' as p;
 
 class const AssetPackContentException(final String message)
@@ -18,10 +18,13 @@ class const AssetPackContentEntry({
   required final int sizeBytes,
 });
 
-class const AssetPackContentValidator() {
+class const AssetPackContentValidator({
+  final AssetPackFileHasher _fileHasher = const AssetPackFileHasher(),
+}) {
   Future<AssetPackManifest> validate({
     required Directory rootDirectory,
     required String expectedVersion,
+    bool shouldVerifyHashes = true,
   }) async {
     try {
       final manifestJson = await readAssetPackManifestJson(
@@ -35,6 +38,7 @@ class const AssetPackContentValidator() {
       await verifyAssetPackContentFiles(
         rootDirectory: rootDirectory,
         entries: entries,
+        shouldVerifyHashes: shouldVerifyHashes,
       );
       await verifyNoUndeclaredAssetPackFiles(
         rootDirectory: rootDirectory,
@@ -146,6 +150,7 @@ class const AssetPackContentValidator() {
   Future<void> verifyAssetPackContentFiles({
     required Directory rootDirectory,
     required List<AssetPackContentEntry> entries,
+    required bool shouldVerifyHashes,
   }) async {
     for (final entry in entries) {
       final file = File(p.join(rootDirectory.path, entry.path));
@@ -154,12 +159,27 @@ class const AssetPackContentValidator() {
           'Asset Pack のファイルサイズが一致しません: ${entry.path}',
         );
       }
-      final digest = await sha256.bind(file.openRead()).first;
-      if (digest.toString() != entry.sha256) {
-        throw AssetPackContentException(
-          'Asset Pack のハッシュが一致しません: ${entry.path}',
-        );
-      }
+    }
+    if (!shouldVerifyHashes) {
+      return;
+    }
+    await Future.wait([
+      for (final entry in entries)
+        verifyAssetPackContentHash(rootDirectory: rootDirectory, entry: entry),
+    ]);
+  }
+
+  Future<void> verifyAssetPackContentHash({
+    required Directory rootDirectory,
+    required AssetPackContentEntry entry,
+  }) async {
+    final digest = await _fileHasher.sha256Hex(
+      File(p.join(rootDirectory.path, entry.path)),
+    );
+    if (digest != entry.sha256) {
+      throw AssetPackContentException(
+        'Asset Pack のハッシュが一致しません: ${entry.path}',
+      );
     }
   }
 

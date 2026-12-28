@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
-import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:collection/collection.dart';
 import 'package:eqmonitor/core/component/error/error_card.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/provider/clock/app_clock.dart';
 import 'package:eqmonitor/core/router/router.dart';
+import 'package:eqmonitor/core/startup/startup_profiler_provider.dart';
+import 'package:eqmonitor/core/theme/provider/app_theme_notifier.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/notifier/replay_control_panel_expanded_notifier.dart';
 import 'package:eqmonitor/feature/earthquake_replay/data/notifier/replay_exit_notice_notifier.dart';
 import 'package:eqmonitor/feature/earthquake_replay/ui/components/replay_status_card.dart';
@@ -52,36 +53,19 @@ class const HomeMapView({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mapConfiguration = ref.watch(mapConfigurationProvider);
-    final designSystem = context.designSystem;
-    final colorTheme = designSystem.colorTheme;
-    final spacing = designSystem.spacing;
-    final typography = designSystem.typography;
+    // 地図設定は MapLibreMap の key に含まれるため、読込前に生成すると作り直しになる。
+    final isHomeConfigurationReady = ref.watch(
+      homeConfigurationProvider.select((a) => a.hasValue || a.hasError),
+    );
 
     return switch (mapConfiguration) {
-      AsyncData(value: MapConfiguration(:final styleString?)) => _MapContent(
-        styleString: styleString,
-      ),
+      AsyncData(value: MapConfiguration(:final styleString?))
+          when isHomeConfigurationReady =>
+        _MapContent(styleString: styleString),
       AsyncError(:final error) => Center(child: ErrorCard(error: error)),
-      _ => Center(
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: spacing.xl,
-            vertical: spacing.lg,
-          ),
-          decoration: BoxDecoration(
-            color: colorTheme.surfaceContainerHigh.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(designSystem.shape.card),
-            border: Border.all(color: colorTheme.outlineVariant),
-          ),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              const AccessibleCircularProgressIndicator(),
-              SizedBox(height: spacing.md),
-              Text('地図を準備しています', style: typography.bodyMedium),
-            ],
-          ),
-        ),
+      _ => ColoredBox(
+        color: ref.watch(activeColorSetProvider).mapColors.background,
+        child: const SizedBox.expand(),
       ),
     };
   }
@@ -196,6 +180,7 @@ class const _MapLibreMapHost({
       }
     });
     final cameraNotifier = ref.read(homeMapCameraStateProvider.notifier);
+    final startupProfiler = ref.read(startupProfilerProvider);
 
     // Hook の破棄コールバックは Element が unmount された後に呼ばれるため、
     // その時点で ref.read() を呼ぶと StateError になる。build 時点で取得した
@@ -218,6 +203,7 @@ class const _MapLibreMapHost({
           if (!context.mounted) {
             return;
           }
+          startupProfiler.markOnce('map_created');
           controllerRef.value = controller;
           await ref
               .read(homeMapCameraStateProvider.notifier)
@@ -226,6 +212,8 @@ class const _MapLibreMapHost({
                 viewportSize: constraints.biggest,
               );
         },
+        onStyleLoaded: (_) => startupProfiler.markOnce('map_style_loaded'),
+        onIdle: (_) => startupProfiler.markOnce('map_first_idle'),
         onClick: (event) async {
           final controller = controllerRef.value;
           if (controller == null) {

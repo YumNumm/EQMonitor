@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_not_ready_exception.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_storage_repository.dart';
@@ -76,23 +75,12 @@ class AssetPackRepository({
   final DeactivateDownloadedAssetPackSource? _deactivateDownloadedSource =
       deactivateDownloadedSource;
 
-  /// Ids whose SHA-256 has already been verified against the manifest during
-  /// this repository instance's lifetime, keyed by
-  /// `'<packVersion>:<assetId>'`.
-  ///
-  /// SHA-256 hashing streams the entire file (33-100MB for the base map
-  /// pmtiles), so it runs at most **once per (packVersion, asset) per
-  /// repository instance** — this is a deliberate once-per-session semantic.
-  /// The cheap length check still runs on *every* [resolveAsset] call.
-  final Set<String> _verifiedSha256Keys = <String>{};
-
   /// Reads and parses `manifest.json` from the Asset Pack root.
   Future<AssetPackManifest> readManifest() async {
     if (_resolvePackSource case final resolveSource?) {
       return withDownloadedAssetPackFallback(
         resolveSource: resolveSource,
         deactivateDownloadedSource: _deactivateDownloadedSource,
-        verifiedSha256Keys: _verifiedSha256Keys,
         operation: (source) => readAssetPackManifestFile(
           File(p.join(source.rootDirectory.path, 'manifest.json')),
         ),
@@ -115,7 +103,6 @@ class AssetPackRepository({
       return withDownloadedAssetPackFallback(
         resolveSource: resolveSource,
         deactivateDownloadedSource: _deactivateDownloadedSource,
-        verifiedSha256Keys: _verifiedSha256Keys,
         operation: (source) => operation(
           AssetPackReader(
             readManifest: () => readAssetPackManifestFile(
@@ -124,7 +111,6 @@ class AssetPackRepository({
             resolveAsset: (id) => resolveAssetPackAssetFromRoot(
               id: id,
               rootDirectory: source.rootDirectory,
-              verifiedSha256Keys: _verifiedSha256Keys,
             ),
           ),
         ),
@@ -149,26 +135,18 @@ class AssetPackRepository({
   /// verifying its integrity against the manifest before returning.
   ///
   /// Throws [AssetPackNotReadyException] if the manifest doesn't list [id],
-  /// the resolved file is missing/empty on disk, its byte length doesn't
-  /// match the manifest's `size_bytes`, or its SHA-256 doesn't match the
-  /// manifest's `sha256`. For life-critical station data a partially
-  /// corrupted (nonempty) file must fail loudly rather than pass through.
+  /// the resolved file is missing/empty on disk, or its byte length doesn't
+  /// match the manifest's `size_bytes`.
   ///
-  /// Integrity checks are performance-tiered: the `size_bytes` length check
-  /// (a cheap `stat`) runs on every call, while the SHA-256 check streams
-  /// the whole file and therefore runs at most once per
-  /// (`packVersion`, `id`) per repository instance (see
-  /// [_verifiedSha256Keys]).
+  /// SHA-256 は Pack の導入時に検証済みで、起動ごとの再計算は地図表示を遅らせるため行わない。
   Future<File> resolveAsset(AssetPackAssetId id) async {
     if (_resolvePackSource case final resolveSource?) {
       return withDownloadedAssetPackFallback(
         resolveSource: resolveSource,
         deactivateDownloadedSource: _deactivateDownloadedSource,
-        verifiedSha256Keys: _verifiedSha256Keys,
         operation: (source) => resolveAssetPackAssetFromRoot(
           id: id,
           rootDirectory: source.rootDirectory,
-          verifiedSha256Keys: _verifiedSha256Keys,
         ),
       );
     }
@@ -183,8 +161,6 @@ class AssetPackRepository({
     return verifyResolvedAssetPackAsset(
       file: file,
       item: item,
-      manifest: manifest,
-      verifiedSha256Keys: _verifiedSha256Keys,
     );
   }
 
@@ -220,7 +196,6 @@ class AssetPackRepository({
   Future<File> resolveAssetPackAssetFromRoot({
     required AssetPackAssetId id,
     required Directory rootDirectory,
-    required Set<String> verifiedSha256Keys,
   }) async {
     final manifest = await readAssetPackManifestFile(
       File(p.join(rootDirectory.path, 'manifest.json')),
@@ -234,15 +209,12 @@ class AssetPackRepository({
     return verifyResolvedAssetPackAsset(
       file: File(p.join(rootDirectory.path, item.path)),
       item: item,
-      manifest: manifest,
-      verifiedSha256Keys: verifiedSha256Keys,
     );
   }
 
   Future<T> withDownloadedAssetPackFallback<T>({
     required ResolveAssetPackSource resolveSource,
     required DeactivateDownloadedAssetPackSource? deactivateDownloadedSource,
-    required Set<String> verifiedSha256Keys,
     required Future<T> Function(AssetPackSource source) operation,
   }) async {
     final source = await resolveSource();
@@ -256,10 +228,6 @@ class AssetPackRepository({
         rethrow;
       }
       await deactivateDownloadedSource(source);
-      final version = source.version;
-      if (version != null) {
-        verifiedSha256Keys.removeWhere((key) => key.startsWith('$version:'));
-      }
       final fallback = await resolveSource();
       if (fallback.kind == AssetPackSourceKind.downloaded) {
         rethrow;
@@ -271,8 +239,6 @@ class AssetPackRepository({
   Future<File> verifyResolvedAssetPackAsset({
     required File file,
     required AssetPackManifestItem item,
-    required AssetPackManifest manifest,
-    required Set<String> verifiedSha256Keys,
   }) async {
     final id = item.id;
     if (!file.existsSync()) {
@@ -287,18 +253,6 @@ class AssetPackRepository({
         'Asset size mismatch for $id (${file.path}): '
         'expected ${item.sizeBytes} bytes, got $size bytes',
       );
-    }
-    final sha256Key = '${manifest.packVersion}:${id.name}';
-    if (!verifiedSha256Keys.contains(sha256Key)) {
-      final digest = await sha256.bind(file.openRead()).first;
-      final actual = digest.toString();
-      if (actual != item.sha256) {
-        throw AssetPackNotReadyException(
-          'Asset sha256 mismatch for $id (${file.path}): '
-          'expected ${item.sha256}, got $actual',
-        );
-      }
-      verifiedSha256Keys.add(sha256Key);
     }
     return file;
   }

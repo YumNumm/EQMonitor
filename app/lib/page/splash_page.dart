@@ -1,4 +1,3 @@
-import 'package:eqmonitor/core/component/progress/accessible_progress_indicator.dart';
 import 'package:eqmonitor/core/fcm/notification_deep_link.dart';
 import 'package:eqmonitor/core/provider/app_links_interaction.dart';
 import 'package:eqmonitor/core/provider/firebase/firebase_messaging_interaction.dart';
@@ -68,10 +67,6 @@ class const SplashPage({super.key}) extends HookConsumerWidget {
       return null;
     }, const []);
 
-    return const Scaffold(
-      body: SafeArea(
-        child: Center(child: AccessibleCircularProgressIndicator()),
-      ),
-    );
+    return const Scaffold();
   }
 }

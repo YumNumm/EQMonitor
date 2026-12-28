@@ -52,6 +52,10 @@ mise exec -- tool/asset_pack/stage_from_r2.sh --target all
 - 検証済みstagingをactivateしてからactive preferenceを更新し、他のdownload版を掃除する。
   downloaded版の読込み・整合性検証に失敗したらpreferenceと該当directoryを外し、
   同じreadを同梱packで一度だけ再試行する。同梱packをdownload cleanupへ巻き込まない。
+- SHA-256 は導入時（ZIP の受信後と、展開後の activate 前）にだけ検証する。計算は `AssetPackFileHasher` で別 isolate に逃がす。
+  起動時は manifest・版・ファイルの有無・サイズ・未宣言fileだけを確認し、ハッシュは再計算しない。
+  同梱版は署名済みアプリから展開後に rename するため、ハッシュを検証しない。
+  導入後にサイズが変わらないまま内容だけ壊れた場合、JSON は解析失敗で同梱版へ戻るが、PMTiles は検出できない。
 - アプリ更新で同梱版の方が新しくなった場合は古いactive downloadを削除し、同梱版を選ぶ。
 - downloaderのtask IDはversion固定。完了済みZIPは再取得せず検証へ進める。
   OS終了後の復元・進捗継続はrelease smokeで確認する。

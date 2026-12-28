@@ -82,6 +82,7 @@ class AssetPackStorageRepository({
           final downloadedManifest = await _contentValidator.validate(
             rootDirectory: activeDirectory,
             expectedVersion: activeVersion,
+            shouldVerifyHashes: false,
           );
           final bundledManifestJson = await _contentValidator
               .readAssetPackManifestJson(

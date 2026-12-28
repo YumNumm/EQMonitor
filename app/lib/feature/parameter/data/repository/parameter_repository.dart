@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:eqmonitor/feature/parameter/data/data_source/parameter_asset_data_source.dart';
 import 'package:eqmonitor/feature/parameter/data/model/parameter.dart';
 import 'package:eqmonitor/feature/parameter/data/repository/parameter_json_parser.dart';
@@ -23,10 +25,15 @@ final class const ParameterRepository({
   final ParameterAssetDataSource _assetDataSource = assetDataSource;
   final ParameterJsonParser _parser = parser;
 
-  Future<ParameterSet> loadAsset() => _assetDataSource.readParameters(
-    (manifest, parameterJsonByType) => _parser.parseSet(
-      manifest: manifest,
-      parameterJsonByType: parameterJsonByType,
-    ),
-  );
+  Future<ParameterSet> loadAsset() {
+    final parser = _parser;
+    return _assetDataSource.readParameters(
+      (manifest, parameterJsonByType) => Isolate.run(
+        () => parser.parseSet(
+          manifest: manifest,
+          parameterJsonByType: parameterJsonByType,
+        ),
+      ),
+    );
+  }
 }
