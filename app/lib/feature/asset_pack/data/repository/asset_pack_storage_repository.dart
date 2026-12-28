@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:eqmonitor/core/data/preferences/shared/shared_preferences_data_source.dart';
 import 'package:eqmonitor/core/data/preferences/shared/shared_preferences_key.dart';
-import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_content_validator.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_storage_root_resolver.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/bundled_asset_pack_repository.dart';
@@ -20,9 +19,6 @@ class const AssetPackSource({
   required final AssetPackSourceKind kind,
   required final Directory rootDirectory,
   required final String? version,
-
-  /// Pack 全体の SHA-256 を、このプロセスで検証済みか。
-  final bool isContentVerified = false,
 });
 
 class const AssetPackStorageException(final String message)
@@ -43,7 +39,6 @@ class AssetPackStorageRepository({
   final ResolveAssetPackStorageRoot _resolveStorageRoot = resolveStorageRoot;
   final AssetPackContentValidator _contentValidator = contentValidator;
   String? _verifiedDownloadedVersion;
-  ({String version, Future<AssetPackManifest> manifest})? _inFlightValidation;
   bool _didCleanupInactiveVersions = false;
 
   /// 現在有効な Pack を返す。
@@ -84,9 +79,10 @@ class AssetPackStorageRepository({
       );
       try {
         if (_verifiedDownloadedVersion != activeVersion) {
-          final downloadedManifest = await validateActiveDownload(
+          final downloadedManifest = await _contentValidator.validate(
             rootDirectory: activeDirectory,
-            version: activeVersion,
+            expectedVersion: activeVersion,
+            shouldVerifyHashes: false,
           );
           final bundledManifestJson = await _contentValidator
               .readAssetPackManifestJson(
@@ -108,7 +104,6 @@ class AssetPackStorageRepository({
           kind: AssetPackSourceKind.downloaded,
           rootDirectory: activeDirectory,
           version: activeVersion,
-          isContentVerified: true,
         );
       } on Object {
         await deactivateDownloadedVersion(version: activeVersion);
@@ -116,23 +111,6 @@ class AssetPackStorageRepository({
       }
     }
     return bundledSource;
-  }
-
-  /// 起動時は地図とパラメーターが同時に解決を始めるため、検証を1回に共有する。
-  Future<AssetPackManifest> validateActiveDownload({
-    required Directory rootDirectory,
-    required String version,
-  }) {
-    if (_inFlightValidation
-        case (version: final inFlightVersion, :final manifest)
-        when inFlightVersion == version) {
-      return manifest;
-    }
-    final manifest = _contentValidator
-        .validate(rootDirectory: rootDirectory, expectedVersion: version)
-        .whenComplete(() => _inFlightValidation = null);
-    _inFlightValidation = (version: version, manifest: manifest);
-    return manifest;
   }
 
   Future<Directory> createStagingDirectory({required String version}) async {

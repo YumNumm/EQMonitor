@@ -24,6 +24,7 @@ class const AssetPackContentValidator({
   Future<AssetPackManifest> validate({
     required Directory rootDirectory,
     required String expectedVersion,
+    bool shouldVerifyHashes = true,
   }) async {
     try {
       final manifestJson = await readAssetPackManifestJson(
@@ -37,6 +38,7 @@ class const AssetPackContentValidator({
       await verifyAssetPackContentFiles(
         rootDirectory: rootDirectory,
         entries: entries,
+        shouldVerifyHashes: shouldVerifyHashes,
       );
       await verifyNoUndeclaredAssetPackFiles(
         rootDirectory: rootDirectory,
@@ -148,6 +150,7 @@ class const AssetPackContentValidator({
   Future<void> verifyAssetPackContentFiles({
     required Directory rootDirectory,
     required List<AssetPackContentEntry> entries,
+    required bool shouldVerifyHashes,
   }) async {
     for (final entry in entries) {
       final file = File(p.join(rootDirectory.path, entry.path));
@@ -156,6 +159,9 @@ class const AssetPackContentValidator({
           'Asset Pack のファイルサイズが一致しません: ${entry.path}',
         );
       }
+    }
+    if (!shouldVerifyHashes) {
+      return;
     }
     await Future.wait([
       for (final entry in entries)

@@ -11,7 +11,7 @@
 ## 820: 地図表示までの起動時間の実機計測
 
 - 対象: `app/lib/main.dart`、`app/lib/feature/home/ui/component/map/home_map_view.dart`、デバッグ画面の Startup Timing。
-- 起動処理の並列化、Pack 検証の別 isolate 化、地図 style の先行生成は、実機での効果が未計測。
+- 起動処理の並列化、起動時の Pack ハッシュ計算の廃止、地図 style の先行生成は、実機での効果が未計測。
 - 完了条件: iOS / Android の profile または release build で、同梱 Pack とダウンロード版 Pack のそれぞれについて `parallel_init`・`map_style_ready`・`map_created`・`map_style_loaded`・`map_first_idle` を変更前後で比較する。位置情報の追跡、App Check、通知からの cold start が従来どおり動くことも確認する。
 
 ## 800: Flutter assets 展開の副作用
