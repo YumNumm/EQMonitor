@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eqmonitor/feature/asset_pack/data/model/asset_pack_manifest.dart';
 import 'package:eqmonitor/feature/asset_pack/data/repository/asset_pack_repository.dart';
 import 'package:eqmonitor/feature/parameter/data/model/common/parameter_type.dart';
@@ -24,7 +26,7 @@ final class const ParameterAssetDataSource({
   ///
   /// [parse] の失敗もダウンロード版から同梱版へのフォールバック対象になる。
   Future<T> readParameters<T>(
-    T Function(
+    FutureOr<T> Function(
       AssetPackManifest manifest,
       Map<ParameterType, String> parameterJsonByType,
     )

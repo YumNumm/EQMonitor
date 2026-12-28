@@ -15,8 +15,6 @@ part 'parameter_set_notifier.g.dart';
 class ParameterSetNotifier extends _$ParameterSetNotifier {
   @override
   Future<ParameterSet> build() async {
-    // 大きな JSON (≈10 MB) の転送コストで compute 化が逆効果になりうるため、
-    // まず実データで所要時間を確認する。
     final sw = Stopwatch()..start();
     final repository = await ref.watch(parameterRepositoryProvider.future);
     final result = await repository.loadAsset();
