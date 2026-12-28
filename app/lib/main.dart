@@ -40,6 +40,7 @@ import 'package:eqmonitor/feature/kyoshin_monitor/data/data_source/kyoshin_color
 import 'package:eqmonitor/feature/kyoshin_monitor/data/provider/kyoshin_color_map.dart';
 import 'package:eqmonitor/feature/location/data/background_location_service.dart';
 import 'package:eqmonitor/feature/location/data/headless/headless_location_callback.dart';
+import 'package:eqmonitor/feature/map/data/notifier/map_configuration_notifier.dart';
 import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
 import 'package:eqmonitor/feature/telemetry/data/noop_telemetry.dart';
 import 'package:eqmonitor/feature/telemetry/data/provider/app_launch_watcher_provider.dart';
@@ -201,31 +202,9 @@ class const AppBootstrap._() {
       ),
     );
 
-    // 以降の Provider 起動 (監視開始・API リクエスト) より前に完了している必要があるため、
-    // 失敗は許容するが await は外さない。
-    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-      await nonEssentialStep.run(
-        name: 'background_location_tracker_initialize',
-        action: () => BackgroundLocationTracker.initialize(
-          callbackDispatcher: backgroundLocationCallbackDispatcher,
-        ),
-      );
-    }
-    await nonEssentialStep.run(
-      name: 'firebase_app_check_activate',
-      action: () => FirebaseAppCheck.instance.activate(
-        providerAndroid: kDebugMode
-            ? const AndroidDebugProvider()
-            : const AndroidPlayIntegrityProvider(),
-        providerApple: kDebugMode
-            ? const AppleDebugProvider()
-            : const AppleAppAttestProvider(),
-      ),
-    );
-
     final deviceInfo = DeviceInfoPlugin();
 
-    final results = await (
+    final (platformValues, (colorMap, telemetryDbPath, _), _) = await (
       (
         SharedPreferences.getInstance(),
         PackageInfo.fromPlatform(),
@@ -242,27 +221,43 @@ class const AppBootstrap._() {
                 name: 'kyoshin_color_map_load',
                 action: const KyoshinColorMapDataSource().load,
               ),
+        // テレメトリは必須機能ではないため、DB パス (iOS は App Group コンテナ) を
+        // 解決できない場合は記録・送信を無効化して起動を継続する。
+        isTelemetryEnabled
+            ? nonEssentialStep.run(
+                name: 'telemetry_db_path_resolve',
+                action: TelemetryDbPathResolver.resolve,
+              )
+            : Future<Null>.value(),
         core.initializeTimeZones(),
+      ).wait,
+      // 以降の Provider 起動 (監視開始・API リクエスト) より前に完了している必要があるため、
+      // 失敗は許容するが await は外さない。
+      (
+        !kIsWeb && (Platform.isAndroid || Platform.isIOS)
+            ? nonEssentialStep.run(
+                name: 'background_location_tracker_initialize',
+                action: () => BackgroundLocationTracker.initialize(
+                  callbackDispatcher: backgroundLocationCallbackDispatcher,
+                ),
+              )
+            : Future<void>.value(),
+        nonEssentialStep.run(
+          name: 'firebase_app_check_activate',
+          action: () => FirebaseAppCheck.instance.activate(
+            providerAndroid: kDebugMode
+                ? const AndroidDebugProvider()
+                : const AndroidPlayIntegrityProvider(),
+            providerApple: kDebugMode
+                ? const AppleDebugProvider()
+                : const AppleAppAttestProvider(),
+          ),
+        ),
       ).wait,
     ).wait;
     profiler.mark('parallel_init');
     LicenseInitializer.init();
 
-    // テレメトリは必須機能ではないため、DB パス (iOS は App Group コンテナ) を
-    // 解決できない場合は記録・送信を無効化して起動を継続する。
-    final telemetryDbPath = isTelemetryEnabled
-        ? await Future<String?>.sync(TelemetryDbPathResolver.resolve).onError((
-            error,
-            stackTrace,
-          ) {
-            talker.error(
-              'Telemetry is disabled: failed to resolve database path',
-              error,
-              stackTrace,
-            );
-            return null;
-          })
-        : null;
     final isTelemetryDisabled = !isTelemetryEnabled || telemetryDbPath == null;
 
     if (!kIsWeb) {
@@ -277,22 +272,22 @@ class const AppBootstrap._() {
       overrides: [
         buildConfigProvider.overrideWithValue(buildConfig),
         data_prefs.sharedPreferencesProvider.overrideWithValue(
-          AsyncValue.data(results.$1.$1),
+          AsyncValue.data(platformValues.$1),
         ),
         sharedPreferencesProvider.overrideWithValue(
-          SharedPreferencesAsync(results.$1.$1),
+          SharedPreferencesAsync(platformValues.$1),
         ),
-        packageInfoProvider.overrideWithValue(results.$1.$2),
-        if (results.$1.$3 case final androidInfo?)
+        packageInfoProvider.overrideWithValue(platformValues.$2),
+        if (platformValues.$3 case final androidInfo?)
           androidDeviceInfoProvider.overrideWithValue(androidInfo),
-        if (results.$1.$4 case final iosInfo?)
+        if (platformValues.$4 case final iosInfo?)
           iosDeviceInfoProvider.overrideWithValue(iosInfo),
-        if (results.$1.$5 case final appDir?)
+        if (platformValues.$5 case final appDir?)
           applicationDocumentsDirectoryProvider.overrideWithValue(appDir),
-        if (results.$2.$1 case final colorMap?)
+        if (colorMap != null)
           kyoshinColorMapProvider.overrideWithValue(colorMap),
-        if (telemetryDbPath case final dbPath?)
-          telemetryDbPathProvider.overrideWithValue(dbPath),
+        if (telemetryDbPath != null)
+          telemetryDbPathProvider.overrideWithValue(telemetryDbPath),
         if (isTelemetryDisabled) ...[
           telemetryRecorderProvider.overrideWithValue(
             const NoopTelemetryRecorder(),
@@ -306,6 +301,13 @@ class const AppBootstrap._() {
       observers: [if (kDebugMode) CustomProviderObserver(talker)],
       retry: (_, _) => null,
     );
+
+    // Splash とルーティングを待たずに、地図の Asset Pack 検証と style 生成を始める。
+    // 失敗は Provider に残り、HomeMapView が表示する。
+    GuardedUnawaitedUtil.run(() async {
+      await container.read(mapConfigurationProvider.future);
+      profiler.markOnce('map_style_ready');
+    }, onError: (error, stack) => talker.error(error, stack));
 
     container.read(eqMonitorWsStatusProvider);
     container.read(realtimeEventsProvider);

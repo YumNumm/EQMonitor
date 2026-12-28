@@ -14,6 +14,10 @@ part 'map_configuration_notifier.g.dart';
 class MapConfigurationNotifier extends _$MapConfigurationNotifier {
   @override
   Future<MapConfiguration> build() async {
+    // 保存済みテーマの読込前に既定色で style を作ると、直後の再生成で
+    // MapLibreMap が作り直される。
+    await ref.read(themeModeProvider.future);
+    await ref.read(appThemeProvider.future);
     final brightness = ref.watch(effectiveBrightnessProvider);
     var savedState =
         await _load() ?? const MapConfiguration(theme: MapTheme.system);
