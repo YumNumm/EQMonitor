@@ -61,7 +61,6 @@ class const _PagingBody({required final FeedDataSource dataSource})
     return M3EPullToRefreshIndicator(
       onError: Error.throwWithStackTrace,
       onRefresh: dataSource.refresh,
-      edgeOffset: kToolbarHeight,
       child: CustomScrollView(
         slivers: [
           SliverPagingList<String?, FeedItem>(

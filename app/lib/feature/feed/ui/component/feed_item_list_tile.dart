@@ -37,59 +37,63 @@ class const FeedItemListTile({
         ? item.title?.replaceAll('◆', '')
         : item.summary;
 
-    return ListTile(
-      onTap: onTap,
-      tileColor: urgencyColor?.withValues(alpha: 0.4),
-      title: Text(
-        title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: .bold,
+    // ListTile.tileColor は Ink 描画でスクロール領域の外にはみ出すため Material で塗る
+    return Material(
+      type: urgencyColor == null ? .transparency : .canvas,
+      color: urgencyColor?.withValues(alpha: 0.4),
+      child: ListTile(
+        onTap: onTap,
+        title: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: .bold,
+          ),
+          maxLines: 1,
+          overflow: .ellipsis,
         ),
-        maxLines: 1,
-        overflow: .ellipsis,
-      ),
-      subtitle: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          if (summary != null && summary.isNotEmpty)
+        subtitle: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            if (summary != null && summary.isNotEmpty)
+              Text(
+                summary.toHalfWidth,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorTheme.onSurfaceVariant,
+                ),
+                maxLines: 2,
+                overflow: .ellipsis,
+              ),
             Text(
-              summary.toHalfWidth,
-              style: theme.textTheme.bodySmall?.copyWith(
+              dateStr,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontFamily: FontFamily.googleSansCode,
+                fontFamilyFallback: const [FontFamily.notoSansJP],
+                letterSpacing: -0.2,
                 color: colorTheme.onSurfaceVariant,
               ),
-              maxLines: 2,
-              overflow: .ellipsis,
             ),
-          Text(
-            dateStr,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontFamily: FontFamily.googleSansCode,
-              fontFamilyFallback: const [FontFamily.notoSansJP],
-              letterSpacing: -0.2,
-              color: colorTheme.onSurfaceVariant,
-            ),
-          ),
-          // Row(
-          //   children: [
-          //     FeedTypeBadge(data: item.data),
-          //     const SizedBox(width: 8),
-          //     Text(
-          //       dateStr,
-          //       style: theme.textTheme.labelSmall?.copyWith(
-          //         fontFamily: FontFamily.googleSansCode,
-          //         fontFamilyFallback: const [FontFamily.notoSansJP],
-          //         letterSpacing: -0.2,
-          //         color: colorTheme.onSurfaceVariant,
-          //       ),
-          //     ),
-          //   ],
-          // ),
-        ],
-      ),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        color: colorTheme.onSurfaceVariant,
+            // Row(
+            //   children: [
+            //     FeedTypeBadge(data: item.data),
+            //     const SizedBox(width: 8),
+            //     Text(
+            //       dateStr,
+            //       style: theme.textTheme.labelSmall?.copyWith(
+            //         fontFamily: FontFamily.googleSansCode,
+            //         fontFamilyFallback: const [FontFamily.notoSansJP],
+            //         letterSpacing: -0.2,
+            //         color: colorTheme.onSurfaceVariant,
+            //       ),
+            //     ),
+            //   ],
+            // ),
+          ],
+        ),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: colorTheme.onSurfaceVariant,
+        ),
       ),
     );
   }
