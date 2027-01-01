@@ -34,6 +34,13 @@ Future<void> _pump(WidgetTester tester, Widget child) {
   );
 }
 
+Material _background(WidgetTester tester) => tester.widget<Material>(
+  find.descendant(
+    of: find.byType(FeedItemListTile),
+    matching: find.byType(Material),
+  ),
+);
+
 void main() {
   testWidgets('タイトル・概要・日時を表示する', (tester) async {
     await _pump(tester, FeedItemListTile(item: _item()));
@@ -55,20 +62,23 @@ void main() {
       tester,
       FeedItemListTile(item: _item(priority: FeedPriority.critical)),
     );
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect(tile.tileColor, const Color(0xFFD32F2F).withValues(alpha: 0.4));
+    expect(
+      _background(tester).color,
+      const Color(0xFFD32F2F).withValues(alpha: 0.4),
+    );
   });
 
   testWidgets('isImportant はオレンジ系の背景で強調される', (tester) async {
     await _pump(tester, FeedItemListTile(item: _item(isImportant: true)));
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect(tile.tileColor, const Color(0xFFF57C00).withValues(alpha: 0.4));
+    expect(
+      _background(tester).color,
+      const Color(0xFFF57C00).withValues(alpha: 0.4),
+    );
   });
 
   testWidgets('通常のお知らせは背景色なし', (tester) async {
     await _pump(tester, FeedItemListTile(item: _item()));
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect(tile.tileColor, isNull);
+    expect(_background(tester).type, MaterialType.transparency);
   });
 
   testWidgets('タップで onTap が呼ばれる', (tester) async {
