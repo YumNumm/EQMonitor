@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
@@ -67,7 +67,7 @@ jobs:
       # https://github.com/google-github-actions/auth
       - name: Authenticate to Google Cloud Platform for secrets
         id: secrets-auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ env.GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.GOOGLE_CLOUD_SECRETS_SERVICE_ACCOUNT }}
@@ -174,7 +174,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
@@ -187,7 +187,7 @@ jobs:
       # https://github.com/google-github-actions/auth
       - name: Authenticate to Google Cloud Platform for secrets
         id: secrets-auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ env.GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.GOOGLE_CLOUD_SECRETS_SERVICE_ACCOUNT }}
@@ -325,7 +325,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         env:
           CURL_HOME: ${{ github.workspace }}/scripts/ci/mise-curl
         with:
@@ -335,7 +335,7 @@ jobs:
       # https://github.com/google-github-actions/auth
       - name: Authenticate to Google Cloud Platform for secrets
         id: secrets-auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ env.GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.GOOGLE_CLOUD_SECRETS_SERVICE_ACCOUNT }}
