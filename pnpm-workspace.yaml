@@ -4,8 +4,10 @@ packages:
 minimumReleaseAgeExclude:
   - '@modelcontextprotocol/core@2.4.0'
   - '@modelcontextprotocol/server@2.4.0'
+  - minimatch@11.0.31
 
 overrides:
   '@modelcontextprotocol/core': '2.4.0'
   '@modelcontextprotocol/server': '2.4.0'
-  minimatch: '>=11.0.1'
+  glob: '>=14.0.6'
+  minimatch: '>=11.0.31'
