@@ -125,6 +125,9 @@ xcrun actool AppIcon-dev.icon \
   Gradle 実行中の NDK 自動取得は ZipException で失敗することがあるため、
   `.github/workflows/deploy-app.yaml` の Build Android 前に `sdkmanager --install "ndk;28.2.13676358"` を
   リトライ付きで実行する（2026-10-28 時点）。
+- Maven Central / plugins.gradle.org への依存解決は CI 共有 IP から HTTP 429 になり得る。
+  Flutter 組み込みの Gradle リトライは待機が短いため、`scripts/ci/build_android_appbundle.sh` が
+  ネットワーク系ログに一致する失敗だけ最大 3 回（30s / 60s 待機）再実行する（2027-01-01 時点）。
 - `cronet_http` の Play Services 経由では `cronet-api` / `cronet-shared` の
   namespace が重複するため、AGP 9 の厳格な検査で Manifest 統合が失敗する。
   [upstream issue #1932](https://github.com/dart-lang/http/issues/1932) が解消するまで
