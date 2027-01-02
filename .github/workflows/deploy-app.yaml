@@ -921,7 +921,7 @@ jobs:
             echo "::error::unexpected build-name '${BUILD_NAME}' derived from app/pubspec.yaml"
             exit 1
           fi
-          flutter build appbundle \
+          "${GITHUB_WORKSPACE}/scripts/ci/build_android_appbundle.sh" \
             --release \
             --build-name="$BUILD_NAME" \
             --build-number="${BUILD_NUMBER}" \
