@@ -6,7 +6,6 @@ import 'package:eqmonitor/core/api/http_cache_store_provider.dart';
 import 'package:eqmonitor/core/designsystem/design_system_build_context_x.dart';
 import 'package:eqmonitor/core/gen/assets.gen.dart';
 import 'package:eqmonitor/core/gen/fonts.gen.dart';
-import 'package:eqmonitor/core/provider/environment/environment.dart';
 import 'package:eqmonitor/core/provider/package_info.dart';
 import 'package:eqmonitor/core/router/router.dart';
 import 'package:eqmonitor/core/util/byte_size_formatter.dart';
@@ -31,8 +30,6 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isPro = ref.watch(isProProvider);
     final isDebugMenuAvailable = ref.watch(isDebugMenuAvailableProvider);
-    final buildConfig = ref.watch(buildConfigProvider);
-    final isDeveloperUiEnabled = buildConfig.isDeveloperUiEnabled;
     final cacheSize = ref.watch(httpCacheSizeProvider);
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -196,7 +193,7 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
                     ),
                   ],
                 ),
-                if (isDeveloperUiEnabled) ...[
+                if (isDebugMenuAvailable) ...[
                   const SettingsSectionHeader(text: 'キャッシュ'),
                   M3ESegmentedColumn(
                     padding: EdgeInsets.zero,

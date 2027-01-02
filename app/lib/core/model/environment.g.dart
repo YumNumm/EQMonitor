@@ -55,10 +55,6 @@ _BuildConfig _$BuildConfigFromJson(Map<String, dynamic> json) => $checkedCreate(
         'revenue_cat_api_key_android',
         (v) => v as String,
       ),
-      isProduction: $checkedConvert(
-        'is_production',
-        (v) => v as bool? ?? false,
-      ),
       isBetaDistribution: $checkedConvert(
         'is_beta_distribution',
         (v) => v as bool? ?? false,
@@ -89,7 +85,6 @@ _BuildConfig _$BuildConfigFromJson(Map<String, dynamic> json) => $checkedCreate(
     'buildCommitMessage': 'build_commit_message',
     'revenueCatApiKeyIos': 'revenue_cat_api_key_ios',
     'revenueCatApiKeyAndroid': 'revenue_cat_api_key_android',
-    'isProduction': 'is_production',
     'isBetaDistribution': 'is_beta_distribution',
     'isNativeSocialAuthEnabled': 'is_native_social_auth_enabled',
     'isShakeDetectionEnabled': 'is_shake_detection_enabled',
@@ -113,7 +108,6 @@ Map<String, dynamic> _$BuildConfigToJson(_BuildConfig instance) =>
       'build_commit_message': instance.buildCommitMessage,
       'revenue_cat_api_key_ios': instance.revenueCatApiKeyIos,
       'revenue_cat_api_key_android': instance.revenueCatApiKeyAndroid,
-      'is_production': instance.isProduction,
       'is_beta_distribution': instance.isBetaDistribution,
       'is_native_social_auth_enabled': instance.isNativeSocialAuthEnabled,
       'is_shake_detection_enabled': instance.isShakeDetectionEnabled,

@@ -190,7 +190,6 @@ const _buildConfig = BuildConfig(
   buildCommitMessage: '',
   revenueCatApiKeyIos: '',
   revenueCatApiKeyAndroid: '',
-  isProduction: true,
 );
 
 final _packageInfo = PackageInfo(

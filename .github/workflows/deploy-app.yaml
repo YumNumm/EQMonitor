@@ -404,7 +404,6 @@ jobs:
             --build-name="$BUILD_NAME" \
             --build-number=${{ github.run_number }} \
             --dart-define-from-file=../environment/.env.prod \
-            --dart-define IS_PRODUCTION="true" \
             --dart-define IS_BETA_DISTRIBUTION="$IS_BETA_DISTRIBUTION" \
             --dart-define COMMIT_INFORMATION="$COMMIT_INFORMATION" \
             --dart-define BUILD_TIMESTAMP="$BUILD_TIMESTAMP" \
@@ -926,7 +925,6 @@ jobs:
             --build-name="$BUILD_NAME" \
             --build-number="${BUILD_NUMBER}" \
             --dart-define-from-file=../environment/.env.prod \
-            --dart-define IS_PRODUCTION="true" \
             --dart-define IS_BETA_DISTRIBUTION="$IS_BETA_DISTRIBUTION" \
             --dart-define COMMIT_INFORMATION="$COMMIT_INFORMATION" \
             --dart-define BUILD_TIMESTAMP="$BUILD_TIMESTAMP" \

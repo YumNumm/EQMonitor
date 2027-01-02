@@ -43,11 +43,11 @@
  （Patrol 等）が `GeneratedPluginRegistrant` から外れ、`pl.leancode.patrol` 未定義で落ちるのを防ぐ。
   iOS の config-only ビルドは `--no-pub` のまま。Store Screenshots workflow は Patrol 用に dev 込みの `pub get` を使う。
 
-| 起点 | iOS | Android track | `IS_PRODUCTION` | `IS_BETA_DISTRIBUTION` |
-| --- | --- | --- | --- | --- |
-| `develop` push | 内部、`[external]` を含むと外部 | `internal` | true | false |
-| `v*-beta.*` push | TestFlight 外部 | `external` | true | true |
-| 手動実行 | `ios` / `external` 入力 | `android` / `android_track` 入力（既定 `internal`） | true | false |
+| 起点 | iOS | Android track | `IS_BETA_DISTRIBUTION` |
+| --- | --- | --- | --- |
+| `develop` push | 内部、`[external]` を含むと外部 | `internal` | false |
+| `v*-beta.*` push | TestFlight 外部 | `external` | true |
+| 手動実行 | `ios` / `external` 入力 | `android` / `android_track` 入力（既定 `internal`） | false |
 
 - `v*-beta.*` push のビルドはベータ配布専用。`resolve_deploy_app_policy.sh` の
   `beta-distribution` が true になり、iOS・Android の `flutter build` に `IS_BETA_DISTRIBUTION=true` を渡す。
@@ -90,9 +90,8 @@
   ワークフローはこの値を渡さないため、配布ビルドでは揺れ検知通知が有効になる。配布先ごとに止める場合は `false` を渡す。
   端末内の揺れ検知（地図・カードの表示）はこのフラグに依存せず、デバッグ画面の設定で有効にする。
   詳細は [EEW・リアルタイム](eew_realtime.md) を参照する。
-- GitHub Actions の iOS / Android ビルドは、配布先によらず `IS_PRODUCTION=true` を渡す。
-  ローカルでは未指定時 false、`--dart-define=IS_PRODUCTION=true` で切り替える。
-- `BuildConfig.isDeveloperUiEnabled` は `!isProduction`。設定画面のキャッシュ項目の表示にだけ使う。
+- `IS_PRODUCTION` は廃止した。配布ビルドとローカルビルドで機能の有効・無効は分かれない。
+- 設定画面のキャッシュ項目は、デバッグメニューを開ける端末（`isDebugMenuAvailableProvider`）にだけ表示する。
 - デバッグ画面は配布先によらず、デバッグモードが有効な端末で開ける。有効化は設定画面のビルド番号を
   10 回タップし、全画面の警告ダイアログ（`DebugModeWarningDialog`）に同意して行う。同意は保存せず、有効にするたびに求める。
   無効化はデバッグ画面最上部のトグルで行う。debug ビルドでは未設定時に有効として扱う。
@@ -101,13 +100,11 @@
   Admin 限定は Chuck、オンボーディングとそのリセット、ログ、サーバ選択、認証、App Groups UserDefaults、SharedPreferences、
   SecureStorage、HTTP キャッシュとその無効化、WebSocket、ナビゲーション、デバイス・通知、通知 Webhook、デバイス管理、
   Start API、Firebase App Check。項目を追加するときは、画面の表示条件とガードの一覧の両方を更新する。
-- production では Telemetry の記録・端末内保存・API 送信を無効にする。
-  DB のパス解決・接続、起動と resume の記録、起動時計測の保存を開始せず、
-  通知タップ・push token 同期失敗の記録は保存先も API client も持たない実装を使う。
-  iOS 通知拡張の TelemetryWriter もコンパイル対象から外す。
-- iOS の `extract_dart_defines.sh` は同じフラグを全 app extension の Swift へ渡す。
-  production では Siri / Shortcuts / Control Center の AppIntent をコンパイル対象から外す。
-  ホーム画面 Widget の設定用 Intent は維持し、Shortcuts からの検出を無効にする。
+- Telemetry の記録・端末内保存・API 送信はすべてのビルドで無効。DB のパス解決・接続、起動と resume の記録、
+  起動時計測の保存、iOS 通知拡張の TelemetryWriter は削除した。通知タップ・push token 同期失敗の記録は
+  呼び出しだけが残り、`TelemetryRecorder.disabled()` / `TelemetryUploader.disabled()` が受ける。
+- Siri / Shortcuts / Control Center の AppIntent はすべてのビルドに含める。
+  ホーム画面 Widget の設定用 Intent は Shortcuts からの検出を常に無効にする。
 - BETA バナー・beta 同意への自動遷移・設定画面の commit hash 表示は廃止する。
   揺れ検知の UI・REST 同期・realtime event・デバッグ挿入は共通の利用可否で判定する。
 - production では揺れ検知の一般向け設定導線を隠し、通知設定の変更操作を無効にする。

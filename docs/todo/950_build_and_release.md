@@ -108,7 +108,7 @@
 
 ## 300: production アイコン
 
-- `IS_PRODUCTION=true` 時に `APP_ICON=AppIcon` を強制する設定は実装済み。production archive と実機での表示は未検証。
+- iOS のアイコンは `.env.prod` の `APP_ICON` に従い、未指定なら `AppIcon` になる。`.env.prod` の値、production archive と実機での表示は未検証。
 - SOPS `.env.json` の `DART_DEFINE_PRODUCTION` は `APP_NAME=EQMonitor` に修正済み。CI が復号する設定で、iOS の表示名に使う。配布成果物と実機での表示は未検証。
 - 完了条件: production archive の選択アイコン/表示名と実機でのアイコン表示を確認する。
 

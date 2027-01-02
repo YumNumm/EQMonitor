@@ -5,6 +5,7 @@ import 'package:eqmonitor/core/model/environment.dart';
 import 'package:eqmonitor/core/provider/environment/environment.dart';
 import 'package:eqmonitor/core/provider/package_info.dart';
 import 'package:eqmonitor/core/provider/shared_preferences.dart' as app_prefs;
+import 'package:eqmonitor/feature/debug/data/provider/debug_menu_availability_provider.dart';
 import 'package:eqmonitor/feature/settings/settings_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpSettings(
   WidgetTester tester, {
-  required BuildConfig buildConfig,
+  bool isDebugMenuAvailable = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -28,7 +29,8 @@ Future<void> _pumpSettings(
         app_prefs.sharedPreferencesProvider.overrideWithValue(
           app_prefs.SharedPreferencesAsync(prefs),
         ),
-        buildConfigProvider.overrideWithValue(buildConfig),
+        buildConfigProvider.overrideWithValue(_buildConfig()),
+        isDebugMenuAvailableProvider.overrideWithValue(isDebugMenuAvailable),
         packageInfoProvider.overrideWithValue(_packageInfo),
       ],
       child: const _TestApp(home: SettingsPage()),
@@ -39,19 +41,13 @@ Future<void> _pumpSettings(
 
 void main() {
   testWidgets('EQMonitor Pro セクションを常に表示する', (tester) async {
-    await _pumpSettings(
-      tester,
-      buildConfig: _buildConfig(),
-    );
+    await _pumpSettings(tester);
 
     expect(find.text('EQMonitor Pro'), findsWidgets);
   });
 
-  testWidgets('developer UI 有効時は HTTP キャッシュを表示する', (tester) async {
-    await _pumpSettings(
-      tester,
-      buildConfig: _buildConfig(flavor: Flavor.dev, isProduction: false),
-    );
+  testWidgets('デバッグメニューが使える端末では HTTP キャッシュを表示する', (tester) async {
+    await _pumpSettings(tester, isDebugMenuAvailable: true);
 
     await tester.scrollUntilVisible(
       find.text('HTTP キャッシュ'),
@@ -62,11 +58,8 @@ void main() {
     expect(find.text('HTTP キャッシュ'), findsOneWidget);
   });
 
-  testWidgets('production では HTTP キャッシュを表示しない', (tester) async {
-    await _pumpSettings(
-      tester,
-      buildConfig: _buildConfig(flavor: Flavor.prod, isProduction: true),
-    );
+  testWidgets('デバッグメニューが使えない端末では HTTP キャッシュを表示しない', (tester) async {
+    await _pumpSettings(tester);
 
     await tester.scrollUntilVisible(
       find.text('問い合わせ'),
@@ -78,15 +71,12 @@ void main() {
   });
 }
 
-BuildConfig _buildConfig({
-  Flavor flavor = Flavor.dev,
-  bool isProduction = false,
-}) => BuildConfig(
+BuildConfig _buildConfig() => const BuildConfig(
   restApiUrl: '',
   appIdSuffix: '',
   appName: 'EQMonitor',
   commitInformation: 'test',
-  flavor: flavor,
+  flavor: Flavor.dev,
   wsApiUrl: '',
   googleIosClientId: '',
   googleAndroidClientId: '',
@@ -94,7 +84,6 @@ BuildConfig _buildConfig({
   buildCommitMessage: '',
   revenueCatApiKeyIos: '',
   revenueCatApiKeyAndroid: '',
-  isProduction: isProduction,
 );
 
 final _packageInfo = PackageInfo(

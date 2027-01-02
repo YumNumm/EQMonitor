@@ -29,7 +29,6 @@ abstract class const BuildConfig._() with _$BuildConfig {
     required String buildCommitMessage,
     required String revenueCatApiKeyIos,
     required String revenueCatApiKeyAndroid,
-    @Default(false) bool isProduction,
     @Default(false) bool isBetaDistribution,
     @Default(false) bool isNativeSocialAuthEnabled,
     @Default(true) bool isShakeDetectionEnabled,
@@ -63,7 +62,6 @@ abstract class const BuildConfig._() with _$BuildConfig {
     revenueCatApiKeyAndroid: const String.fromEnvironment(
       'REVENUECAT_API_KEY_ANDROID',
     ),
-    isProduction: const bool.fromEnvironment('IS_PRODUCTION'),
     isBetaDistribution: const bool.fromEnvironment('IS_BETA_DISTRIBUTION'),
     isNativeSocialAuthEnabled: const bool.fromEnvironment(
       'IS_NATIVE_SOCIAL_AUTH_ENABLED',
@@ -73,11 +71,6 @@ abstract class const BuildConfig._() with _$BuildConfig {
       defaultValue: true,
     ),
   );
-
-  /// デバッグ向け UI（デバッグメニュー・HTTP キャッシュ操作）を表示してよいか。
-  ///
-  /// production ビルドでは一般ユーザー向けの UI のみ表示する。
-  bool get isDeveloperUiEnabled => !isProduction;
 
   bool get isSubscriptionAvailable => !isBetaDistribution;
 

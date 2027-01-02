@@ -13,7 +13,6 @@ struct EQMonitorWidgetBundle: WidgetBundle {
     var body: some Widget {
         EarthquakeWidget()
         EewLiveActivityWidget()
-        #if !IS_PRODUCTION
         if #available(iOS 18.0, *) {
             OpenEarthquakeHistoryControl()
             OpenKyoshinMonitorControl()
@@ -23,6 +22,5 @@ struct EQMonitorWidgetBundle: WidgetBundle {
         if #available(iOS 26.0, *) {
             LatestEarthquakeSnippetControl()
         }
-        #endif
     }
 }

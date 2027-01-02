@@ -136,7 +136,7 @@ jobs:
             exit 1
           fi
           args="--build-name=$build_name --build-number=$GITHUB_RUN_NUMBER"
-          args="$args --dart-define-from-file=../environment/.env.prod --dart-define=IS_PRODUCTION=true"
+          args="$args --dart-define-from-file=../environment/.env.prod"
           args="$args --dart-define=STORE_SCREENSHOT_REQUIRE_FIXTURES=$require"
           args="$args --dart-define=STORE_SCREENSHOT_SCENES=$SCENES"
           echo "args=$args" >> "$GITHUB_OUTPUT"
@@ -276,7 +276,7 @@ jobs:
           fi
           # debug の versionNameSuffix（.d）が付くため、x.y.z ではなく prerelease のまま渡す。
           # 3.1.0.d は API の User-Agent の許可形式に合わず、3.1.0-beta.4.d は合う。
-          args="--dart-define-from-file=../environment/.env.prod --dart-define=IS_PRODUCTION=true"
+          args="--dart-define-from-file=../environment/.env.prod"
           args="$args --dart-define=STORE_SCREENSHOT_REQUIRE_FIXTURES=$require"
           args="$args --dart-define=STORE_SCREENSHOT_SCENES=$SCENES"
           echo "args=$args" >> "$GITHUB_OUTPUT"

@@ -1,4 +1,3 @@
-#if !IS_PRODUCTION
 import AppIntents
 import EQMonitorAPI
 import Foundation
@@ -184,5 +183,3 @@ struct EarthquakeSearchCondition: Equatable, Sendable {
         )
     }
 }
-
-#endif

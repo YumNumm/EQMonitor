@@ -81,7 +81,6 @@ Xcode の所属と Preview は [軽量 Preview](apple_previews.md) を参照す�
 - 拡張ターゲットの build には `app/ios/Flutter/Environment.xcconfig` が要る。Runner scheme の pre-action
   （`scripts/extract_dart_defines.sh`）が生成するファイルで、worktree には無い。
   `SRCROOT=<app/ios の絶対パス> DART_DEFINES= bash app/ios/scripts/extract_dart_defines.sh` で生成できる。
-  `IS_PRODUCTION=true` の経路は `DART_DEFINES` に `IS_PRODUCTION=true` の base64 を渡す。
 - 共有 scheme の `WidgetExtension` は Runner も build するため Flutter の成果物が要る。
   `BuildActionEntries` に拡張ターゲット 1 つだけを入れた scheme を一時的に作れば、Flutter なしで
   Simulator 向けに build できる（2026-11-22、Xcode 27.2 で WidgetExtension と AppIntentExtension を確認）。

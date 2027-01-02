@@ -56,4 +56,4 @@ final class TelemetryUploaderProvider
   }
 }
 
-String _$telemetryUploaderHash() => r'b0994c138c06f4f2a9165f6ccdbfafce0d2fd5ab';
+String _$telemetryUploaderHash() => r'45948661f34eea6b9c95dd2bab6bdc49746d9575';

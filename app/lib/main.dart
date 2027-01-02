@@ -25,7 +25,6 @@ import 'package:eqmonitor/core/provider/firebase/firebase_messaging_interaction.
 import 'package:eqmonitor/core/provider/log/talker.dart';
 import 'package:eqmonitor/core/provider/package_info.dart';
 import 'package:eqmonitor/core/provider/shared_preferences.dart';
-import 'package:eqmonitor/core/provider/travel_time/provider/travel_time_provider.dart';
 import 'package:eqmonitor/core/realtime/data_source/eqmonitor/eqmonitor_ws_status_notifier.dart';
 import 'package:eqmonitor/core/realtime/realtime_event_provider.dart';
 import 'package:eqmonitor/core/startup/non_essential_startup_step.dart';
@@ -41,12 +40,6 @@ import 'package:eqmonitor/feature/kyoshin_monitor/data/provider/kyoshin_color_ma
 import 'package:eqmonitor/feature/location/data/background_location_service.dart';
 import 'package:eqmonitor/feature/location/data/headless/headless_location_callback.dart';
 import 'package:eqmonitor/feature/map/data/notifier/map_configuration_notifier.dart';
-import 'package:eqmonitor/feature/parameter/data/notifier/parameter_set_notifier.dart';
-import 'package:eqmonitor/feature/telemetry/data/noop_telemetry.dart';
-import 'package:eqmonitor/feature/telemetry/data/provider/app_launch_watcher_provider.dart';
-import 'package:eqmonitor/feature/telemetry/data/provider/telemetry_database_provider.dart';
-import 'package:eqmonitor/feature/telemetry/data/provider/telemetry_recorder_provider.dart';
-import 'package:eqmonitor/feature/telemetry/data/provider/telemetry_uploader_provider.dart';
 import 'package:eqmonitor/firebase_options.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -61,7 +54,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart'
     hide SharedPreferencesAsync;
 import 'package:talker_flutter/talker_flutter.dart';
-import 'package:telemetry_store/telemetry_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -118,7 +110,6 @@ class const AppBootstrap._() {
   static Future<ProviderContainer> run() async {
     final profiler = StartupProfiler();
     final buildConfig = BuildConfig.fromEnvironment();
-    final isTelemetryEnabled = !kIsWeb && !buildConfig.isProduction;
 
     await SystemChrome.setEnabledSystemUIMode(
       .edgeToEdge,
@@ -204,7 +195,7 @@ class const AppBootstrap._() {
 
     final deviceInfo = DeviceInfoPlugin();
 
-    final (platformValues, (colorMap, telemetryDbPath, _), _) = await (
+    final (platformValues, (colorMap, _), _) = await (
       (
         SharedPreferences.getInstance(),
         PackageInfo.fromPlatform(),
@@ -221,14 +212,6 @@ class const AppBootstrap._() {
                 name: 'kyoshin_color_map_load',
                 action: const KyoshinColorMapDataSource().load,
               ),
-        // テレメトリは必須機能ではないため、DB パス (iOS は App Group コンテナ) を
-        // 解決できない場合は記録・送信を無効化して起動を継続する。
-        isTelemetryEnabled
-            ? nonEssentialStep.run(
-                name: 'telemetry_db_path_resolve',
-                action: TelemetryDbPathResolver.resolve,
-              )
-            : Future<Null>.value(),
         core.initializeTimeZones(),
       ).wait,
       // 以降の Provider 起動 (監視開始・API リクエスト) より前に完了している必要があるため、
@@ -258,8 +241,6 @@ class const AppBootstrap._() {
     profiler.mark('parallel_init');
     LicenseInitializer.init();
 
-    final isTelemetryDisabled = !isTelemetryEnabled || telemetryDbPath == null;
-
     if (!kIsWeb) {
       unawaited(
         FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
@@ -286,16 +267,6 @@ class const AppBootstrap._() {
           applicationDocumentsDirectoryProvider.overrideWithValue(appDir),
         if (colorMap != null)
           kyoshinColorMapProvider.overrideWithValue(colorMap),
-        if (telemetryDbPath != null)
-          telemetryDbPathProvider.overrideWithValue(telemetryDbPath),
-        if (isTelemetryDisabled) ...[
-          telemetryRecorderProvider.overrideWithValue(
-            const NoopTelemetryRecorder(),
-          ),
-          telemetryUploaderProvider.overrideWithValue(
-            const NoopTelemetryUploader(),
-          ),
-        ],
         startupProfilerProvider.overrideWithValue(profiler),
       ],
       observers: [if (kDebugMode) CustomProviderObserver(talker)],
@@ -316,17 +287,6 @@ class const AppBootstrap._() {
     container.listen(firebaseMessagingForegroundProvider, (_, _) {});
     container.listen(appLinksInteractionProvider, (_, _) {});
     container.listen(pushTokenSyncStartupProvider, (_, _) {});
-    if (isTelemetryEnabled && !isTelemetryDisabled) {
-      unawaited(() async {
-        try {
-          final uploader = container.read(telemetryUploaderProvider);
-          await uploader.flush();
-        } on Exception catch (exception, stackTrace) {
-          talker.error(exception, stackTrace);
-        }
-      }());
-      container.read(appLaunchWatcherProvider);
-    }
 
     profiler.mark('before_run_app');
     runApp(UncontrolledProviderScope(container: container, child: const App()));
@@ -353,25 +313,6 @@ class const AppBootstrap._() {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       profiler.mark('home_first_frame');
-      if (isTelemetryEnabled && !isTelemetryDisabled) {
-        // バックグラウンドで完了する travel_time_load / parameter_load が
-        // timingsMicros に記録されてからテレメトリを送信する。
-        // 各ロードの失敗は計測の欠落として許容し、record() の失敗は talker に委ねる。
-        Future<void> awaitQuietly(Future<Object?> f) async {
-          try {
-            await f;
-          } catch (_) {}
-        }
-
-        GuardedUnawaitedUtil.run(() async {
-          await awaitQuietly(container.read(travelTimeInternalProvider.future));
-          await awaitQuietly(container.read(parameterSetProvider.future));
-          final recorder = container.read(telemetryRecorderProvider);
-          await recorder.record(
-            TelemetryEvent.startupTiming(phasesMicros: profiler.timingsMicros),
-          );
-        }, onError: (error, stack) => talker.error(error, stack));
-      }
     });
 
     if (!kIsWeb && Platform.isIOS) {

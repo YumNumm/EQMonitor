@@ -66,7 +66,6 @@ import 'package:eqmonitor/feature/settings/children/config/debug/shake_detection
 import 'package:eqmonitor/feature/settings/children/config/debug/shake_detection/debug_shake_detection_engine_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/shake_detection/debug_shake_detection_insert_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/shared_preferences/debug_shared_preferences_page.dart';
-import 'package:eqmonitor/feature/settings/children/config/debug/telemetry/debug_telemetry_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/debug/websocket/debug_websocket_page.dart';
 import 'package:eqmonitor/feature/settings/children/config/earthquake_history/earthquake_history_config_page.dart';
 import 'package:eqmonitor/feature/settings/features/display_settings/ui/display_settings.dart';
@@ -102,13 +101,6 @@ GoRouter goRouter(Ref ref) => GoRouter(
       return null;
     }
 
-    final buildConfig = ref.read(buildConfigProvider);
-    if (buildConfig.isProduction &&
-        state.matchedLocation.startsWith(
-          const DebugTelemetryRoute().location,
-        )) {
-      return const HomeRoute().location;
-    }
     final isOnboardingCompleted =
         ref.read(onboardingCompletedProvider).value ?? false;
     final debugRouteRedirect = DebugMenuRouteGuard.redirect(
@@ -119,6 +111,7 @@ GoRouter goRouter(Ref ref) => GoRouter(
     if (debugRouteRedirect != null) {
       return debugRouteRedirect;
     }
+    final buildConfig = ref.read(buildConfigProvider);
     if (!buildConfig.isShakeDetectionEnabled &&
         [
           const ShakeDetectionSettingsRoute().location,
@@ -436,7 +429,6 @@ class const TalkerRoute()
           ],
         ),
         TypedGoRoute<DebugIntensityIconRoute>(path: 'intensity-icon'),
-        TypedGoRoute<DebugTelemetryRoute>(path: 'telemetry'),
       ],
     ),
   ],
@@ -910,15 +902,6 @@ class const DebugIntensityIconRoute()
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const IntensityIconDebugPage();
-  }
-}
-
-class const DebugTelemetryRoute()
-    extends GoRouteData
-    with $DebugTelemetryRoute, MaterialPageMixin {
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const DebugTelemetryPage();
   }
 }
 

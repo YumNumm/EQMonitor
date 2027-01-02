@@ -427,7 +427,6 @@ BuildConfig _buildConfig({required bool isShakeDetectionEnabled}) =>
       buildCommitMessage: '',
       revenueCatApiKeyIos: '',
       revenueCatApiKeyAndroid: '',
-      isProduction: true,
       isShakeDetectionEnabled: isShakeDetectionEnabled,
     );
 

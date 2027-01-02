@@ -18,7 +18,7 @@
 
 ## 550: BETA × production の App Check 確認方法
 
-- `BuildConfig.isDeveloperUiEnabled` が false になる TestFlight ではアプリ内 debug token 確認を使えない。
+- アプリ内 debug token 確認は、デバッグメニューを開ける端末（デバッグモード有効かつ Admin ロール）でしか使えない。
 - `docs/beta/ios-testflight-checklist.md` を、Console の Verified requests 確認へ集約するか、debug UI に依存しない検証導線へ更新する。必要なら FLAVOR=dev の検証用配布手順を定義する。
 - 完了条件: 通常の BETA×prod ビルドで実施可能な手順に沿って App Check の検証結果を記録する。
 

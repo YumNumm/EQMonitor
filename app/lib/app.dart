@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
-import 'package:eqmonitor/core/provider/environment/environment.dart';
 import 'package:eqmonitor/core/provider/package_info.dart';
 import 'package:eqmonitor/core/screen_behavior/data/provider/screen_wake_lock_controller.dart';
 import 'package:eqmonitor/core/router/router.dart';
@@ -57,10 +56,9 @@ class const App({super.key}) extends HookConsumerWidget {
       ],
       supportedLocales: const [Locale('ja', 'JP')],
     );
-    final buildConfig = ref.watch(buildConfigProvider);
     Widget result = ForcedUpdateWrapper(child: app);
 
-    if (kDebugMode && !buildConfig.isProduction) {
+    if (kDebugMode) {
       final packageInfo = ref.watch(packageInfoProvider);
       result = Directionality(
         textDirection: .ltr,
