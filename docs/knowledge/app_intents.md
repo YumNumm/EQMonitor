@@ -5,12 +5,9 @@
 
 ## ビルド設定
 
-- `IS_PRODUCTION=true` では Siri / Shortcuts / Control Center の Intent と Control を
-  コンパイル対象から外す。`AppIntentExtension` は空の entry point のみを保持する。
-- 同じ Dart define を `extract_dart_defines.sh` で Swift のコンパイル条件へ渡す。
-  GitHub Actions のビルドは常に production。ローカルの未指定時は Intent を有効にする。
-- 地震履歴のホーム画面 Widget と Live Activity は維持する。Widget 設定用の
-  `EarthquakeWidgetIntent` は production では `isDiscoverable=false` とする。
+- Siri / Shortcuts / Control Center の Intent と Control は、配布ビルドを含むすべてのビルドで有効。
+  ビルド設定による切り替えはない。
+- Widget 設定用の `EarthquakeWidgetIntent` は常に `isDiscoverable=false` とし、Shortcuts には出さない。
 
 ## 取得結果と保存地域
 

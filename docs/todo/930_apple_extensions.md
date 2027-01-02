@@ -6,10 +6,9 @@
 
 Issue: <https://github.com/YumNumm/EQMonitor/issues/1794>。対象: `app/ios/AppIntentExtension/`、`app/ios/Widget/`、`app/lib/feature/earthquake_history/`。
 
-- `IS_PRODUCTION=true` / false の署名ビルドで切り替えを確認する。production では
-  Siri / Shortcuts / Control Center に地震 Intent が公開されず、通知受信・通知タップ・
-  起動 / resume / push token 同期失敗で Telemetry DB 作成・保存・API 送信がないことを確認する。
-  ホーム画面 Widget の地域設定と Live Activity の表示は維持されることも確認する。
+- `IS_PRODUCTION` を廃止し、配布ビルドでも Siri / Shortcuts / Control Center の Intent を有効にした。
+  署名した配布ビルドで Intent が公開されること、ホーム画面 Widget の地域設定が Shortcuts に出ないこと、
+  Live Activity の表示が維持されることを確認する。
 - production への更新時に、登録済み揺れ検知通知の無効化が同期されること、
   揺れ検知だけの位置監視が停止することを確認する。
 
