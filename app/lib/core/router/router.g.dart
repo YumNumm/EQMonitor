@@ -917,11 +917,6 @@ RouteBase get $settingsRoute => GoRouteData.$route(
           hasOverriddenOnExit: false,
           factory: $DebugIntensityIconRoute._fromState,
         ),
-        GoRouteData.$route(
-          path: 'telemetry',
-          hasOverriddenOnExit: false,
-          factory: $DebugTelemetryRoute._fromState,
-        ),
       ],
     ),
   ],
@@ -1981,27 +1976,6 @@ mixin $DebugIntensityIconRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-mixin $DebugTelemetryRoute on GoRouteData {
-  static DebugTelemetryRoute _fromState(GoRouterState state) =>
-      const DebugTelemetryRoute();
-
-  @override
-  String get location => GoRouteData.$location('/settings/debug/telemetry');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
 RouteBase get $feedRoute => GoRouteData.$route(
   path: '/feed',
   hasOverriddenOnExit: false,
@@ -2193,4 +2167,4 @@ final class GoRouterProvider
   }
 }
 
-String _$goRouterHash() => r'05ee4ee8f023e63ea559e8dbd256cb26d769de5d';
+String _$goRouterHash() => r'ca7725b796f6c0a44fc8446e739dd298ea5bceab';

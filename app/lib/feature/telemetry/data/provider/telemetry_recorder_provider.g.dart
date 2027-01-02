@@ -56,4 +56,4 @@ final class TelemetryRecorderProvider
   }
 }
 
-String _$telemetryRecorderHash() => r'bdec7a0c412e0b080f8500eec0c215992e76218f';
+String _$telemetryRecorderHash() => r'2b64bb61983687fd0a89f0431a604587f4ea082b';

@@ -603,13 +603,6 @@ class const _BuildSection() extends ConsumerWidget {
             MaterialPageRoute(builder: (_) => const DebugStartupTimingPage()),
           ),
         ),
-        if (!buildCfg.isProduction)
-          _DebugTile(
-            title: 'Telemetry Events',
-            subtitle: 'ローカルテレメトリーイベントの閲覧',
-            icon: Icons.analytics_outlined,
-            onTap: () async => const DebugTelemetryRoute().push<void>(context),
-          ),
       ],
     );
   }

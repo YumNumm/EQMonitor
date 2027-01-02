@@ -277,7 +277,6 @@ const _shakeDetectionDisabledBuildConfig = BuildConfig(
   buildCommitMessage: '',
   revenueCatApiKeyIos: '',
   revenueCatApiKeyAndroid: '',
-  isProduction: true,
   isShakeDetectionEnabled: false,
 );
 
