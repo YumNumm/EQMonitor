@@ -29,26 +29,6 @@ class NotificationService: UNNotificationServiceExtension {
         lock.unlock()
 
         let channelId = (request.content.userInfo["channelId"] as? String) ?? "unknown"
-        #if !IS_PRODUCTION
-        let now = Int64(Date().timeIntervalSince1970 * 1000)
-        let eventId = (request.content.userInfo["eventId"] as? String)
-        let payloadDict: [String: Any] = [
-            "framework": "apns",
-            "channel_id": channelId,
-            "title": request.content.title,
-        ]
-        if let payloadData = try? JSONSerialization.data(withJSONObject: payloadDict),
-           let payloadStr = String(data: payloadData, encoding: .utf8) {
-            TelemetryWriter.record(
-                eventType: "notification_received",
-                timestampMs: now,
-                eventId: eventId,
-                payload: payloadStr
-            )
-        }
-
-        #endif
-
         // 地震情報の通知（VXSE* テレグラム）はウィジェットの地震履歴を更新しうるため、
         // 受信時にタイムラインを再読み込みし、15分ポーリングを待たず即時反映する。
         if channelId.hasPrefix("VXSE") {

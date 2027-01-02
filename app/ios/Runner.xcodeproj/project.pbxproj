@@ -71,7 +71,6 @@
 		9F3D0257E438E797B3135F95 /* NotificationSoundPreviewPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC60937ECD7FD4EF0A75E3EA /* NotificationSoundPreviewPlayer.swift */; };
 		EBF69C94B2FF74D69778C8B6 /* NotificationSoundMethodChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A5DD37BC761FC565242E21 /* NotificationSoundMethodChannel.swift */; };
 		85A1B0012F59A00000000001 /* AppGroupMethodChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A1B0002F59A00000000001 /* AppGroupMethodChannel.swift */; };
-		85A1B0102F59B00000000010 /* TelemetryWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A1B0112F59B00000000011 /* TelemetryWriter.swift */; };
 		85A1B0212F59C00000000021 /* LiveActivityDebugMethodChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85A1B0202F59C00000000020 /* LiveActivityDebugMethodChannel.swift */; };
 		NCE000000000000000000301 /* NotificationContentDebugMethodChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = NCE000000000000000000300 /* NotificationContentDebugMethodChannel.swift */; };
 		85A2A5E4E14A505A334823DE /* EarthquakeAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5330C1132EC785A60DE272 /* EarthquakeAPIClient.swift */; };
@@ -310,7 +309,6 @@
 		CC60937ECD7FD4EF0A75E3EA /* NotificationSoundPreviewPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSoundPreviewPlayer.swift; sourceTree = "<group>"; };
 		B3A5DD37BC761FC565242E21 /* NotificationSoundMethodChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSoundMethodChannel.swift; sourceTree = "<group>"; };
 		85A1B0002F59A00000000001 /* AppGroupMethodChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppGroupMethodChannel.swift; sourceTree = "<group>"; };
-		85A1B0112F59B00000000011 /* TelemetryWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryWriter.swift; sourceTree = "<group>"; };
 		85A1B0202F59C00000000020 /* LiveActivityDebugMethodChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LiveActivityDebugMethodChannel.swift; sourceTree = "<group>"; };
 		NCE000000000000000000300 /* NotificationContentDebugMethodChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationContentDebugMethodChannel.swift; sourceTree = "<group>"; };
 		85C54CF92E96C7E700BFBBAB /* WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -635,7 +633,6 @@
 			isa = PBXGroup;
 			children = (
 				85E6095D2BFF7B6400C21983 /* NotificationService.swift */,
-				85A1B0112F59B00000000011 /* TelemetryWriter.swift */,
 				85E609652BFF858900C21983 /* FcmServiceExtension.entitlements */,
 				85E609522BFF792C00C21983 /* Info.plist */,
 			);
@@ -1363,7 +1360,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				85E6095F2BFF7B6400C21983 /* NotificationService.swift in Sources */,
-				85A1B0102F59B00000000010 /* TelemetryWriter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

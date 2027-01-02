@@ -1,4 +1,3 @@
-#if !IS_PRODUCTION
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -32,5 +31,3 @@ struct SearchEarthquakesControl: ControlWidget {
         .description("EQMonitor で地域名から地震を検索します")
     }
 }
-
-#endif
